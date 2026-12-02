@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerAttackComponent : MonoBehaviour
+public abstract class PlayerAttackComponent : MonoBehaviour, IPlayerAttack
 {
     public void ModifyBasicAttackDamageBonus(float bonus) => Invoke_ModifyBasicAttackDamageBonus_0_Core(bonus);
     protected abstract void Invoke_ModifyBasicAttackDamageBonus_0_Core(float bonus);

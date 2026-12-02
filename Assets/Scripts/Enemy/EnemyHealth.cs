@@ -38,7 +38,9 @@ public class EnemyHealth : MonoBehaviour
     private float hitBlinkInterval = 0.03f;
 
     [Header("Reward")]
-    [SerializeField] private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent playerEnergy;
+    [UnityEngine.Serialization.FormerlySerializedAs("playerEnergy")]
+    [SerializeField] private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent legacyPlayerEnergy;
+    private global::ProjectLx.PlayerRuntime.IPlayerEnergy playerEnergy;
     [SerializeField] private float energyReward = 20f;
     [SerializeField] private bool logEnergyReward = false;
 
@@ -134,9 +136,9 @@ public class EnemyHealth : MonoBehaviour
 
         RestoreColliders();
 
-        if (playerEnergy == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy))
         {
-            playerEnergy = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
+            playerEnergy = legacyPlayerEnergy != null ? legacyPlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
         }
 
         if (healthBar != null)
@@ -313,10 +315,10 @@ public class EnemyHealth : MonoBehaviour
     {
         if (lastDamageInfo.attacker == null) return;
 
-        global::ProjectLx.PlayerRuntime.PlayerKillTrackerComponent killTracker =
-            lastDamageInfo.attacker.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerKillTrackerComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerKillTracker killTracker =
+            lastDamageInfo.attacker.GetPlayerServiceInParent<global::ProjectLx.PlayerRuntime.IPlayerKillTracker>();
 
-        if (killTracker != null)
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(killTracker))
         {
             killTracker.NotifyEnemyKilled(gameObject);
         }
@@ -326,21 +328,21 @@ public class EnemyHealth : MonoBehaviour
     private void GiveReward(DamageInfo lastDamageInfo)
     {
         // Prefer the actual attacker, including attacks originating from a player child.
-        global::ProjectLx.PlayerRuntime.PlayerEnergyComponent attackerEnergy = lastDamageInfo.attacker != null
-            ? lastDamageInfo.attacker.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>()
+        global::ProjectLx.PlayerRuntime.IPlayerEnergy attackerEnergy = lastDamageInfo.attacker != null
+            ? lastDamageInfo.attacker.GetPlayerServiceInParent<global::ProjectLx.PlayerRuntime.IPlayerEnergy>()
             : null;
-        if (attackerEnergy != null && attackerEnergy.isActiveAndEnabled)
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(attackerEnergy) && attackerEnergy.isActiveAndEnabled)
         {
             playerEnergy = attackerEnergy;
         }
 
         // The player may have spawned after this enemy was enabled, or been replaced.
-        if (playerEnergy == null || !playerEnergy.isActiveAndEnabled)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) || !playerEnergy.isActiveAndEnabled)
         {
-            playerEnergy = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
+            playerEnergy = legacyPlayerEnergy != null ? legacyPlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
         }
 
-        if (playerEnergy == null || !playerEnergy.isActiveAndEnabled)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) || !playerEnergy.isActiveAndEnabled)
         {
             Debug.LogWarning("[EnemyHealth] Energy reward skipped: no active PlayerEnergy found.", this);
             return;

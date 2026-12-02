@@ -27,8 +27,8 @@ public struct DamageInfo
     {
         // Roll once per attack payload; struct copies retain the same damage for all targets.
         // All mitigation is multiplicative, so this also scales the final damage by the rolled amount.
-        global::ProjectLx.PlayerRuntime.PlayerStatsComponent playerStats = attacker != null ? attacker.GetComponent<global::ProjectLx.PlayerRuntime.PlayerStatsComponent>() : null;
-        this.damage = damage * (playerStats != null ? playerStats.RollDamageMultiplier() : 1f);
+        global::ProjectLx.PlayerRuntime.IPlayerStats playerStats = attacker != null ? attacker.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerStats>() : null;
+        this.damage = damage * (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerStats) ? playerStats.RollDamageMultiplier() : 1f);
         this.damageType = damageType;
 
         this.penetration = penetration;

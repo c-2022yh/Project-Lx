@@ -32,9 +32,9 @@ public class DevourRelicEffect : RelicEffect
         private readonly SkillData devourSkill;
         private readonly float healPerHit;
 
-        private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
-        private global::ProjectLx.PlayerRuntime.PlayerAttackComponent playerAttack;
-        private global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth;
+        private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
+        private global::ProjectLx.PlayerRuntime.IPlayerAttack playerAttack;
+        private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
 
         private bool isEquipped;
 
@@ -53,11 +53,11 @@ public class DevourRelicEffect : RelicEffect
             if (isEquipped) return;
             if (player == null) throw new System.InvalidOperationException("[Devour] Player가 없습니다.");
 
-            playerSkill = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
-            playerAttack = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
-            playerHealth = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+            playerSkill = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
+            playerAttack = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
+            playerHealth = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
-            if (playerSkill == null || playerAttack == null || playerHealth == null || devourSkill == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) || devourSkill == null)
                 throw new System.InvalidOperationException("[Devour] 스킬 또는 필수 컴포넌트가 없습니다.");
 
             if (!playerSkill.SetExclusiveSkill(devourSkill, this))
@@ -75,12 +75,12 @@ public class DevourRelicEffect : RelicEffect
         {
             isEquipped = false;
 
-            if (playerAttack != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack))
             {
                 playerAttack.OnAttackHit -= HandleAttackHit;
             }
 
-            if (playerSkill != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
             {
                 playerSkill.ClearExclusiveSkill(this);
             }
@@ -96,7 +96,7 @@ public class DevourRelicEffect : RelicEffect
         private void HandleAttackHit(IDamageable target, DamageInfo damageInfo)
         {
             if (!isEquipped) return;
-            if (playerHealth == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth)) return;
 
             if (playerHealth.CurrentHealth >= playerHealth.MaxHealth) return;
 

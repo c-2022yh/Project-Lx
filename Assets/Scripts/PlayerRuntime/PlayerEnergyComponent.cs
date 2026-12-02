@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerEnergyComponent : MonoBehaviour
+public abstract class PlayerEnergyComponent : MonoBehaviour, IPlayerEnergy
 {
     public event Action OnEnergyChanged { add => Add_OnEnergyChanged_Core(value); remove => Remove_OnEnergyChanged_Core(value); }
     protected abstract void Add_OnEnergyChanged_Core(Action handler);

@@ -6,7 +6,8 @@ using System.Collections;
 
 
 //플레이어 기본 공격을 다루는 스크립트
-public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttackComponent
+[System.Serializable]
+public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerAttack
 {
     //공격 패턴(2단계)
     [Header("Ground Combo")]
@@ -18,10 +19,13 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
     [Header("Air Attack")]
     [SerializeField] private AttackPattern airAttack;
 
+    [System.NonSerialized]
     private Player player;
+    [System.NonSerialized]
     private PlayerStats playerStats;
 
     // Runtime bonuses affect basic attacks only; skills share no state here.
+    [System.NonSerialized]
     private float basicAttackDamageBonus;
 
     public void ModifyBasicAttackDamageBonus(float bonus)
@@ -29,11 +33,16 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
         basicAttackDamageBonus += bonus;
     }
 
+    [System.NonSerialized]
     private int comboIndex = 0;
+    [System.NonSerialized]
     private float lastAttackEndTime;
+    [System.NonSerialized]
     private Coroutine attackCoroutine;
+    [System.NonSerialized]
     private bool attackEffectStarted;
 
+    [System.NonSerialized]
     private Vector3 originLocalPos;
 
     //기본공격 이펙트가 실제 생성됐을 때 알림
@@ -57,13 +66,13 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
     float         = 공격 방향
     */
 
-    void Awake()
+    internal override void ModuleAwake()
     {
         player = GetComponent<Player>();
         playerStats = GetComponent<PlayerStats>();
     }
 
-    private void Update()
+    internal override void ModuleUpdate()
     {
 
     }
@@ -141,7 +150,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
 
         //공격 이펙트 생성 및 히트박스 활성화  
         attackEffectStarted = true;
-        GameAudio.Play(pattern.attackSound, transform.position, transform);
+        Presentation.PlaySound(pattern.attackSound, transform.position, transform);
         SpawnAttackEffect(pattern, dir, damageInfo, isAirAttack);
         
         //공격 활성 시간
@@ -221,7 +230,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
         {
             hitbox.SetAttackInfo(damageInfo, dir, NotifyAttackHit);
             if (pattern.enableFollowUpHit)
-                hitbox.SetFollowUpHit(CreateDamageInfo(pattern, true), pattern.followUpHitDelay, this);
+                hitbox.SetFollowUpHit(CreateDamageInfo(pattern, true), pattern.followUpHitDelay, Owner);
 
             //히트박스 활성화 후 일정 시간 뒤 비활성화
             StartCoroutine(DisableHitboxAfter(hitbox, pattern.activeTime));

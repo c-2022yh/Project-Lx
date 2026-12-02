@@ -54,7 +54,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
     private readonly List<SkillPanelSlot> spawnedSlots = new List<SkillPanelSlot>();
 
-    private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+    private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
     private SkillData selected;
 
     public void SetVisible(bool visible)
@@ -63,9 +63,9 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
         if (!visible) return;
 
-        playerSkill = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
+        playerSkill = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
 
-        if (playerSkill == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
         {
             Debug.LogWarning("[SkillPanel] 씬에서 PlayerSkill을 찾지 못했습니다. 플레이어가 없는 씬인가요?");
         }
@@ -92,7 +92,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
     private void Unsubscribe()
     {
-        if (playerSkill == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) return;
 
         playerSkill.OnSkillsChanged -= Refresh;
     }
@@ -106,7 +106,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
         BuildStorage();
         UpdateDescription(selected);
 
-        SetHint(playerSkill == null ? "PlayerSkill을 찾지 못했습니다" : "");
+        SetHint(!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) ? "PlayerSkill을 찾지 못했습니다" : "");
     }
 
     private void ClearSlots()
@@ -139,7 +139,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
     {
         int shown = 0;
 
-        if (storageContainer != null && playerSkill != null)
+        if (storageContainer != null && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
         {
             foreach (SkillData skill in playerSkill.OwnedSkills)
             {
@@ -231,7 +231,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
         if (!CheckShrine()) return;
 
-        if (playerSkill == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
         {
             Reject("PlayerSkill을 찾지 못했습니다");
             return;
@@ -294,7 +294,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
         if (source == null || skill == null) return;
         if (source == target) return;
 
-        if (playerSkill == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
         {
             Reject("PlayerSkill을 찾지 못했습니다");
             return;
@@ -331,7 +331,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
         if (source == null || skill == null) return;
 
-        if (playerSkill == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
         {
             Reject("PlayerSkill을 찾지 못했습니다");
             return;
@@ -422,7 +422,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
     private SkillData EquippedAt(int index)
     {
-        if (playerSkill == null) return null;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) return null;
 
         return playerSkill.GetEquippedSkill(index);
     }

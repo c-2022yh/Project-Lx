@@ -46,7 +46,7 @@ public class DarkShadowRelicEffect : RelicEffect
         private readonly GameObject executeEffectPrefab;
         private readonly Vector3 executeEffectOffset;
 
-        private global::ProjectLx.PlayerRuntime.PlayerAttackComponent playerAttack;
+        private global::ProjectLx.PlayerRuntime.IPlayerAttack playerAttack;
 
         private bool isEquipped;
 
@@ -71,9 +71,9 @@ public class DarkShadowRelicEffect : RelicEffect
         {
             if (player == null) return;
 
-            playerAttack = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
+            playerAttack = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
 
-            if (playerAttack == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack))
             {
                 Debug.LogWarning("[DarkShadow] PlayerAttack을 찾지 못했습니다.");
                 return;
@@ -92,7 +92,7 @@ public class DarkShadowRelicEffect : RelicEffect
         {
             isEquipped = false;
 
-            if (playerAttack != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack))
             {
                 playerAttack.OnAttackHit -= HandleAttackHit;
             }

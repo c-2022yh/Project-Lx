@@ -6,9 +6,12 @@ using UnityEngine.Tilemaps;
 using UnityEngine.SceneManagement;
 
 //플레이어 움직임 (이동, 점프, 대쉬) 구현한 스크립트
-public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComponent
+[System.Serializable]
+public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerMove
 {
+    [System.NonSerialized]
     private Player player;
+    [System.NonSerialized]
     private Rigidbody2D rb;
 
     //이동속도 세팅
@@ -23,6 +26,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
     [Header("Jump Settings")]
     public float jumpForce = 15f;
     public float jumpCooldown = 0.4f;
+    [System.NonSerialized]
     private float lastJumpTime = -999f;
     [SerializeField] private int maxAirJumps = 1;
     private int remainingAirJumps;
@@ -40,6 +44,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
     [Tooltip("Clearance below the departure surface required before restoring one-way collision.")]
     [SerializeField, Min(0f)] private float dropClearance = 0.02f;
     private bool jumpRequestedDown;
+    [System.NonSerialized]
     private float dropStartTime;
     private readonly List<Collider2D> dropPlatforms = new List<Collider2D>(4);
     private readonly List<IgnoredPlatformCollision> ignoredPlatformCollisions = new List<IgnoredPlatformCollision>(4);
@@ -55,7 +60,9 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
     [Header("Jump Juice")]
     public float coyoteTime = 0.15f;
     public float bufferTime = 0.15f;
+    [System.NonSerialized]
     private float lastGroundedTime = -999f;    //마지막으로 땅에 있었던 시간
+    [System.NonSerialized]
     private float lastJumpRequestTime = -999f; //마지막으로 점프키를 누른 시간
     
 
@@ -108,19 +115,27 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
     [SerializeField, Min(0.1f)] private float audioTeleportDistance = 4f;
 
     private readonly PlayerMovementAudioState movementAudioState = new PlayerMovementAudioState();
+    [System.NonSerialized]
     private Vector2 lastAudioPosition;
+    [System.NonSerialized]
     private Collider2D lastAudioSupport;
+    [System.NonSerialized]
     private Vector3 lastAudioSupportPosition;
+    [System.NonSerialized]
     private bool hasAudioPosition;
+    [System.NonSerialized]
     private Tilemap[] audioTilemaps;
+    [System.NonSerialized]
     private int audioSceneHandle = int.MinValue;
+    [System.NonSerialized]
     private float nextAudioTilemapScan;
 
     //잔상 생성기
+    [System.NonSerialized]
     private GhostPooler ghostPooler;
 
 
-    private void Awake()
+    internal override void ModuleAwake()
     {
         //컴포넌트 연결
         player = GetComponent<Player>();
@@ -191,7 +206,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
 
     private void PlayMovementSound(SoundCue cue)
     {
-        GameAudio.Play(cue, transform.position, transform, true);
+        Presentation.PlaySound(cue, transform.position, transform, true);
     }
 
     private MovementSurfaceSounds ResolveMovementSurface(Collider2D support, Vector2 point)
@@ -439,7 +454,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
             Physics2D.IgnoreCollision(collision.playerCollider, collision.platform, false);
     }
 
-    private void OnDisable()
+    internal override void ModuleOnDisable()
     {
         foreach (IgnoredPlatformCollision collision in ignoredPlatformCollisions)
             RestorePlatformCollision(collision);
@@ -548,7 +563,9 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
 // Pure timing state: no additional MonoBehaviour/script import is needed.
 internal sealed class PlayerMovementAudioState
 {
+    [System.NonSerialized]
     private bool initialized, wasGrounded, hasGroundedBaseline;
+    [System.NonSerialized]
     private float airborneSince, travel, lastStepTime;
 
     public void Reset()

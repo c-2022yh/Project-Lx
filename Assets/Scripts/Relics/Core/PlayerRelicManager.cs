@@ -20,7 +20,7 @@ public class PlayerRelicManager : MonoBehaviour
     private readonly List<RelicData> equippedRelics = new();
     private readonly Dictionary<RelicData, List<IRelicRuntime>> runtimesByRelic = new();
 
-    private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+    private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
     private bool isChangingRelic;
     private bool isInitializing;
     private bool isDestroying;
@@ -40,7 +40,7 @@ public class PlayerRelicManager : MonoBehaviour
     private void Awake()
     {
         if (player == null) player = GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>();
-        if (player != null) playerSkill = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
+        if (player != null) playerSkill = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
         else Debug.LogError("[PlayerRelicManager] Player를 찾을 수 없습니다.", this);
     }
 
@@ -133,7 +133,7 @@ public class PlayerRelicManager : MonoBehaviour
     private bool CanChangeEquipment()
     {
         if (player == null) return false;
-        if (playerSkill != null && playerSkill.IsUsingSkill) return false;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) && playerSkill.IsUsingSkill) return false;
         return player.ActionState == null || player.ActionState.isNormal;
     }
 
@@ -160,11 +160,11 @@ public class PlayerRelicManager : MonoBehaviour
 
         RelicData previousRelic = relic.Category == RelicCategory.Body ? null : GetEquippedRelic(relic.Category);
         List<IRelicRuntime> previousRuntimes = previousRelic != null ? runtimesByRelic[previousRelic] : null;
-        SkillData[] previousSlots = playerSkill != null ? playerSkill.CaptureSlots() : null;
+        SkillData[] previousSlots = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) ? playerSkill.CaptureSlots() : null;
         bool success = false;
         bool previousReleased = false;
         isChangingRelic = true;
-        if (playerSkill != null) playerSkill.BeginEquipmentChange();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.BeginEquipmentChange();
 
         try
         {
@@ -183,7 +183,7 @@ public class PlayerRelicManager : MonoBehaviour
                 {
                     runtimesByRelic.Add(previousRelic, previousRuntimes);
                     equippedRelics.Add(previousRelic);
-                    if (playerSkill != null) playerSkill.RestoreSlots(previousSlots);
+                    if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.RestoreSlots(previousSlots);
                 }
                 return false;
             }
@@ -196,7 +196,7 @@ public class PlayerRelicManager : MonoBehaviour
         {
             try
             {
-                if (playerSkill != null) playerSkill.EndEquipmentChange();
+                if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.EndEquipmentChange();
             }
             finally
             {
@@ -247,7 +247,7 @@ public class PlayerRelicManager : MonoBehaviour
         if (relic == null || isChangingRelic || isDestroying || !CanChangeEquipment()) return false;
         if (!runtimesByRelic.TryGetValue(relic, out List<IRelicRuntime> runtimes)) return false;
         isChangingRelic = true;
-        if (playerSkill != null) playerSkill.BeginEquipmentChange();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.BeginEquipmentChange();
         bool success;
         try
         {
@@ -259,7 +259,7 @@ public class PlayerRelicManager : MonoBehaviour
         {
             try
             {
-                if (playerSkill != null) playerSkill.EndEquipmentChange();
+                if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.EndEquipmentChange();
             }
             finally
             {
@@ -287,7 +287,7 @@ public class PlayerRelicManager : MonoBehaviour
             }
             finally
             {
-                if (playerSkill != null) playerSkill.RevokeSource(runtimes[i]);
+                if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.RevokeSource(runtimes[i]);
             }
         }
         return success;

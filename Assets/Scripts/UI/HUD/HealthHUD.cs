@@ -4,15 +4,15 @@ using UnityEngine.UI;
 
 public class HealthHUD : MonoBehaviour
 {
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
 
     [SerializeField] private Image healthFill;
 
     private void Start()
     {
-        playerHealth = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        playerHealth = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
-        if (playerHealth == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
         {
             Debug.LogError("HealthHUD: PlayerHealth를 찾을 수 없습니다.", this);
             return;
@@ -25,7 +25,7 @@ public class HealthHUD : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (playerHealth != null)
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
         {
             playerHealth.OnHealthChanged -= UpdateHealthBar;
         }

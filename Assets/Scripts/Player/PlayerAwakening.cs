@@ -4,7 +4,8 @@ using System.Collections;
 using UnityEngine;
 
 //플레이어 각성 상태를 관리하는 스크립트
-public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent
+[System.Serializable]
+public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerAwakening
 {
     [System.Serializable]
     private class CombatBonus
@@ -71,9 +72,12 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
     [Tooltip("Plays when an active awakening ends while alive. Intro cancellation and death are silent.")]
     [SerializeField] private SoundCue endSound = new SoundCue();
 
+    [System.NonSerialized]
     private PlayerEnergy audioEnergy;
+    [System.NonSerialized]
     private PlayerHealth audioHealth;
     private readonly AwakeningReadyAudioState readyAudioState = new AwakeningReadyAudioState();
+    [System.NonSerialized]
     private SoundHandle readyVoice, startVoice, endVoice;
 
     [Header("Awakening Color")]
@@ -93,13 +97,17 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
     [SerializeField] private AwakeningEffect awakeningEffect;
 
     //현재 각성 상태
+    [System.NonSerialized]
     private bool isAwakened;
+    [System.NonSerialized]
     private bool finisherInProgress;
 
     //각성 연출 중인 상태
+    [System.NonSerialized]
     private bool isAwakening;
 
     //각성 시도를 차단하는 상태
+    [System.NonSerialized]
     private bool awakeningBlocked;
 
     //각성 시작과 종료 시 발생하는 이벤트
@@ -107,15 +115,22 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
     public event Action OnAwakeningEnded;
 
     //실제로 적용한 이동 배율
+    [System.NonSerialized]
     private float appliedMoveMultiplier = 1f;
+    [System.NonSerialized]
     private float appliedJumpMultiplier = 1f;
 
     //각성 종료 시 제거할 전투 보너스
+    [System.NonSerialized]
     private CombatBonus appliedAwakeningCombatBonus;
 
+    [System.NonSerialized]
     private OffensiveStats activeOffense;
+    [System.NonSerialized]
     private Player activePlayer;
+    [System.NonSerialized]
     private Coroutine awakeningCoroutine;
+    [System.NonSerialized]
     private float introStartedAt;
 
     public bool IsAwakened => isAwakened;
@@ -133,7 +148,7 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
         && activePlayer.Energy != null
         && activePlayer.Energy.CurrentEnergy > 0f;
 
-    private void OnEnable()
+    internal override void ModuleOnEnable()
     {
         audioEnergy = GetComponent<PlayerEnergy>();
         audioHealth = GetComponent<PlayerHealth>();
@@ -141,9 +156,9 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
         if (audioEnergy != null) audioEnergy.OnEnergyChanged += HandleAudioEnergyChanged;
     }
 
-    private void Start() => RefreshReadyAudio(false);
+    internal override void ModuleStart() => RefreshReadyAudio(false);
 
-    private void OnDisable()
+    internal override void ModuleOnDisable()
     {
         if (audioEnergy != null) audioEnergy.OnEnergyChanged -= HandleAudioEnergyChanged;
         readyVoice.Stop();
@@ -161,7 +176,7 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
             && AwakeningReadyAudioState.IsEnergyReady(audioEnergy.CurrentEnergy,
                 audioEnergy.MaxEnergy, awakeningRequiredEnergy, awakeningBlocked);
         if (readyAudioState.Observe(ready, allowSound))
-            readyVoice = GameAudio.Play(readySound, transform.position, transform, true);
+            readyVoice = Presentation.PlaySound(readySound, transform.position, transform, true);
     }
 
     //각성 진입을 시도
@@ -190,7 +205,7 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
         RefreshReadyAudio(false);
         readyVoice.Stop();
         endVoice.Stop();
-        startVoice = GameAudio.Play(startSound, p.transform.position, transform, true);
+        startVoice = Presentation.PlaySound(startSound, p.transform.position, transform, true);
 
         p.ActionState.EnterAwakening();
         p.SetPhysicsFreeze(true);
@@ -255,7 +270,7 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
     //플레이어의 공격 능력치 참조를 연결
     private bool TryGetOffensiveStats(Player p)
     {
-        PlayerStats playerStats = p.GetComponent<PlayerStats>();
+        PlayerStats playerStats = p.GetPlayerService<PlayerStats>();
 
         activeOffense = playerStats != null ? playerStats.Offense : null;
 
@@ -314,7 +329,7 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
         p.Energy.ResetEnergy();
 
         if (p.Health == null || !p.Health.IsDead)
-            endVoice = GameAudio.Play(endSound, p.transform.position, transform, true);
+            endVoice = Presentation.PlaySound(endSound, p.transform.position, transform, true);
         OnAwakeningEnded?.Invoke();
     }
 
@@ -376,6 +391,7 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
 // Readiness notifications are transitions, never a repeating full-gauge sound.
 internal sealed class AwakeningReadyAudioState
 {
+    [System.NonSerialized]
     private bool initialized, wasReady;
 
     // Full/Dark Moon still announce a full gauge even though awakening is blocked.

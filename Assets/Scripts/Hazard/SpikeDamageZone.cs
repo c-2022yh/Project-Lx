@@ -21,9 +21,9 @@ public class SpikeDamageZone : MonoBehaviour
 
     private void DamagePlayer(Collider2D other)
     {
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth = other.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth = other.GetPlayerServiceInParent<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
-        if (playerHealth == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth)) return;
 
         float before = playerHealth.CurrentHealth;
         playerHealth.TakeDamage(damage, transform.position);

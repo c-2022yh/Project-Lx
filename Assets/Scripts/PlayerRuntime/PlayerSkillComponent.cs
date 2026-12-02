@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerSkillComponent : MonoBehaviour
+public abstract class PlayerSkillComponent : MonoBehaviour, IPlayerSkill
 {
     public SkillData[] equippedSkills { get => Read_equippedSkills_Core(); set => Write_equippedSkills_Core(value); }
     protected abstract SkillData[] Read_equippedSkills_Core();
@@ -101,5 +101,11 @@ public abstract class PlayerSkillComponent : MonoBehaviour
     protected abstract SkillData[] Invoke_Internal_CaptureSlots_Core();
     internal void RestoreSlots(SkillData[] snapshot) => Invoke_Internal_RestoreSlots_Core(snapshot);
     protected abstract void Invoke_Internal_RestoreSlots_Core(SkillData[] snapshot);
+
+    void IPlayerSkill.BeginEquipmentChange() => BeginEquipmentChange();
+    void IPlayerSkill.EndEquipmentChange() => EndEquipmentChange();
+    void IPlayerSkill.RevokeSource(object source) => RevokeSource(source);
+    SkillData[] IPlayerSkill.CaptureSlots() => CaptureSlots();
+    void IPlayerSkill.RestoreSlots(SkillData[] snapshot) => RestoreSlots(snapshot);
 }
 }

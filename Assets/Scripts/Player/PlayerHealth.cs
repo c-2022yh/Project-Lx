@@ -3,7 +3,8 @@ using System;
 using UnityEngine;
 
 //플레이어 체력을 관리하는 스크립트
-public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealthComponent, IDamageable
+[System.Serializable]
+public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerHealth, IDamageable
 {
     //체력 변화와 사망 이벤트
     public event Action<float, float> OnHealthChanged;
@@ -24,10 +25,12 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
     [SerializeField] private SoundCue hurtSound = new SoundCue();
     [SerializeField] private SoundCue deathSound = new SoundCue();
 
+    [System.NonSerialized]
     private PlayerStats playerStats;
+    [System.NonSerialized]
     private PlayerHitReaction hitReaction;
 
-    private void Awake()
+    internal override void ModuleAwake()
     {
         playerStats = GetComponent<PlayerStats>();
         hitReaction = GetComponent<PlayerHitReaction>();
@@ -35,7 +38,7 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
         currentHealth = maxHealth;
     }
 
-    private void Start()
+    internal override void ModuleStart()
     {
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
@@ -60,7 +63,10 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
             defensiveStats?.durability ?? 0f
         );
 
-        ApplyDamage(damage, damageInfo.attacker.transform.position, damageInfo.impactAudio);
+        Vector2 damageSourcePosition = damageInfo.attacker != null
+            ? (Vector2)damageInfo.attacker.transform.position
+            : (Vector2)transform.position - hitDirection;
+        ApplyDamage(damage, damageSourcePosition, damageInfo.impactAudio);
     }
 
     //데미지 입음
@@ -82,7 +88,7 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
 
         if (IsDead) GameAudio.StopOwnedSounds(transform);
-        GameAudio.Play(IsDead ? deathSound : hurtSound, transform.position, transform);
+        Presentation.PlaySound(IsDead ? deathSound : hurtSound, transform.position, transform);
         impactAudio?.OnDamageApplied(transform);
         OnDamaged?.Invoke(appliedDamage);
 

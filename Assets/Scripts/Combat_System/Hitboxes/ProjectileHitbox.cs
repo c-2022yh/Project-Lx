@@ -115,7 +115,7 @@ public class ProjectileHitbox : MonoBehaviour
         }
 
         //공통 피격 대상 탐색
-        IDamageable target = other.GetComponentInParent<IDamageable>();
+        IDamageable target = other.GetPlayerServiceInParent<IDamageable>();
 
         if (target == null)
         {

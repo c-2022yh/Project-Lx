@@ -132,7 +132,7 @@ public class GolemBossController : MonoBehaviour
     private Collider2D bodyCollider;
     private EnemyStats stats;
     private GolemBossVisual visual;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent player;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth player;
     private State state;
     private Pattern pattern, lastPattern;
     private GolemBossAttack current;
@@ -263,7 +263,7 @@ public class GolemBossController : MonoBehaviour
             return;
         }
         FindPlayer();
-        if (player == null || player.IsDead || !player.isActiveAndEnabled)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player) || player.IsDead || !player.isActiveAndEnabled)
         {
             if (engaged)
             {
@@ -329,10 +329,10 @@ public class GolemBossController : MonoBehaviour
 
     private void FindPlayer()
     {
-        if (player != null && player.isActiveAndEnabled && !player.IsDead) return;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player) && player.isActiveAndEnabled && !player.IsDead) return;
         if (Time.time < nextSearchTime) return;
         nextSearchTime = Time.time + 0.5f;
-        player = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        player = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
     }
 
     private bool CreateFragments()
@@ -431,7 +431,7 @@ public class GolemBossController : MonoBehaviour
 
     private void MoveFragment()
     {
-        if (!isFragment || player == null || fragmentMoveSpeed <= 0f) { StopHorizontalMovement(); return; }
+        if (!isFragment || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player) || fragmentMoveSpeed <= 0f) { StopHorizontalMovement(); return; }
         float dx = player.transform.position.x - transform.position.x;
         int direction = dx >= 0f ? 1 : -1;
         facing = direction;

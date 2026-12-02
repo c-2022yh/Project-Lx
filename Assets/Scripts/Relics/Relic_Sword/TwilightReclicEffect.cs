@@ -24,7 +24,7 @@ public class TwilightRelicEffect : RelicEffect
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly AttackPattern thirdAttackPattern;
 
-        private global::ProjectLx.PlayerRuntime.PlayerAttackComponent playerAttack;
+        private global::ProjectLx.PlayerRuntime.IPlayerAttack playerAttack;
 
         //실제로 패턴 추가에 성공했는지 기록
         private bool patternAdded;
@@ -39,7 +39,7 @@ public class TwilightRelicEffect : RelicEffect
         {
             if (player == null) return;
 
-            playerAttack = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
+            playerAttack = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
 
             patternAdded = playerAttack.AddGroundAttackPattern(thirdAttackPattern);
 
@@ -56,7 +56,7 @@ public class TwilightRelicEffect : RelicEffect
 
         public void Unequip()
         {
-            if (playerAttack != null && patternAdded)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack) && patternAdded)
             {
                 playerAttack.RemoveGroundAttackPattern(thirdAttackPattern);
 

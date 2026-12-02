@@ -130,7 +130,7 @@ public class EnemyProjectile : MonoBehaviour
         if (!isPlayerLayer) return;
 
         //피격 가능한 대상 찾기
-        IDamageable target = other.GetComponentInParent<IDamageable>();
+        IDamageable target = other.GetPlayerServiceInParent<IDamageable>();
 
         if (target == null) return;
 

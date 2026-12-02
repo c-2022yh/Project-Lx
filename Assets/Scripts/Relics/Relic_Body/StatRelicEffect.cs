@@ -42,7 +42,7 @@ public class StatRelicEffect : RelicEffect
         private readonly RelicStatType statType;
         private readonly float amount;
 
-        private global::ProjectLx.PlayerRuntime.PlayerStatsComponent playerStats;
+        private global::ProjectLx.PlayerRuntime.IPlayerStats playerStats;
         private bool isEquipped;
 
         //스탯 효과에 필요한 플레이어와 증가 수치 보관
@@ -61,9 +61,9 @@ public class StatRelicEffect : RelicEffect
 
             playerStats = player.Stats != null
                 ? player.Stats
-                : player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerStatsComponent>();
+                : player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerStats>();
 
-            if (playerStats == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerStats))
                 throw new InvalidOperationException("[StatRelic] PlayerStats가 없습니다.");
 
             ApplyStat(1f);
@@ -75,7 +75,7 @@ public class StatRelicEffect : RelicEffect
         {
             if (!isEquipped) return;
 
-            if (playerStats != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerStats))
             {
                 ApplyStat(-1f);
             }

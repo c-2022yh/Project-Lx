@@ -25,9 +25,9 @@ public class FullMoonRelicEffect : RelicEffect
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly float gainBonus;
         private readonly float damageBonus;
-        private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy;
-        private global::ProjectLx.PlayerRuntime.PlayerAttackComponent attack;
-        private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
+        private global::ProjectLx.PlayerRuntime.IPlayerEnergy energy;
+        private global::ProjectLx.PlayerRuntime.IPlayerAttack attack;
+        private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
         private bool equipped;
         private bool damageApplied;
 
@@ -44,10 +44,10 @@ public class FullMoonRelicEffect : RelicEffect
             if (equipped || player == null) return;
 
             energy = player.Energy;
-            attack = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
-            awakening = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
+            attack = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
+            awakening = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
 
-            if (energy == null || attack == null || awakening == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(attack) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening)) return;
 
             equipped = true;
 
@@ -65,15 +65,15 @@ public class FullMoonRelicEffect : RelicEffect
         {
             if (!equipped) return;
 
-            if (energy != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy))
             {
                 energy.OnEnergyChanged -= UpdateFullEnergyBonus;
                 energy.ModifyEnergyGainMultiplier(-gainBonus);
             }
 
-            if (awakening != null) awakening.SetAwakeningBlocked(false);
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening)) awakening.SetAwakeningBlocked(false);
 
-            if (damageApplied && attack != null) attack.ModifyBasicAttackDamageBonus(-damageBonus);
+            if (damageApplied && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(attack)) attack.ModifyBasicAttackDamageBonus(-damageBonus);
 
             damageApplied = false;
             equipped = false;
@@ -86,7 +86,7 @@ public class FullMoonRelicEffect : RelicEffect
         //최대 기력에 도달하면 보너스를 더하고 소모하면 정확히 한 번 제거
         private void UpdateFullEnergyBonus()
         {
-            if (!equipped || energy == null || attack == null) return;
+            if (!equipped || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(attack)) return;
 
             bool shouldApply = energy.IsFull;
 

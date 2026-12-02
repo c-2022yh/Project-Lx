@@ -44,9 +44,9 @@ public class VitalConversionSkillData : UtilitySkillData
     {
         if (!base.CanUse(p)) return false;
 
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth = p.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth = p.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
-        if (playerHealth == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
         {
             return false;
         }
@@ -73,9 +73,9 @@ public class VitalConversionSkillData : UtilitySkillData
         if (p == null) yield break;
 
 
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth = p.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth = p.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
-        if (playerHealth == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
         {
             yield break;
         }

@@ -26,23 +26,23 @@ public class EnemyContactHitbox : MonoBehaviour
     private void TryContactDamage(Collider2D other)
     {
         //플레이어 확인
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth = other.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth = other.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
-        if (playerHealth == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
         {
             return;
         }
 
         //대쉬 중 접촉 데미지 무시
-        global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent playerHitReaction = other.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerHitReaction playerHitReaction = other.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHitReaction>();
 
-        if (playerHitReaction != null && playerHitReaction.IsIgnoringEnemyContact)
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHitReaction) && playerHitReaction.IsIgnoringEnemyContact)
         {
             return;
         }
 
         // 데미지를 받을 수 있는 대상
-        IDamageable target = other.GetComponent<IDamageable>();
+        IDamageable target = other.GetPlayerService<IDamageable>();
 
         if (target == null) return;
 

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerAwakeningComponent : MonoBehaviour
+public abstract class PlayerAwakeningComponent : MonoBehaviour, IPlayerAwakening
 {
     public event Action OnAwakeningStarted { add => Add_OnAwakeningStarted_Core(value); remove => Remove_OnAwakeningStarted_Core(value); }
     protected abstract void Add_OnAwakeningStarted_Core(Action handler);

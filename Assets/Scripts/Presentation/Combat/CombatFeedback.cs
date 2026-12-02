@@ -31,7 +31,7 @@ public class CombatFeedback : MonoBehaviour
 
     private static CombatFeedback instance;
 
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent watchedHealth;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth watchedHealth;
     private float nextSearchTime;
 
 #if UNITY_EDITOR
@@ -95,11 +95,11 @@ public class CombatFeedback : MonoBehaviour
     private void Update()
     {
         // 플레이어는 DontDestroyOnLoad라 한 번 찾으면 계속 쓴다. 없을 때만 가끔 다시 찾는다.
-        if (watchedHealth != null || Time.unscaledTime < nextSearchTime) return;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(watchedHealth) || Time.unscaledTime < nextSearchTime) return;
         nextSearchTime = Time.unscaledTime + 0.5f;
 
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent health = FindFirstObjectByType<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-        if (health == null) return;
+        global::ProjectLx.PlayerRuntime.IPlayerHealth health = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) return;
 
         watchedHealth = health;
         watchedHealth.OnDamaged += HandlePlayerDamaged;
@@ -107,7 +107,7 @@ public class CombatFeedback : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (watchedHealth != null) watchedHealth.OnDamaged -= HandlePlayerDamaged;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(watchedHealth)) watchedHealth.OnDamaged -= HandlePlayerDamaged;
         if (instance == this) instance = null;
     }
 

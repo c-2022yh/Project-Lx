@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 //플레이어 리스폰 처리 스크립트
-public partial class PlayerRespawn : global::ProjectLx.PlayerRuntime.PlayerRespawnComponent
+[System.Serializable]
+public partial class PlayerRespawn : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerRespawn
 {
     [Header("Respawn")]
     [SerializeField] private float respawnDelay = 0.7f;
@@ -12,19 +13,26 @@ public partial class PlayerRespawn : global::ProjectLx.PlayerRuntime.PlayerRespa
     [Header("Death Fade")]
     [SerializeField] private float deathFadeDuration = 0.4f;
 
+    [System.NonSerialized]
     private Vector2 respawnPosition;
 
+    [System.NonSerialized]
     private Player player;
+    [System.NonSerialized]
     private PlayerHealth playerHealth;
+    [System.NonSerialized]
     private PlayerHitReaction hitReaction;
+    [System.NonSerialized]
     private PlayerActionState playerActionState;
+    [System.NonSerialized]
     private PlayerAnimation playerAnimation;
 
+    [System.NonSerialized]
     private Rigidbody2D rb;
     [SerializeField] private SpriteRenderer sr;
 
 
-    private void Awake()
+    internal override void ModuleAwake()
     {
         player = GetComponent<Player>();
         playerHealth = GetComponent<PlayerHealth>();
@@ -39,7 +47,7 @@ public partial class PlayerRespawn : global::ProjectLx.PlayerRuntime.PlayerRespa
     }
 
     //플레이어 사망 이벤트 가져오기
-    private void OnEnable()
+    internal override void ModuleOnEnable()
     {
         if (playerHealth != null)
         {
@@ -48,7 +56,7 @@ public partial class PlayerRespawn : global::ProjectLx.PlayerRuntime.PlayerRespa
     }
 
     //플레이어 사망 이벤트 해제
-    private void OnDisable()
+    internal override void ModuleOnDisable()
     {
         if (playerHealth != null)
         {

@@ -41,8 +41,8 @@ public class PiercingDashSkillData : AttackSkillData
         if (p == null) return;
         foreach (var flash in p.GetComponentsInChildren<PiercingDashFlashVisual>())
             if (flash.Skill == this) flash.CancelTravel();
-        global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent hitReaction = p.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent>();
-        if (hitReaction != null && hitReaction.IsIgnoringEnemyContact)
+        global::ProjectLx.PlayerRuntime.IPlayerHitReaction hitReaction = p.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHitReaction>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(hitReaction) && hitReaction.IsIgnoringEnemyContact)
             hitReaction.EndEnemyContactIgnoreAfterDelay(contactIgnoreAfterDash);
     }
 
@@ -62,7 +62,7 @@ public class PiercingDashSkillData : AttackSkillData
 
         float actualDist = hit.collider ? hit.distance : dashDistance;
 
-        global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent hitReaction = p.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerHitReaction hitReaction = p.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHitReaction>();
         hitReaction?.BeginEnemyContactIgnore();
 
         //해시셋 (한번 충돌한 적은 다시 판정하면 안되므로 해시셋으로 관리)

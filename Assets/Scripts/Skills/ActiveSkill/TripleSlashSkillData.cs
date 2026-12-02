@@ -95,7 +95,7 @@ public class TripleSlashData : AttackSkillData
 
         if (hitbox != null)
         {
-            global::ProjectLx.PlayerRuntime.PlayerAttackComponent playerAttack = p.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
+            global::ProjectLx.PlayerRuntime.IPlayerAttack playerAttack = p.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
             hitbox.SetAttackInfo(damageInfo, dir, (target, info) =>
             {
                 playerAttack?.NotifyAttackHit(target, info);

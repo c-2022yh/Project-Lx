@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 // Adds glow and a flowing aura without replacing the animated sprite's material or tint.
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-25)]
-[RequireComponent(typeof(global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent), typeof(global::ProjectLx.PlayerRuntime.PlayerHealthComponent))]
+[RequireComponent(typeof(global::ProjectLx.PlayerRuntime.IPlayerAwakening), typeof(global::ProjectLx.PlayerRuntime.IPlayerHealth))]
 public sealed class PlayerAwakeningVisual : MonoBehaviour
 {
     [Header("Orb Relic Colors")]
@@ -78,8 +78,8 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
     [SerializeField, Min(0f)] private float bloomThreshold = 1.1f;
     [SerializeField, Range(0f, 1f)] private float bloomScatter = 0.65f;
 
-    private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent health;
+    private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth health;
     private PlayerRelicManager relicManager;
     private Color resolvedGlowColor, resolvedAuraColor, resolvedLightColor;
     private SpriteRenderer overlay;
@@ -110,7 +110,7 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
 
     public bool UsesIntroSequence => isActiveAndEnabled && enableIntroSequence;
     public float VisualIntroElapsed => GetIntroElapsed();
-    public float VisualIntroDuration => awakening != null ? awakening.IntroDuration : 0f;
+    public float VisualIntroDuration => global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) ? awakening.IntroDuration : 0f;
     public float IntroChargeEnd => Mathf.Max(0.01f, chargeDuration) * IntroTimeScale;
     public float IntroReleaseEnd => (Mathf.Max(0.01f, chargeDuration) + Mathf.Max(0.01f, releaseDuration)) * IntroTimeScale;
     public Color CurrentGlowColor => resolvedGlowColor;
@@ -118,7 +118,7 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
     {
         get
         {
-            if (!isActiveAndEnabled || health == null || health.IsDead || awakening == null) return false;
+            if (!isActiveAndEnabled || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health) || health.IsDead || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening)) return false;
             bool active = awakening.isActiveAndEnabled && (awakening.IsAwakening || awakening.IsAwakened);
 #if UNITY_EDITOR
             active |= previewInPlayMode;
@@ -211,8 +211,8 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
 
     private void Awake()
     {
-        awakening = GetComponent<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
-        health = GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        awakening = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
+        health = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
         relicManager = GetComponent<PlayerRelicManager>();
         if (source == null) source = GetComponentInChildren<SpriteRenderer>();
         if (source == null || glowMaterial == null)
@@ -267,7 +267,7 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
 
     private void OnDisable()
     {
-        if (health != null) health.OnDied -= ResetVisuals;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied -= ResetVisuals;
         RenderPipelineManager.beginCameraRendering -= BeginCamera;
         RenderPipelineManager.endCameraRendering -= EndCamera;
         ResetVisuals();

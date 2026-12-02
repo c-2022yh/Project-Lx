@@ -23,8 +23,8 @@ public class AwakeningSlashFx : MonoBehaviour
     [SerializeField] private float minDuration = 0.3f;
 
     private global::ProjectLx.PlayerRuntime.PlayerActor player;
-    private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
-    private global::ProjectLx.PlayerRuntime.PlayerAttackComponent attack;
+    private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
+    private global::ProjectLx.PlayerRuntime.IPlayerAttack attack;
     private GameObject inactiveHolder;
     private Material flameMat;
     private const string ShaderPath = "Presentation/Awakening/AwakeningSlashFlame";
@@ -50,9 +50,9 @@ public class AwakeningSlashFx : MonoBehaviour
     private void Start()
     {
         player = GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>();
-        awakening = GetComponent<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
-        attack = GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
-        if (awakening == null || attack == null) { enabled = false; return; }
+        awakening = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
+        attack = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(attack)) { enabled = false; return; }
         attack.AttackEffectCreated += OnAttackEffect;
         Shader sh = Resources.Load<Shader>(ShaderPath);
         if (sh != null && sh.isSupported) flameMat = new Material(sh) { hideFlags = HideFlags.DontSave };
@@ -61,7 +61,7 @@ public class AwakeningSlashFx : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (attack != null) attack.AttackEffectCreated -= OnAttackEffect;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(attack)) attack.AttackEffectCreated -= OnAttackEffect;
         if (inactiveHolder != null) Destroy(inactiveHolder);
         if (flameMat != null) Destroy(flameMat);
     }

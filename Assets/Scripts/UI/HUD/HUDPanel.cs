@@ -20,7 +20,7 @@ public class HUDPanel : MonoBehaviour
     [Header("Skill Slots")]
     [SerializeField] private SkillSlotUI[] skillSlots;
 
-    private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+    private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
 
     void OnEnable()
     {
@@ -76,21 +76,21 @@ public class HUDPanel : MonoBehaviour
     // 플레이어가 늦게 생성되거나 HUD가 다시 켜져도 실제 상태로 복구한다.
     private void LateUpdate()
     {
-        if (playerSkill == null) ConnectPlayerSkills();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) ConnectPlayerSkills();
         RefreshCooldowns();
     }
 
     private void ConnectPlayerSkills()
     {
         UnsubscribeSkills();
-        playerSkill = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
-        if (playerSkill != null) playerSkill.OnSkillsChanged += RefreshSkills;
+        playerSkill = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.OnSkillsChanged += RefreshSkills;
         RefreshSkills();
     }
 
     private void UnsubscribeSkills()
     {
-        if (playerSkill != null) playerSkill.OnSkillsChanged -= RefreshSkills;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.OnSkillsChanged -= RefreshSkills;
         playerSkill = null;
     }
 
@@ -100,7 +100,7 @@ public class HUDPanel : MonoBehaviour
         foreach (SkillSlotUI slot in skillSlots)
         {
             if (slot == null) continue;
-            slot.BindSkill(playerSkill != null
+            slot.BindSkill(global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
                 ? playerSkill.GetEquippedSkill((int)slot.SlotType) : null);
         }
         RefreshCooldowns();
@@ -108,7 +108,7 @@ public class HUDPanel : MonoBehaviour
 
     private void RefreshCooldowns()
     {
-        if (playerSkill == null || skillSlots == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) || skillSlots == null) return;
         foreach (SkillSlotUI slot in skillSlots)
         {
             if (slot == null) continue;

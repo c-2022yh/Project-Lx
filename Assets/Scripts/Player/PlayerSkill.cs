@@ -4,7 +4,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillComponent
+[System.Serializable]
+public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerSkill
 {
     [Header("Equipped Skills - 0:X, 1:A, 2:S, 3:D, 4:F")]
     public SkillData[] equippedSkills = new SkillData[5];
@@ -17,24 +18,38 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
     private readonly Dictionary<SkillData, float> cooldownEnds = new();
     private readonly Dictionary<SkillData, float> cooldownDurations = new();
 
+    [System.NonSerialized]
     private Player player;
+    [System.NonSerialized]
     private SkillData exclusiveSkill;
+    [System.NonSerialized]
     private object exclusiveSource;
+    [System.NonSerialized]
     private SkillData activeSkill;
+    [System.NonSerialized]
     private SkillAudioSession activeAudio;
 
     // A cast owns its sound handles; the shared skill asset owns settings only.
     public SkillAudioSession GetAudioSession(SkillData skill) => activeSkill == skill ? activeAudio : null;
+    [System.NonSerialized]
     private Coroutine skillCoroutine;
+    [System.NonSerialized]
     private int activeSlotIndex = -1;
+    [System.NonSerialized]
     private bool isInitialized;
+    [System.NonSerialized]
     private bool isChangingEquipment;
+    [System.NonSerialized]
     private bool skillsChanged;
     private readonly bool[] cooldownChanged = new bool[5];
 
+    [System.NonSerialized]
     private ScorchedEarthSkillData awakeningSkill;
+    [System.NonSerialized]
     private bool awakeningSkillAvailable;
+    [System.NonSerialized]
     private Coroutine awakeningSkillRoutine;
+    [System.NonSerialized]
     private ScorchedEarthBarrage activeBarrage;
 
     public const int SlotCount = 5;
@@ -61,7 +76,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
     public event Action<int, float, float> OnSkillCooldownChanged;
 
     //초기 데이터와 필요한 컴포넌트 연결
-    private void Awake()
+    internal override void ModuleAwake()
     {
         Initialize();
     }
@@ -526,7 +541,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         }
     }
 
-    private void OnDisable() { CancelCurrentSkill(); }
+    internal override void ModuleOnDisable() { CancelCurrentSkill(); }
 
 }
 

@@ -256,8 +256,8 @@ public class GameSession : MonoBehaviour
             rb.position = pos;
             rb.linearVelocity = Vector2.zero;
         }
-        global::ProjectLx.PlayerRuntime.PlayerRespawnComponent respawn = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerRespawnComponent>();
-        if (respawn != null) respawn.SetRespawnPoint(pos);
+        global::ProjectLx.PlayerRuntime.IPlayerRespawn respawn = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerRespawn>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(respawn)) respawn.SetRespawnPoint(pos);
     }
 
     /// <summary>
@@ -272,17 +272,17 @@ public class GameSession : MonoBehaviour
         global::ProjectLx.PlayerRuntime.PlayerActor player = FindFirstObjectByType<global::ProjectLx.PlayerRuntime.PlayerActor>();
         if (player == null || d == null) yield break;
 
-        global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
-        if (d.hasOrb && energy != null && !energy.HasOrb) energy.AcquireOrb();
+        global::ProjectLx.PlayerRuntime.IPlayerEnergy energy = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
+        if (d.hasOrb && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) && !energy.HasOrb) energy.AcquireOrb();
 
         yield return null;
 
-        global::ProjectLx.PlayerRuntime.PlayerSkillComponent skills = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
-        if (skills != null && d.equippedSkills != null && d.equippedSkills.Count > 0)
+        global::ProjectLx.PlayerRuntime.IPlayerSkill skills = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills) && d.equippedSkills != null && d.equippedSkills.Count > 0)
             RestoreSkillSlots(skills, d.equippedSkills);
     }
 
-    private static void RestoreSkillSlots(global::ProjectLx.PlayerRuntime.PlayerSkillComponent skills, List<string> names)
+    private static void RestoreSkillSlots(global::ProjectLx.PlayerRuntime.IPlayerSkill skills, List<string> names)
     {
         for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < global::ProjectLx.PlayerRuntime.PlayerSkillComponent.SlotCount; i++)
             skills.UnequipSkill(i);
@@ -324,7 +324,7 @@ public class GameSession : MonoBehaviour
         CaptureRunState(data);
         CapturePlayer(data);
 
-        SaveSystem.Save(CurrentSlot, data);
+        if (!SaveSystem.Save(CurrentSlot, data)) return;
         Debug.Log($"[GameSession] 슬롯 {CurrentSlot + 1} 저장 ({data.sceneName}, {data.playTimeSeconds:0}s)");
     }
 
@@ -349,11 +349,11 @@ public class GameSession : MonoBehaviour
         global::ProjectLx.PlayerRuntime.PlayerActor player = FindFirstObjectByType<global::ProjectLx.PlayerRuntime.PlayerActor>();
         if (player == null) return;   // 플레이어가 없으면 이전 값 유지
 
-        global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
-        if (energy != null) d.hasOrb = energy.HasOrb;
+        global::ProjectLx.PlayerRuntime.IPlayerEnergy energy = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy)) d.hasOrb = energy.HasOrb;
 
-        global::ProjectLx.PlayerRuntime.PlayerSkillComponent skills = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
-        if (skills != null)
+        global::ProjectLx.PlayerRuntime.IPlayerSkill skills = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills))
         {
             d.equippedSkills = new List<string>();
             for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < global::ProjectLx.PlayerRuntime.PlayerSkillComponent.SlotCount; i++)

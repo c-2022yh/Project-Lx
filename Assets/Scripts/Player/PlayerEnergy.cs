@@ -5,7 +5,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 //플레이어의 기력과 보주 표시를 관리하는 스크립트
-public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerEnergyComponent
+[System.Serializable]
+public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerEnergy
 {
     [Header("Energy")]
     [SerializeField, Min(0f)] private float currentEnergy;
@@ -16,10 +17,15 @@ public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerEnergy
     [SerializeField] private bool startWithOrb = false;
     [SerializeField] private VitalConversionSkillData orbAcquisitionSkill;
 
+    [System.NonSerialized]
     private PlayerAwakening awakening;
+    [System.NonSerialized]
     private EnergyOrb currentOrb;
+    [System.NonSerialized]
     private bool hasOrb;
+    [System.NonSerialized]
     private bool isEnergyGainBlocked;
+    [System.NonSerialized]
     private float energyGainMultiplier = 1f;
     private readonly Dictionary<object, float> maxEnergyLimits = new();
 
@@ -43,13 +49,13 @@ public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerEnergy
     public bool IsEnergyGainBlocked => isEnergyGainBlocked
         || (awakening != null && (awakening.IsAwakening || awakening.IsAwakened));
 
-    private void Awake()
+    internal override void ModuleAwake()
     {
         awakening = GetComponent<PlayerAwakening>();
     }
 
     //테스트용 시작 보주가 설정되어 있으면 생성
-    private void Start()
+    internal override void ModuleStart()
     {
         if (startWithOrb) AcquireOrb();
     }
@@ -59,14 +65,7 @@ public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerEnergy
     {
         if (hasOrb || orbPrefab == null) return;
         hasOrb = true;
-        EnergyOrb orb = Instantiate(
-            orbPrefab,
-            transform.position,
-            Quaternion.identity
-        );
-
-        currentOrb = orb;
-        orb.Initialize(transform);
+        currentOrb = Presentation.CreateOrbVisual(orbPrefab);
         StartCoroutine(GrantOrbAcquisitionSkill());
 
         NotifyEnergyChanged();
@@ -78,14 +77,14 @@ public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerEnergy
         PlayerSkill playerSkill = GetComponent<PlayerSkill>();
         if (playerSkill == null || orbAcquisitionSkill == null)
         {
-            Debug.LogWarning("[PlayerEnergy] Assign PlayerSkill and Orb Acquisition Skill to grant the orb reward.", this);
+            Debug.LogWarning("[PlayerEnergy] Assign PlayerSkill and Orb Acquisition Skill to grant the orb reward.", Owner);
             yield break;
         }
 
         while (playerSkill.IsUsingSkill) yield return null;
 
         if (!playerSkill.GrantSkill(orbAcquisitionSkill, this))
-            Debug.LogWarning("[PlayerEnergy] Could not grant the orb acquisition skill.", this);
+            Debug.LogWarning("[PlayerEnergy] Could not grant the orb acquisition skill.", Owner);
     }
 
     //획득 배율을 적용한 뒤 기력을 최대치 안에서 증가

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerHealthComponent : MonoBehaviour, IDamageable
+public abstract class PlayerHealthComponent : MonoBehaviour, IDamageable, IPlayerHealth
 {
     public event Action<float, float> OnHealthChanged { add => Add_OnHealthChanged_Core(value); remove => Remove_OnHealthChanged_Core(value); }
     protected abstract void Add_OnHealthChanged_Core(Action<float, float> handler);

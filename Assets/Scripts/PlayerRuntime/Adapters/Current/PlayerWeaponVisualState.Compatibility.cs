@@ -1,10 +1,8 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.InputSystem;
-
+// Season 2 modules implement the shared contracts without extra components.
 public partial class PlayerWeaponVisualState
 {
-    protected override void Invoke_NotifyCombatAction_0_Core() => NotifyCombatAction();
+
+
+
 }

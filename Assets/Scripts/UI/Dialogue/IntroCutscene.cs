@@ -673,8 +673,8 @@ public class IntroCutscene : MonoBehaviour
             }
 
             global::ProjectLx.PlayerRuntime.PlayerActor player = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerActor>();
-            global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy = player != null ? player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>() : null;
-            if (energy != null && !energy.HasOrb) energy.AcquireOrb();
+            global::ProjectLx.PlayerRuntime.IPlayerEnergy energy = player != null ? player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerEnergy>() : null;
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) && !energy.HasOrb) energy.AcquireOrb();
 
             RunState.Current.SetFlag(ArrivedFlag);
 

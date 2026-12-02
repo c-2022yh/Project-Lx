@@ -3,7 +3,8 @@
 using UnityEngine;
 
 //플레이어 스탯 관리 스크립트
-public partial class PlayerStats : global::ProjectLx.PlayerRuntime.PlayerStatsComponent
+[System.Serializable]
+public partial class PlayerStats : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerStats
 {
     //공격 관련 스탯 
     [Header("Offensive Stats")]

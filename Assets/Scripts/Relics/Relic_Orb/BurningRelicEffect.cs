@@ -28,7 +28,7 @@ public class BurningRelicEffect : RelicEffect
         private readonly float interval;
         private readonly float physicalStep;
         private readonly float magicalStep;
-        private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
+        private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
         private OffensiveStats offense;
         private Coroutine gainRoutine;
         private float appliedPhysical;
@@ -52,7 +52,7 @@ public class BurningRelicEffect : RelicEffect
             awakening = player.Awakening;
             offense = player.Stats != null ? player.Stats.Offense : null;
 
-            if (awakening == null || offense == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) || offense == null) return;
 
             equipped = true;
             awakening.ModifyAwakeningDuration(durationBonus);
@@ -69,7 +69,7 @@ public class BurningRelicEffect : RelicEffect
         {
             if (!equipped) return;
 
-            if (awakening != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening))
             {
                 awakening.OnAwakeningStarted -= HandleStart;
                 awakening.OnAwakeningEnded -= HandleEnd;
@@ -105,11 +105,11 @@ public class BurningRelicEffect : RelicEffect
         //설정한 간격마다 물리 및 마법 공격력을 하나씩 누적한다.
         private IEnumerator GainAttackWhileAwakened()
         {
-            while (equipped && awakening != null && awakening.IsAwakened)
+            while (equipped && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) && awakening.IsAwakened)
             {
                 yield return new WaitForSeconds(interval);
 
-                if (!equipped || awakening == null || !awakening.IsAwakened || offense == null) break;
+                if (!equipped || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) || !awakening.IsAwakened || offense == null) break;
 
                 offense.physicalAttack += physicalStep;
                 offense.magicalAttack += magicalStep;

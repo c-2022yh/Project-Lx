@@ -25,8 +25,8 @@ public class Shrine : MonoBehaviour, IInteractable
     public string InteractionText => "활성화";
 
     private global::ProjectLx.PlayerRuntime.PlayerActor player;
-    private global::ProjectLx.PlayerRuntime.PlayerRespawnComponent playerRespawn;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth;
+    private global::ProjectLx.PlayerRuntime.IPlayerRespawn playerRespawn;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
 
     public bool IsPlayerInRange { get; private set; }
     public bool IsActive { get; private set; }
@@ -59,14 +59,14 @@ public class Shrine : MonoBehaviour, IInteractable
     public void Activate()
     {
         if (!IsPlayerInRange) return;
-        if (playerRespawn == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerRespawn)) return;
 
         //이미 활성화된 제단이면 회복만
         if (activeShrine == this)
         {
-            float healthBefore = playerHealth != null ? playerHealth.CurrentHealth : 0f;
+            float healthBefore = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) ? playerHealth.CurrentHealth : 0f;
             playerHealth?.FullHeal();
-            if (playerHealth != null && playerHealth.CurrentHealth > healthBefore)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) && playerHealth.CurrentHealth > healthBefore)
                 GameAudio.Play(healSound, transform.position, transform);
             GameSession.SaveAtShrine(RespawnPosition);
             return;
@@ -144,9 +144,9 @@ public class Shrine : MonoBehaviour, IInteractable
 
         player = foundPlayer;
 
-        playerRespawn = foundPlayer.GetComponent<global::ProjectLx.PlayerRuntime.PlayerRespawnComponent>();
+        playerRespawn = foundPlayer.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerRespawn>();
 
-        playerHealth = foundPlayer.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        playerHealth = foundPlayer.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
         IsPlayerInRange = true;
 

@@ -5,10 +5,10 @@ using UnityEngine.Serialization;
 //플레이어의 현재 기력에 따라 보주 HUD를 갱신하는 스크립트
 public partial class OrbHUD : MonoBehaviour
 {
-    private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent playerEnergy;
+    private global::ProjectLx.PlayerRuntime.IPlayerEnergy playerEnergy;
     private PlayerRelicManager relicManager;
-    private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent playerAwakening;
-    private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+    private global::ProjectLx.PlayerRuntime.IPlayerAwakening playerAwakening;
+    private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
 
     [Header("Orb Design")]
     [SerializeField] private Image emptyImage;
@@ -63,9 +63,9 @@ public partial class OrbHUD : MonoBehaviour
         InitializeWaveFillMaterial();
         Canvas.willRenderCanvases += UpdateEnergyFill;
 
-        playerEnergy = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
+        playerEnergy = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
 
-        if (playerEnergy == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy))
         {
             Debug.LogError("OrbHUD: PlayerEnergy를 찾을 수 없습니다.", this);
             return;
@@ -82,8 +82,8 @@ public partial class OrbHUD : MonoBehaviour
         playerEnergy.OnEnergyChanged += UpdateEnergyTarget;
 
         relicManager = playerEnergy.GetComponent<PlayerRelicManager>();
-        playerAwakening = playerEnergy.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
-        playerSkill = playerEnergy.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
+        playerAwakening = playerEnergy.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
+        playerSkill = playerEnergy.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
         SubscribeAwakeningEvents();
         if (relicManager != null)
         {
@@ -109,7 +109,7 @@ public partial class OrbHUD : MonoBehaviour
             relicManager.OnRelicsChanged -= RefreshOrbDesign;
         }
 
-        if (playerEnergy != null)
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy))
         {
             playerEnergy.OnEnergyChanged -= UpdateEnergyTarget;
         }
@@ -151,12 +151,12 @@ public partial class OrbHUD : MonoBehaviour
             Canvas.willRenderCanvases += UpdateEnergyFill;
         }
         // Reopening the HUD is not a new full-charge event.
-        if (playerEnergy != null) wasChargeBurstReady = IsChargeBurstReady();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy)) wasChargeBurstReady = IsChargeBurstReady();
     }
 
     private void Update()
     {
-        if (playerEnergy == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy)) return;
 
         //Inspector에서 Current Energy를 직접 바꾼 경우에도 HUD가 즉시 따라가게 함
         float currentEnergyRatio = GetEnergyDisplayRatio();

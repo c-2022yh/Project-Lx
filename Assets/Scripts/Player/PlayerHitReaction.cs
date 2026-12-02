@@ -3,7 +3,8 @@ using System.Collections;
 using UnityEngine;
 
 //플레이어 피격 경직, 넉백, 무적, 대쉬 중 접촉 무시 등을 처리하는 스크립트
-public partial class PlayerHitReaction : global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent
+[System.Serializable]
+public partial class PlayerHitReaction : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerHitReaction
 {
     [Header("Invincible")]
     [SerializeField] private float invincibleTime = 1.0f;
@@ -22,15 +23,19 @@ public partial class PlayerHitReaction : global::ProjectLx.PlayerRuntime.PlayerH
     //대쉬 중 적 접촉 무시 여부
     public bool IsIgnoringEnemyContact { get; private set; }
 
+    [System.NonSerialized]
     private Coroutine enemyContactIgnoreRoutine;
 
+    [System.NonSerialized]
     private Rigidbody2D rb;
+    [System.NonSerialized]
     private PlayerActionState playerActionState;
+    [System.NonSerialized]
     private PlayerAnimation playerAnimation;
 
     [SerializeField] private SpriteRenderer sr;
 
-    private void Awake()
+    internal override void ModuleAwake()
     {
         rb = GetComponent<Rigidbody2D>();
         playerActionState = GetComponent<PlayerActionState>();

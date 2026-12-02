@@ -45,7 +45,7 @@ public class EnemyAttackHitbox : MonoBehaviour
         if (!isTargetLayer) return;
 
         //데미지를 받을 수 있는 대상인지 확인
-        IDamageable target = other.GetComponent<IDamageable>();
+        IDamageable target = other.GetPlayerService<IDamageable>();
 
         if (target == null) return;
 

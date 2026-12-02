@@ -27,28 +27,28 @@ public abstract class PlayerActor : MonoBehaviour
     public LayerMask groundLayer { get => Read_groundLayer_Core(); set => Write_groundLayer_Core(value); }
     protected abstract LayerMask Read_groundLayer_Core();
     protected abstract void Write_groundLayer_Core(LayerMask value);
-    public global::ProjectLx.PlayerRuntime.PlayerMoveComponent Move { get => Read_Move_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerMoveComponent Read_Move_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerAttackComponent Attack { get => Read_Attack_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerAttackComponent Read_Attack_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerSkillComponent Skill { get => Read_Skill_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerSkillComponent Read_Skill_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerHealthComponent Health { get => Read_Health_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerHealthComponent Read_Health_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent HitReaction { get => Read_HitReaction_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent Read_HitReaction_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerRespawnComponent Respawn { get => Read_Respawn_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerRespawnComponent Read_Respawn_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerEnergyComponent Energy { get => Read_Energy_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerEnergyComponent Read_Energy_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent Awakening { get => Read_Awakening_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent Read_Awakening_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerActionStateComponent ActionState { get => Read_ActionState_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerActionStateComponent Read_ActionState_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerAnimationComponent Animation { get => Read_Animation_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerAnimationComponent Read_Animation_Core();
-    public global::ProjectLx.PlayerRuntime.PlayerStatsComponent Stats { get => Read_Stats_Core(); }
-    protected abstract global::ProjectLx.PlayerRuntime.PlayerStatsComponent Read_Stats_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerMove Move { get => Read_Move_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerMove Read_Move_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerAttack Attack { get => Read_Attack_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerAttack Read_Attack_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerSkill Skill { get => Read_Skill_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerSkill Read_Skill_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerHealth Health { get => Read_Health_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerHealth Read_Health_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerHitReaction HitReaction { get => Read_HitReaction_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerHitReaction Read_HitReaction_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerRespawn Respawn { get => Read_Respawn_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerRespawn Read_Respawn_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerEnergy Energy { get => Read_Energy_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerEnergy Read_Energy_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerAwakening Awakening { get => Read_Awakening_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerAwakening Read_Awakening_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerActionState ActionState { get => Read_ActionState_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerActionState Read_ActionState_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerAnimation Animation { get => Read_Animation_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerAnimation Read_Animation_Core();
+    public global::ProjectLx.PlayerRuntime.IPlayerStats Stats { get => Read_Stats_Core(); }
+    protected abstract global::ProjectLx.PlayerRuntime.IPlayerStats Read_Stats_Core();
     public void NotifyJumpStarted() => Invoke_NotifyJumpStarted_19_Core();
     protected abstract void Invoke_NotifyJumpStarted_19_Core();
     public bool TryGetGroundSupport(out Collider2D ground, out Vector2 point) => Invoke_TryGetGroundSupport_20_Core(out ground, out point);

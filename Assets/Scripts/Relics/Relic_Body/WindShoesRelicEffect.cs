@@ -16,7 +16,7 @@ public class WindShoesRelicEffect : RelicEffect
     {
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
 
-        private global::ProjectLx.PlayerRuntime.PlayerMoveComponent playerMove;
+        private global::ProjectLx.PlayerRuntime.IPlayerMove playerMove;
         private bool isEquipped;
 
         public WindShoesRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player)
@@ -30,9 +30,9 @@ public class WindShoesRelicEffect : RelicEffect
             if (player == null) return;
             
 
-            playerMove = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerMoveComponent>();
+            playerMove = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerMove>();
 
-            if (playerMove == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerMove)) return;
             
 
             //Shift 대쉬 해금
@@ -48,7 +48,7 @@ public class WindShoesRelicEffect : RelicEffect
         {
             if (!isEquipped) return;
 
-            if (playerMove != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerMove))
             {
                 //Shift 대쉬 잠금
                 playerMove.SetDashUnlocked(false);

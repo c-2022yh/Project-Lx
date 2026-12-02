@@ -66,7 +66,7 @@ public class EnemyWolfAttack : MonoBehaviour
     private float chargeReadyTime;
     private SoundHandle attackLoop;
     private DamageInfo damageInfo;
-    private readonly HashSet<global::ProjectLx.PlayerRuntime.PlayerHealthComponent> hitTargets = new HashSet<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+    private readonly HashSet<global::ProjectLx.PlayerRuntime.IPlayerHealth> hitTargets = new HashSet<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
     private readonly List<Collider2D> overlaps = new List<Collider2D>();
     private readonly RaycastHit2D[] castHits = new RaycastHit2D[16];
     public bool IsAttacking => phase != Phase.None;
@@ -211,10 +211,10 @@ public class EnemyWolfAttack : MonoBehaviour
         Physics2D.OverlapBox(HitboxCenter(current, direction), HitboxSize(current), 0f, filter, overlaps);
         foreach (Collider2D other in overlaps)
         {
-            global::ProjectLx.PlayerRuntime.PlayerHealthComponent target = other.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-            if (target == null || target.IsDead || hitTargets.Contains(target)) continue;
-            global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent reaction = target.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHitReactionComponent>();
-            if (reaction != null && !reaction.CanTakeDamage()) continue;
+            global::ProjectLx.PlayerRuntime.IPlayerHealth target = other.GetPlayerServiceInParent<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(target) || target.IsDead || hitTargets.Contains(target)) continue;
+            global::ProjectLx.PlayerRuntime.IPlayerHitReaction reaction = target.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHitReaction>();
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(reaction) && !reaction.CanTakeDamage()) continue;
             hitTargets.Add(target);
             target.TakeDamage(damageInfo, Vector2.right * direction);
         }

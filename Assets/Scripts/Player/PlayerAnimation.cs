@@ -3,16 +3,22 @@ using System.Collections;
 using UnityEngine;
 
 //플레이어의 애니메이션 출력을 처리하는 스크립트
-public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAnimationComponent
+[System.Serializable]
+public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerAnimation
 {
+    [System.NonSerialized]
     private Player player;
+    [System.NonSerialized]
     private PlayerSkill playerSkill;
+    [System.NonSerialized]
     private PlayerHealth playerHealth;
+    [System.NonSerialized]
     private bool hasReactionAnimationParameters;
 
     [Header("Respawn Animation") ]
     [SerializeField] private string respawnStateName = "Base Layer.Player_Idle";
     private bool hasSkillAnimationParameters;
+    [System.NonSerialized]
     private bool hasAwakeningAnimationParameters;
     [SerializeField] private Animator animator;
 
@@ -20,7 +26,9 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
     [Tooltip("Seconds of continuous grounded movement in the same direction before the run animation starts.")]
     [SerializeField, Min(0f)] private float runStartDelay = 0.6f;
     private float continuousMoveTime;
+    [System.NonSerialized]
     private int continuousMoveDirection;
+    [System.NonSerialized]
     private bool hasRunningAnimationParameter;
 
     //애니메이션 제어 변수
@@ -50,6 +58,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
     private static readonly int IsHitStunned = Animator.StringToHash("IsHitStunned");
     private static readonly int IsDead = Animator.StringToHash("IsDead");
 
+    [System.NonSerialized]
     private bool isDashAnimating;
 
     private bool IsDeadNow => (playerHealth != null && playerHealth.IsDead)
@@ -58,7 +67,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         && player.ActionState.isHitStunned;
 
 
-    private void Awake()
+    internal override void ModuleAwake()
     {
         player = GetComponent<Player>();
         playerSkill = GetComponent<PlayerSkill>();
@@ -69,12 +78,12 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         CacheRunningAnimationParameter();
     }
 
-    private void OnEnable()
+    internal override void ModuleOnEnable()
     {
         if (playerSkill != null) playerSkill.OnSkillUsed += HandleSkillUsed;
     }
 
-    private void OnDisable()
+    internal override void ModuleOnDisable()
     {
         ResetRunningAnimation();
         if (playerSkill != null) playerSkill.OnSkillUsed -= HandleSkillUsed;
@@ -161,7 +170,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         }
         hasAwakeningAnimationParameters = hasTrigger && hasActive;
         if (!hasAwakeningAnimationParameters)
-            Debug.LogWarning("Add Animator parameters: Awakening (Trigger), IsAwakening (Bool).", this);
+            Debug.LogWarning("Add Animator parameters: Awakening (Trigger), IsAwakening (Bool).", Owner);
     }
 
     private void ResetAwakeningAnimation()
@@ -183,7 +192,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         }
         hasReactionAnimationParameters = hasHit && hasStun && hasDead;
         if (!hasReactionAnimationParameters)
-            Debug.LogWarning("Add Animator parameters: Hit (Trigger), IsHitStunned (Bool), IsDead (Bool).", this);
+            Debug.LogWarning("Add Animator parameters: Hit (Trigger), IsHitStunned (Bool), IsDead (Bool).", Owner);
     }
 
     private void CancelActionAnimation()
@@ -246,7 +255,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
             animator.Update(0f);
         }
         else
-            Debug.LogWarning("Respawn state not found. Set Respawn State Name to the full Idle state path: " + respawnStateName, this);
+            Debug.LogWarning("Respawn state not found. Set Respawn State Name to the full Idle state path: " + respawnStateName, Owner);
     }
 
     private void HandleSkillUsed(SkillData skill)
@@ -274,7 +283,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         animator.SetTrigger(Awakening);
     }
 
-    private void Update()
+    internal override void ModuleUpdate()
     {
         if (animator == null || player == null || player.rb == null || player.ActionState == null) return;
         UpdateRunningAnimation();

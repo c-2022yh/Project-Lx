@@ -159,23 +159,14 @@ GameObject:
   - component: {fileID: 6566933761278236592}
   - component: {fileID: 4329258634847844620}
   - component: {fileID: 4954982494915989086}
-  - component: {fileID: 1325905956347493422}
-  - component: {fileID: 26409342934325885}
-  - component: {fileID: 144273705479961808}
-  - component: {fileID: 3959913638912958144}
-  - component: {fileID: 671875408835303829}
-  - component: {fileID: 781535822289692772}
-  - component: {fileID: 1460696949342154062}
-  - component: {fileID: 2921268448612659600}
   - component: {fileID: 6610567925237528462}
-  - component: {fileID: 8913146774277055173}
-  - component: {fileID: 8811411989047366458}
-  - component: {fileID: 1598087884320357999}
-  - component: {fileID: 8630995702748567631}
-  - component: {fileID: 9034583387251907042}
   - component: {fileID: 327711697826805450}
   - component: {fileID: 748219306312450001}
   - component: {fileID: 748219306312450002}
+  - component: {fileID: 870000000000000001}
+  - component: {fileID: 870000000000000002}
+  - component: {fileID: 870000000000000003}
+  - component: {fileID: 870000000000000004}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -275,22 +266,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 3993503971577391545}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0863b4d9e81247dcb009be78e5cee1f4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Player
+  m_Script: {fileID: 11500000, guid: 0459647a8d7a4c8e83fbf4854677e5db, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   spriteRenderer: {fileID: 7915228961384660491}
   isGrounded: 0
   moveInput: {x: 0, y: 0}
   isFacingRight: 1
   attackBufferTime: 0.15
-  groundCheck: {fileID: 2611106410894655511}
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  maxGroundAngle: 50
-  groundProbeDistance: 0.08
-  groundProbeMaxUpwardSpeed: 0.5
-  jumpGroundIgnoreDuration: 0.08
+  actionState:
+    currentState: 0
 --- !u!114 &4954982494915989086
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -301,7 +286,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
   m_Actions: {fileID: -944628639613478452, guid: 794ffd3c4c2846f1af7cf18390177a5f, type: 3}
   m_NotificationBehavior: 0
@@ -321,621 +306,6 @@ MonoBehaviour:
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
---- !u!114 &1325905956347493422
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ff17b74a2a084832b2f940ccf9bf6779, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  maxHealth: 100
-  currentHealth: 0
-  hurtSound:
-    channel: 0
-    clip: {fileID: 0}
-    clips:
-    - {fileID: 8300000, guid: 0fe0a6339f2f24b4e8dd332725752535, type: 3}
-    - {fileID: 8300000, guid: 9cc35a55c00f4cb4b8bb328c271461b9, type: 3}
-    volume: 1
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  deathSound:
-    channel: 0
-    clip: {fileID: 8300000, guid: 4528c9bd40618f54eabf154491fec6e0, type: 3}
-    clips:
-    - {fileID: 0}
-    volume: 1
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
---- !u!114 &26409342934325885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eeee81d6d24a4b938b062942c60c71a2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
-  moveSpeed: 10
-  maxFallSpeed: 30
-  jumpForce: 20
-  jumpCooldown: 0.2
-  maxAirJumps: 0
-  apexSpeedThreshold: 2
-  apexGravityMultiplier: 0.3
-  dropSpeed: 5
-  dropMinimumDuration: 0.15
-  dropClearance: 0.02
-  coyoteTime: 0.15
-  bufferTime: 0.15
-  dashSpeed: 70
-  dashDuration: 0.1
-  dashCooldown: 1.2
-  lastDashTime: 0
-  isDashUnlocked: 0
-  airControlMin: 0.8
-  groundSmooth: 0.01
-  airSmooth: 0.1
-  jumpSound:
-    channel: 0
-    clip: {fileID: 8300000, guid: 74a48f1c63a1ef04e83af8f17b293bbf, type: 3}
-    clips: []
-    volume: 0.7
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  dashSound:
-    channel: 0
-    clip: {fileID: 8300000, guid: d94e081b8b336ed4eb622f9a187ace0d, type: 3}
-    clips: []
-    volume: 1
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  defaultFootstepSound:
-    channel: 0
-    clip: {fileID: 0}
-    clips:
-    - {fileID: 8300000, guid: d6cbe198de9af294d804c4af63a03ffc, type: 3}
-    - {fileID: 8300000, guid: 7f0cb0e1f24c0b04a884be6ac9d1412a, type: 3}
-    - {fileID: 8300000, guid: 873a9f63384bcf343abc97b803c2e3f0, type: 3}
-    - {fileID: 8300000, guid: 0e2808792ce87cf4ba6755ca7a1c09c6, type: 3}
-    volume: 0.6
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  defaultLandingSound:
-    channel: 0
-    clip: {fileID: 8300000, guid: 61a1ad44ad2a95741bb922809f1a83e1, type: 3}
-    clips: []
-    volume: 0.07
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  movementSurfaces:
-  - surfaceName: Grass
-    colliderObjectNames: []
-    overlayTilemapNames:
-    - Tilemap_Grass
-    - Grass
-    footstepSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 8300000, guid: d6cbe198de9af294d804c4af63a03ffc, type: 3}
-      - {fileID: 8300000, guid: 7f0cb0e1f24c0b04a884be6ac9d1412a, type: 3}
-      - {fileID: 8300000, guid: 873a9f63384bcf343abc97b803c2e3f0, type: 3}
-      - {fileID: 8300000, guid: 0e2808792ce87cf4ba6755ca7a1c09c6, type: 3}
-      volume: 0.6
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    landingSound:
-      channel: 0
-      clip: {fileID: 8300000, guid: 61a1ad44ad2a95741bb922809f1a83e1, type: 3}
-      clips: []
-      volume: 0.7
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-  - surfaceName: Stone
-    colliderObjectNames:
-    - Tilemap_Ground
-    - Ground
-    - TIleMap_Platform
-    - MovingPlatform
-    overlayTilemapNames: []
-    footstepSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 8300000, guid: d6cbe198de9af294d804c4af63a03ffc, type: 3}
-      - {fileID: 8300000, guid: 7f0cb0e1f24c0b04a884be6ac9d1412a, type: 3}
-      - {fileID: 8300000, guid: 873a9f63384bcf343abc97b803c2e3f0, type: 3}
-      - {fileID: 8300000, guid: 0e2808792ce87cf4ba6755ca7a1c09c6, type: 3}
-      volume: 0.6
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    landingSound:
-      channel: 0
-      clip: {fileID: 8300000, guid: 61a1ad44ad2a95741bb922809f1a83e1, type: 3}
-      clips: []
-      volume: 0.7
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-  footstepDistance: 3.5
-  minimumFootstepInterval: 0.3
-  minimumLandingAirTime: 0.08
-  surfaceProbeHeight: 0.12
-  surfaceProbeHalfWidth: 0.12
-  audioTeleportDistance: 4
---- !u!114 &144273705479961808
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 87c1250d4350457fb119af76e891781d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
-  offense:
-    physicalAttack: 100
-    magicalAttack: 100
-    physicalPenetration: 0
-    magicalPenetration: 0
-    criticalChance: 0.1
-    criticalMultiplier: 1.5
-    damageAmplification: 0
-  defense:
-    physicalDefense: 0
-    magicalDefense: 0
-    durability: 0
-  minDamageMultiplier: 0.9
-  maxDamageMultiplier: 1.1
---- !u!114 &3959913638912958144
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bc728aab0c3a42f8bc1276dcb86c3900, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
-  groundPatterns:
-  - attackName: "\uC9E7\uAC8C \uBCA0\uAE30"
-    attackSound:
-      channel: 0
-      clip: {fileID: 8300000, guid: 850159b78808bb44399377f2ade17a53, type: 3}
-      clips:
-      - {fileID: 0}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    impactSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 8300000, guid: 4c4a9c6854d7c43449eb69e03189f7ac, type: 3}
-      - {fileID: 8300000, guid: 64f518349f5641d468307cf694f4f37e, type: 3}
-      - {fileID: 8300000, guid: 0ba96c2f0e4b9c2448d552acebe037b5, type: 3}
-      - {fileID: 8300000, guid: 7adf4a8a07b4a2f4d862c3272eb2b813, type: 3}
-      - {fileID: 8300000, guid: 430af4ecde1fa5e4c959e5267c8391bc, type: 3}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 0
-    impactMode: 1
-    startupTime: 0.05
-    activeTime: 0.1
-    recoveryTime: 0.02
-    recoveryMovementTime: 0
-    damageSpec:
-      damageType: 0
-      damageMultiplier: 0.95
-      flatDamage: 0
-      canCritical: 1
-      bonusPenetration: 0
-      bonusDamageAmplification: 0
-    enableFollowUpHit: 0
-    followUpHitDelay: 0.06
-    followUpDamageSpec:
-      damageType: 0
-      damageMultiplier: 0
-      flatDamage: 0
-      canCritical: 0
-      bonusPenetration: 0
-      bonusDamageAmplification: 0
-    followUpImpactSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 0}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    attackEffectPrefab: {fileID: 3545481630792328146, guid: c52d238b7df34dc8a6a1ef980761b78e, type: 3}
-    effectOffset: {x: 3, y: 0}
-    effectScale: {x: 1, y: 1, z: 1}
-    effectRotationZ: 0
-    effectDuration: 0.3
-    followPlayer: 0
-    followDuration: 0.1
-  - attackName: "\uB0B4\uB824 \uCE58\uAE30"
-    attackSound:
-      channel: 0
-      clip: {fileID: 8300000, guid: e490baa1f8d5a7046a1966b95fc52578, type: 3}
-      clips:
-      - {fileID: 0}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    impactSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 8300000, guid: 4c4a9c6854d7c43449eb69e03189f7ac, type: 3}
-      - {fileID: 8300000, guid: 64f518349f5641d468307cf694f4f37e, type: 3}
-      - {fileID: 8300000, guid: 0ba96c2f0e4b9c2448d552acebe037b5, type: 3}
-      - {fileID: 8300000, guid: 7adf4a8a07b4a2f4d862c3272eb2b813, type: 3}
-      - {fileID: 8300000, guid: 430af4ecde1fa5e4c959e5267c8391bc, type: 3}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    impactMode: 1
-    startupTime: 0.1
-    activeTime: 0.3
-    recoveryTime: 0.1
-    recoveryMovementTime: 0.05
-    damageSpec:
-      damageType: 0
-      damageMultiplier: 1.1
-      flatDamage: 0
-      canCritical: 1
-      bonusPenetration: 0
-      bonusDamageAmplification: 0
-    enableFollowUpHit: 0
-    followUpHitDelay: 0.06
-    followUpDamageSpec:
-      damageType: 0
-      damageMultiplier: 0
-      flatDamage: 0
-      canCritical: 0
-      bonusPenetration: 0
-      bonusDamageAmplification: 0
-    followUpImpactSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 0}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    attackEffectPrefab: {fileID: 2066522367392586507, guid: 692a85f7206e9714c93b470598cbc6a6, type: 3}
-    effectOffset: {x: 3, y: 0}
-    effectScale: {x: 1, y: 1, z: 1}
-    effectRotationZ: 0
-    effectDuration: 0.3
-    followPlayer: 0
-    followDuration: 0.1
-  comboResetTime: 0.2
-  airAttack:
-    attackName: "\uACF5\uC911 \uBCA0\uAE30"
-    attackSound:
-      channel: 0
-      clip: {fileID: 8300000, guid: fb88e3b885fd09b49bb03f0431d69903, type: 3}
-      clips:
-      - {fileID: 0}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    impactSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 8300000, guid: 4c4a9c6854d7c43449eb69e03189f7ac, type: 3}
-      - {fileID: 8300000, guid: 64f518349f5641d468307cf694f4f37e, type: 3}
-      - {fileID: 8300000, guid: 0ba96c2f0e4b9c2448d552acebe037b5, type: 3}
-      - {fileID: 8300000, guid: 7adf4a8a07b4a2f4d862c3272eb2b813, type: 3}
-      - {fileID: 8300000, guid: 430af4ecde1fa5e4c959e5267c8391bc, type: 3}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    impactMode: 1
-    startupTime: 0.03
-    activeTime: 0.1
-    recoveryTime: 0.15
-    recoveryMovementTime: 0
-    damageSpec:
-      damageType: 0
-      damageMultiplier: 0.8
-      flatDamage: 0
-      canCritical: 1
-      bonusPenetration: 0
-      bonusDamageAmplification: 0
-    enableFollowUpHit: 0
-    followUpHitDelay: 0.06
-    followUpDamageSpec:
-      damageType: 0
-      damageMultiplier: 0
-      flatDamage: 0
-      canCritical: 0
-      bonusPenetration: 0
-      bonusDamageAmplification: 0
-    followUpImpactSound:
-      channel: 0
-      clip: {fileID: 0}
-      clips:
-      - {fileID: 0}
-      volume: 1
-      minimumInterval: 0.05
-      pitchRange: {x: 1, y: 1}
-      maxSimultaneous: 4
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 1
-      maxDistance: 15
-      useFallback: 0
-      fallbackSound: 5
-    attackEffectPrefab: {fileID: 2066522367392586507, guid: 692a85f7206e9714c93b470598cbc6a6, type: 3}
-    effectOffset: {x: 1.5, y: 0}
-    effectScale: {x: 0.8, y: 0.8, z: 1}
-    effectRotationZ: 0
-    effectDuration: 0.3
-    followPlayer: 1
-    followDuration: 0.1
---- !u!114 &671875408835303829
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a696111a38cd46868d54e387d30eb6ae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerSkill
-  equippedSkills:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  startingSkills: []
---- !u!114 &781535822289692772
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 006a73f24f0243ea8ab2c7bd8558de7c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerActionState
-  currentState: 0
---- !u!114 &1460696949342154062
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a21a6112ff2429e92dcd07dc7ba659f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerEnergy
-  currentEnergy: 0
-  maxEnergy: 100
-  orbPrefab: {fileID: 1398017312291189154, guid: 1e46b67fbb54b8141ac54cc7a030d053, type: 3}
-  startWithOrb: 0
-  orbAcquisitionSkill: {fileID: 11400000, guid: 77befe7e460c3ea4ab40d37d14391ee2, type: 2}
---- !u!114 &2921268448612659600
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ff8e463021d444da7f34b7d54ad5bf9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerAwakening
-  awakeningFreezeTime: 0.8
-  awakeningRequiredEnergy: 100
-  awakeningEnergyDrainPerSecond: 5
-  readySound:
-    channel: 0
-    clip: {fileID: 8300000, guid: c69cf44f832e5e04d92607dde47992dc, type: 3}
-    clips: []
-    volume: 1
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  startSound:
-    channel: 0
-    clip: {fileID: 8300000, guid: 42b8dd3ca17823846a55a2b9f9bff163, type: 3}
-    clips: []
-    volume: 1
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  endSound:
-    channel: 0
-    clip: {fileID: 0}
-    clips: []
-    volume: 1
-    minimumInterval: 0.05
-    pitchRange: {x: 1, y: 1}
-    maxSimultaneous: 4
-    limitScope: 0
-    spatialBlend: 0
-    minDistance: 1
-    maxDistance: 15
-    useFallback: 0
-    fallbackSound: 5
-  applySpriteTint: 0
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
-  awakenedColor: {r: 1, g: 1, b: 1, a: 1}
-  awakenedMoveMultiplier: 1.15
-  awakenedJumpMultiplier: 1
-  awakeningCombatBonus:
-    physicalAttack: 0
-    magicalAttack: 0
-    physicalPenetration: 0
-    magicalPenetration: 0
-    criticalChance: 0
-    criticalMultiplier: 0
-    damageAmplification: 0.2
-  awakeningEffect: {fileID: 0}
 --- !u!114 &6610567925237528462
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -946,84 +316,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d040a13b319382d44a1d14d756684e7c, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRelicManager
   player: {fileID: 4329258634847844620}
   startingOwnedRelics: []
   startingRelics:
   - {fileID: 0}
---- !u!114 &8913146774277055173
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d318b5e451545789426e463868d13b7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimation
-  respawnStateName: Base Layer.Player_Idle
-  animator: {fileID: 1525868767661395568}
-  runStartDelay: 0.6
---- !u!114 &8811411989047366458
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58e0f6ab6661483b940ac1b54ea60656, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerKillTracker
---- !u!114 &1598087884320357999
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 341e8efbe3744d2a8c82d53584d4590d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitReaction
-  invincibleTime: 1
-  hitStunTime: 0.25
-  knockbackX: 8
-  knockbackY: 5
-  defaultEnemyContactIgnoreTime: 0.2
-  sr: {fileID: 7915228961384660491}
---- !u!114 &8630995702748567631
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 57a5920abcf347e2ab48b69dc80e9d37, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerRespawn
-  respawnDelay: 0.7
-  deathFadeDuration: 0.4
-  sr: {fileID: 7915228961384660491}
---- !u!114 &9034583387251907042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3993503971577391545}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3cf27028d3d241d6ac4ad013039e4dec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerPersistence
 --- !u!114 &327711697826805450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1034,7 +332,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 727521cc57ad4ddf80e65e3fa2da1977, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerScreenEffects
   volumeTemplate: {fileID: 11400000, guid: dd9ab3b681eec4d489e293e07cf324c8, type: 2}
   normalVignette: 0.12
@@ -1064,7 +362,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2a8e9702723f46ff995fb7f09f218d6f, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAwakeningVisual
   useEquippedOrbColors: 1
   source: {fileID: 7915228961384660491}
@@ -1122,7 +420,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 31c76e57d3614743be3b3ae6d9c77c87, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAwakeningOrb
   playerSprite: {fileID: 7915228961384660491}
   handPoint: {fileID: 748219306312450004}
@@ -1182,7 +480,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.Light2D
   m_ComponentVersion: 2
   m_LightType: 3
@@ -1317,3 +615,600 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6234295986293454894, guid: b67f57ed10ddf2f42b0cd17f2e8d0c19, type: 3}
   m_PrefabInstance: {fileID: 3864082654687442276}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &870000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3993503971577391545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cda5b9f50e724c2faa26d3b4c849bebd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMotor
+  grounding:
+    groundCheck: {fileID: 2611106410894655511}
+    groundLayer:
+      serializedVersion: 2
+      m_Bits: 64
+    maxGroundAngle: 50
+    groundProbeDistance: 0.08
+    groundProbeMaxUpwardSpeed: 0.5
+    jumpGroundIgnoreDuration: 0.08
+  movement:
+    moveSpeed: 10
+    maxFallSpeed: 30
+    jumpForce: 20
+    jumpCooldown: 0.2
+    maxAirJumps: 0
+    apexSpeedThreshold: 2
+    apexGravityMultiplier: 0.3
+    dropSpeed: 5
+    dropMinimumDuration: 0.15
+    dropClearance: 0.02
+    coyoteTime: 0.15
+    bufferTime: 0.15
+    dashSpeed: 70
+    dashDuration: 0.1
+    dashCooldown: 1.2
+    lastDashTime: 0
+    isDashUnlocked: 0
+    airControlMin: 0.8
+    groundSmooth: 0.01
+    airSmooth: 0.1
+    jumpSound:
+      channel: 0
+      clip: {fileID: 8300000, guid: 74a48f1c63a1ef04e83af8f17b293bbf, type: 3}
+      clips: []
+      volume: 0.7
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    dashSound:
+      channel: 0
+      clip: {fileID: 8300000, guid: d94e081b8b336ed4eb622f9a187ace0d, type: 3}
+      clips: []
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    defaultFootstepSound:
+      channel: 0
+      clip: {fileID: 0}
+      clips:
+      - {fileID: 8300000, guid: d6cbe198de9af294d804c4af63a03ffc, type: 3}
+      - {fileID: 8300000, guid: 7f0cb0e1f24c0b04a884be6ac9d1412a, type: 3}
+      - {fileID: 8300000, guid: 873a9f63384bcf343abc97b803c2e3f0, type: 3}
+      - {fileID: 8300000, guid: 0e2808792ce87cf4ba6755ca7a1c09c6, type: 3}
+      volume: 0.6
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    defaultLandingSound:
+      channel: 0
+      clip: {fileID: 8300000, guid: 61a1ad44ad2a95741bb922809f1a83e1, type: 3}
+      clips: []
+      volume: 0.07
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    movementSurfaces:
+    - surfaceName: Grass
+      colliderObjectNames: []
+      overlayTilemapNames:
+      - Tilemap_Grass
+      - Grass
+      footstepSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 8300000, guid: d6cbe198de9af294d804c4af63a03ffc, type: 3}
+        - {fileID: 8300000, guid: 7f0cb0e1f24c0b04a884be6ac9d1412a, type: 3}
+        - {fileID: 8300000, guid: 873a9f63384bcf343abc97b803c2e3f0, type: 3}
+        - {fileID: 8300000, guid: 0e2808792ce87cf4ba6755ca7a1c09c6, type: 3}
+        volume: 0.6
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      landingSound:
+        channel: 0
+        clip: {fileID: 8300000, guid: 61a1ad44ad2a95741bb922809f1a83e1, type: 3}
+        clips: []
+        volume: 0.7
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+    - surfaceName: Stone
+      colliderObjectNames:
+      - Tilemap_Ground
+      - Ground
+      - TIleMap_Platform
+      - MovingPlatform
+      overlayTilemapNames: []
+      footstepSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 8300000, guid: d6cbe198de9af294d804c4af63a03ffc, type: 3}
+        - {fileID: 8300000, guid: 7f0cb0e1f24c0b04a884be6ac9d1412a, type: 3}
+        - {fileID: 8300000, guid: 873a9f63384bcf343abc97b803c2e3f0, type: 3}
+        - {fileID: 8300000, guid: 0e2808792ce87cf4ba6755ca7a1c09c6, type: 3}
+        volume: 0.6
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      landingSound:
+        channel: 0
+        clip: {fileID: 8300000, guid: 61a1ad44ad2a95741bb922809f1a83e1, type: 3}
+        clips: []
+        volume: 0.7
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+    footstepDistance: 3.5
+    minimumFootstepInterval: 0.3
+    minimumLandingAirTime: 0.08
+    surfaceProbeHeight: 0.12
+    surfaceProbeHalfWidth: 0.12
+    audioTeleportDistance: 4
+--- !u!114 &870000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3993503971577391545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cc8702ba4934e11b118645c629db2dd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
+  attack:
+    groundPatterns:
+    - attackName: "\uC9E7\uAC8C \uBCA0\uAE30"
+      attackSound:
+        channel: 0
+        clip: {fileID: 8300000, guid: 850159b78808bb44399377f2ade17a53, type: 3}
+        clips:
+        - {fileID: 0}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      impactSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 8300000, guid: 4c4a9c6854d7c43449eb69e03189f7ac, type: 3}
+        - {fileID: 8300000, guid: 64f518349f5641d468307cf694f4f37e, type: 3}
+        - {fileID: 8300000, guid: 0ba96c2f0e4b9c2448d552acebe037b5, type: 3}
+        - {fileID: 8300000, guid: 7adf4a8a07b4a2f4d862c3272eb2b813, type: 3}
+        - {fileID: 8300000, guid: 430af4ecde1fa5e4c959e5267c8391bc, type: 3}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 0
+      impactMode: 1
+      startupTime: 0.05
+      activeTime: 0.1
+      recoveryTime: 0.02
+      recoveryMovementTime: 0
+      damageSpec:
+        damageType: 0
+        damageMultiplier: 0.95
+        flatDamage: 0
+        canCritical: 1
+        bonusPenetration: 0
+        bonusDamageAmplification: 0
+      enableFollowUpHit: 0
+      followUpHitDelay: 0.06
+      followUpDamageSpec:
+        damageType: 0
+        damageMultiplier: 0
+        flatDamage: 0
+        canCritical: 0
+        bonusPenetration: 0
+        bonusDamageAmplification: 0
+      followUpImpactSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 0}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      attackEffectPrefab: {fileID: 3545481630792328146, guid: c52d238b7df34dc8a6a1ef980761b78e, type: 3}
+      effectOffset: {x: 3, y: 0}
+      effectScale: {x: 1, y: 1, z: 1}
+      effectRotationZ: 0
+      effectDuration: 0.3
+      followPlayer: 0
+      followDuration: 0.1
+    - attackName: "\uB0B4\uB824 \uCE58\uAE30"
+      attackSound:
+        channel: 0
+        clip: {fileID: 8300000, guid: e490baa1f8d5a7046a1966b95fc52578, type: 3}
+        clips:
+        - {fileID: 0}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      impactSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 8300000, guid: 4c4a9c6854d7c43449eb69e03189f7ac, type: 3}
+        - {fileID: 8300000, guid: 64f518349f5641d468307cf694f4f37e, type: 3}
+        - {fileID: 8300000, guid: 0ba96c2f0e4b9c2448d552acebe037b5, type: 3}
+        - {fileID: 8300000, guid: 7adf4a8a07b4a2f4d862c3272eb2b813, type: 3}
+        - {fileID: 8300000, guid: 430af4ecde1fa5e4c959e5267c8391bc, type: 3}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      impactMode: 1
+      startupTime: 0.1
+      activeTime: 0.3
+      recoveryTime: 0.1
+      recoveryMovementTime: 0.05
+      damageSpec:
+        damageType: 0
+        damageMultiplier: 1.1
+        flatDamage: 0
+        canCritical: 1
+        bonusPenetration: 0
+        bonusDamageAmplification: 0
+      enableFollowUpHit: 0
+      followUpHitDelay: 0.06
+      followUpDamageSpec:
+        damageType: 0
+        damageMultiplier: 0
+        flatDamage: 0
+        canCritical: 0
+        bonusPenetration: 0
+        bonusDamageAmplification: 0
+      followUpImpactSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 0}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      attackEffectPrefab: {fileID: 2066522367392586507, guid: 692a85f7206e9714c93b470598cbc6a6, type: 3}
+      effectOffset: {x: 3, y: 0}
+      effectScale: {x: 1, y: 1, z: 1}
+      effectRotationZ: 0
+      effectDuration: 0.3
+      followPlayer: 0
+      followDuration: 0.1
+    comboResetTime: 0.2
+    airAttack:
+      attackName: "\uACF5\uC911 \uBCA0\uAE30"
+      attackSound:
+        channel: 0
+        clip: {fileID: 8300000, guid: fb88e3b885fd09b49bb03f0431d69903, type: 3}
+        clips:
+        - {fileID: 0}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      impactSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 8300000, guid: 4c4a9c6854d7c43449eb69e03189f7ac, type: 3}
+        - {fileID: 8300000, guid: 64f518349f5641d468307cf694f4f37e, type: 3}
+        - {fileID: 8300000, guid: 0ba96c2f0e4b9c2448d552acebe037b5, type: 3}
+        - {fileID: 8300000, guid: 7adf4a8a07b4a2f4d862c3272eb2b813, type: 3}
+        - {fileID: 8300000, guid: 430af4ecde1fa5e4c959e5267c8391bc, type: 3}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      impactMode: 1
+      startupTime: 0.03
+      activeTime: 0.1
+      recoveryTime: 0.15
+      recoveryMovementTime: 0
+      damageSpec:
+        damageType: 0
+        damageMultiplier: 0.8
+        flatDamage: 0
+        canCritical: 1
+        bonusPenetration: 0
+        bonusDamageAmplification: 0
+      enableFollowUpHit: 0
+      followUpHitDelay: 0.06
+      followUpDamageSpec:
+        damageType: 0
+        damageMultiplier: 0
+        flatDamage: 0
+        canCritical: 0
+        bonusPenetration: 0
+        bonusDamageAmplification: 0
+      followUpImpactSound:
+        channel: 0
+        clip: {fileID: 0}
+        clips:
+        - {fileID: 0}
+        volume: 1
+        minimumInterval: 0.05
+        pitchRange: {x: 1, y: 1}
+        maxSimultaneous: 4
+        limitScope: 0
+        spatialBlend: 0
+        minDistance: 1
+        maxDistance: 15
+        useFallback: 0
+        fallbackSound: 5
+      attackEffectPrefab: {fileID: 2066522367392586507, guid: 692a85f7206e9714c93b470598cbc6a6, type: 3}
+      effectOffset: {x: 1.5, y: 0}
+      effectScale: {x: 0.8, y: 0.8, z: 1}
+      effectRotationZ: 0
+      effectDuration: 0.3
+      followPlayer: 1
+      followDuration: 0.1
+  skills:
+    equippedSkills:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    startingSkills: []
+  awakening:
+    awakeningFreezeTime: 0.8
+    awakeningRequiredEnergy: 100
+    awakeningEnergyDrainPerSecond: 5
+    readySound:
+      channel: 0
+      clip: {fileID: 8300000, guid: c69cf44f832e5e04d92607dde47992dc, type: 3}
+      clips: []
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    startSound:
+      channel: 0
+      clip: {fileID: 8300000, guid: 42b8dd3ca17823846a55a2b9f9bff163, type: 3}
+      clips: []
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    endSound:
+      channel: 0
+      clip: {fileID: 0}
+      clips: []
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    applySpriteTint: 0
+    normalColor: {r: 1, g: 1, b: 1, a: 1}
+    awakenedColor: {r: 1, g: 1, b: 1, a: 1}
+    awakenedMoveMultiplier: 1.15
+    awakenedJumpMultiplier: 1
+    awakeningCombatBonus:
+      physicalAttack: 0
+      magicalAttack: 0
+      physicalPenetration: 0
+      magicalPenetration: 0
+      criticalChance: 0
+      criticalMultiplier: 0
+      damageAmplification: 0.2
+    awakeningEffect: {fileID: 0}
+--- !u!114 &870000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3993503971577391545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e090b065b52241c686b2bb6b9957a692, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVitals
+  stats:
+    offense:
+      physicalAttack: 100
+      magicalAttack: 100
+      physicalPenetration: 0
+      magicalPenetration: 0
+      criticalChance: 0.1
+      criticalMultiplier: 1.5
+      damageAmplification: 0
+    defense:
+      physicalDefense: 0
+      magicalDefense: 0
+      durability: 0
+    minDamageMultiplier: 0.9
+    maxDamageMultiplier: 1.1
+  health:
+    maxHealth: 100
+    currentHealth: 0
+    hurtSound:
+      channel: 0
+      clip: {fileID: 0}
+      clips:
+      - {fileID: 8300000, guid: 0fe0a6339f2f24b4e8dd332725752535, type: 3}
+      - {fileID: 8300000, guid: 9cc35a55c00f4cb4b8bb328c271461b9, type: 3}
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    deathSound:
+      channel: 0
+      clip: {fileID: 8300000, guid: 4528c9bd40618f54eabf154491fec6e0, type: 3}
+      clips:
+      - {fileID: 0}
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+  energy:
+    currentEnergy: 0
+    maxEnergy: 100
+    orbPrefab: {fileID: 1398017312291189154, guid: 1e46b67fbb54b8141ac54cc7a030d053, type: 3}
+    startWithOrb: 0
+    orbAcquisitionSkill: {fileID: 11400000, guid: 77befe7e460c3ea4ab40d37d14391ee2, type: 2}
+  hitReaction:
+    invincibleTime: 1
+    hitStunTime: 0.25
+    knockbackX: 8
+    knockbackY: 5
+    defaultEnemyContactIgnoreTime: 0.2
+    sr: {fileID: 7915228961384660491}
+  respawn:
+    respawnDelay: 0.7
+    deathFadeDuration: 0.4
+    sr: {fileID: 7915228961384660491}
+--- !u!114 &870000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3993503971577391545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b34d552ad1a24193921fdddbf9205654, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPresentation
+  playerAnimation:
+    respawnStateName: Base Layer.Player_Idle
+    animator: {fileID: 1525868767661395568}
+    runStartDelay: 0.6

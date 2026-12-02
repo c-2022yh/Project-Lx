@@ -25,7 +25,7 @@ public class GiantHeartRelicEffect : RelicEffect
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly int bonusMaxHealth;
 
-        private global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth;
+        private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
         private bool isEquipped;
 
 
@@ -40,7 +40,7 @@ public class GiantHeartRelicEffect : RelicEffect
         {
             if (isEquipped) return;
 
-            playerHealth = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+            playerHealth = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
             //최대 체력 증가 및 증가량만큼 현재 체력 회복
             playerHealth.AddMaxHealth(bonusMaxHealth, true);
@@ -58,7 +58,7 @@ public class GiantHeartRelicEffect : RelicEffect
         {
             if (!isEquipped) return;
 
-            if (playerHealth != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
             {
                 playerHealth.RemoveMaxHealth(bonusMaxHealth);
             }

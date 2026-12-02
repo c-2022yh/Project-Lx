@@ -25,7 +25,7 @@ public class FeatherCloudRelicEffect : RelicEffect
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly int bonusAirJumps;
 
-        private global::ProjectLx.PlayerRuntime.PlayerMoveComponent playerMove;
+        private global::ProjectLx.PlayerRuntime.IPlayerMove playerMove;
         private bool isEquipped;
 
 
@@ -40,7 +40,7 @@ public class FeatherCloudRelicEffect : RelicEffect
         {
             if (isEquipped) return;
 
-            playerMove = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerMoveComponent>();
+            playerMove = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerMove>();
 
             //공중 점프 횟수 증가
             playerMove.ModifyMaxAirJumps(bonusAirJumps);
@@ -58,7 +58,7 @@ public class FeatherCloudRelicEffect : RelicEffect
         {
             if (!isEquipped)  return;
 
-            if (playerMove != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerMove))
             {
                 //증가했던 공중 점프 횟수 복구
                 playerMove.ModifyMaxAirJumps(-bonusAirJumps);

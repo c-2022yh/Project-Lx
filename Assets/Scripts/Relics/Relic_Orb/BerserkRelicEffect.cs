@@ -19,8 +19,8 @@ public class BerserkRelicEffect : RelicEffect
     {
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly ScorchedEarthSkillData skillData;
-        private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
-        private global::ProjectLx.PlayerRuntime.PlayerSkillComponent skills;
+        private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
+        private global::ProjectLx.PlayerRuntime.IPlayerSkill skills;
         private bool equipped;
 
         public BerserkRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player, ScorchedEarthSkillData skillData)
@@ -37,7 +37,7 @@ public class BerserkRelicEffect : RelicEffect
             awakening = player.Awakening;
             skills = player.Skill;
 
-            if (awakening == null || skills == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) return;
             if (!skills.RegisterAwakeningSkill(skillData)) return;
 
             equipped = true;
@@ -52,13 +52,13 @@ public class BerserkRelicEffect : RelicEffect
         public void Unequip()
         {
             if (!equipped) return;
-            if (awakening != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening))
             {
                 awakening.OnAwakeningStarted -= HandleStart;
                 awakening.OnAwakeningEnded -= HandleEnd;
             }
 
-            if (skills != null) skills.UnregisterAwakeningSkill(skillData);
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) skills.UnregisterAwakeningSkill(skillData);
 
             equipped = false;
             awakening = null;
@@ -68,13 +68,13 @@ public class BerserkRelicEffect : RelicEffect
         //새 각성을 시작할 때 한 번의 Q 사용권 지급
         private void HandleStart()
         {
-            if (equipped && skills != null) skills.SetAwakeningSkillAvailable(true);
+            if (equipped && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) skills.SetAwakeningSkillAvailable(true);
         }
 
         //각성이 종료되면 사용하지 않은 Q 사용권 박탈
         private void HandleEnd()
         {
-            if (skills != null) skills.SetAwakeningSkillAvailable(false);
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) skills.SetAwakeningSkillAvailable(false);
         }
     }
 }

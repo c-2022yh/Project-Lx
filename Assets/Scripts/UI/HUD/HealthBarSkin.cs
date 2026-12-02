@@ -48,7 +48,7 @@ public class HealthBarSkin : MonoBehaviour
 
     private Image fill, trail, frame, slot;
     private RectTransform parentRect, orbRoot, orbCircle;
-    private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy;
+    private global::ProjectLx.PlayerRuntime.IPlayerEnergy energy;
     private Vector2 frameSize, winOffset, winSize, currentPos;
     private bool orderedBehindOrb, placed;
     private float trailAmount = 1f, holdTimer, lastFill = 1f;
@@ -200,8 +200,8 @@ public class HealthBarSkin : MonoBehaviour
 
     private bool HasOrb()
     {
-        if (energy == null) energy = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
-        return energy != null && energy.HasOrb;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy)) energy = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
+        return global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) && energy.HasOrb;
     }
 
     private bool FindOrb()
