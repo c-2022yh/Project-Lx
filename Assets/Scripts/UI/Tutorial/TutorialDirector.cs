@@ -53,6 +53,20 @@ public class TutorialDirector : MonoBehaviour
         instance.Enqueue(step);
     }
 
+    /// <summary>
+    /// 그 자리에서 바로 필요한 안내 (TutorialTrigger 영역 등). 줄 맨 앞에 서고,
+    /// 떠 있는 일반 안내가 있으면 잠깐 내리고 이것부터 띄운다 (내린 건 바로 뒤에 다시 뜬다).
+    /// </summary>
+    public static void RequestNow(TutorialStep step)
+    {
+        if (instance == null || step == null) return;
+
+        instance.EnqueueNow(step);
+    }
+
+    /// <summary>플레이어가 공중 점프를 할 수 있는지 (깃털구름 등). 더블 점프 안내 조건.</summary>
+    public static bool HasAirJump => instance != null && instance.playerMove != null && instance.playerMove.MaxAirJumps > 0;
+
     public static bool HasSeen(string id) => RunState.Current.HasFlag(FlagPrefix + id);
 
     /// <summary>안내가 뜬 뒤로 각성을 했는지. 각성 안내가 닫히는 조건이다.</summary>
@@ -88,6 +102,9 @@ public class TutorialDirector : MonoBehaviour
     private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy;
     private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
     private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+    private global::ProjectLx.PlayerRuntime.PlayerMoveComponent playerMove;
+    private bool currentIsUrgent;
+    private int pressCount;
 
     private void Awake()
     {
@@ -133,6 +150,7 @@ public class TutorialDirector : MonoBehaviour
 
         global::ProjectLx.PlayerRuntime.PlayerActor player = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerActor>();
         playerColliders = player != null ? player.GetComponentsInChildren<Collider2D>() : null;
+        playerMove = player != null ? player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerMoveComponent>() : null;
 
         relicManager = FindAnyObjectByType<PlayerRelicManager>();
         energy = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
@@ -157,10 +175,22 @@ public class TutorialDirector : MonoBehaviour
         {
             nextAllowedAt = Time.time + StartDelay;
             Request(TutorialPreset.Move);
-            Request(TutorialPreset.Jump);
-            Request(TutorialPreset.Map);
+            // 씬에 점프 안내 영역이 있으면 "필요한 순간에만" 띄운다: 점프·지도는 미리 줄 세우지 않는다.
+            // 영역이 없는 씬은 예전처럼 순서대로.
+            if (!HasTrigger(TutorialPreset.Jump))
+            {
+                Request(TutorialPreset.Jump);
+                Request(TutorialPreset.Map);
+            }
             OnSkillsChanged();
         }
+    }
+
+    private static bool HasTrigger(TutorialPreset preset)
+    {
+        foreach (TutorialTrigger t in FindObjectsByType<TutorialTrigger>())
+            if (t.Preset == preset) return true;
+        return false;
     }
 
     private void Detach()
@@ -218,6 +248,26 @@ public class TutorialDirector : MonoBehaviour
     }
 
     // ── 순서대로 보여주기 ────────────────────
+
+    private void EnqueueNow(TutorialStep step)
+    {
+        if (IsDisabledInEditor) return;
+        if (string.IsNullOrEmpty(step.Id) || HasSeen(step.Id)) return;
+        if (current != null && current.Id == step.Id) return;
+        queue.RemoveAll(q => q.Id == step.Id);
+
+        queue.Insert(0, step);
+        step.Urgent = true;
+
+        // 떠 있는 일반 안내는 내려서 바로 뒤로
+        if (current != null && !currentIsUrgent)
+        {
+            if (tooltip != null) tooltip.Hide();
+            queue.Insert(1, current);
+            current = null;
+        }
+        nextAllowedAt = Mathf.Min(nextAllowedAt, Time.time);
+    }
 
     private void Enqueue(TutorialStep step)
     {
@@ -320,6 +370,8 @@ public class TutorialDirector : MonoBehaviour
 
     private void ShowCurrent()
     {
+        currentIsUrgent = current.Urgent;
+        pressCount = 0;
         string key = string.IsNullOrEmpty(current.Key)
             ? KeyLabel(current.KeyActions ?? current.CompleteActions)
             : current.Key;
@@ -344,7 +396,12 @@ public class TutorialDirector : MonoBehaviour
         foreach (string name in step.CompleteActions)
         {
             InputAction action = playerInput.actions.FindAction(name, false);
-            if (action != null && action.WasPerformedThisFrame()) return true;
+            if (action != null && action.WasPerformedThisFrame())
+            {
+                // 더블 점프처럼 여러 번 눌러야 끝나는 안내
+                pressCount++;
+                return pressCount >= Mathf.Max(1, step.CompleteCount);
+            }
         }
 
         return false;
@@ -354,6 +411,7 @@ public class TutorialDirector : MonoBehaviour
     private static bool IsBlocked()
     {
         if (Time.timeScale <= 0f) return true;
+        if (Act1Opening.BlocksTutorial) return true;   // 1막 시작 연출 중 (추격 중에는 이동·점프 안내를 띄운다)
 
         UIManager ui = UIManager.Instance;
         return ui != null && (ui.IsBlockingWindowOpen || ui.IsMapOpen);
@@ -363,6 +421,7 @@ public class TutorialDirector : MonoBehaviour
     private void PollNearby()
     {
         if (playerInput == null || Time.time < nextNearbyPollAt) return;
+        if (Act1Opening.IsRunning) return;   // 추격하며 지나갈 때는 제단·상자 안내를 띄우지 않는다
 
         nextNearbyPollAt = Time.time + NearbyPollInterval;
 
