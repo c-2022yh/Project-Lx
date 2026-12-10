@@ -1,42 +1,58 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// 타격감 연출(히트스탑 + 카메라 흔들림)을 한 곳에서 정한다. 수치는 아래 상수만 고치면 된다.
+/// 타격감 연출(히트스탑 + 카메라 흔들림 + 줌 펀치 + 이펙트)을 한 곳에서 정한다.
+///
+/// 연타 박자(ComboBeat): 땅 콤보의 앞 베기는 "탁"(짧게, 위아래로 번갈아 튐),
+/// 마지막 베기는 "쾅"(길게 멈췄다 천천히 풀림 + 화면 당김 + 큰 이펙트).
+/// 여러 적을 동시에 맞히거나 다단히트는 아주 짧게 "따닥". 오래 이을수록 조금씩 세진다.
 ///
 /// - 플레이어 공격이 적에게 맞음: AttackEffectHitbox가 OnPlayerHit을 부른다.
 /// - 플레이어가 맞음: PlayerHealth.OnDamaged를 스스로 구독한다.
 /// - 보스(BossMarker)는 더 세게.
+///
+/// 수치는 CombatFeedbackTuning에 있다 (Resources에 에셋을 두면 플레이 중에 손볼 수 있다).
 /// </summary>
 public class CombatFeedback : MonoBehaviour
 {
     // ── 적을 때릴 때 ─────────────────────────
-    private const float HitStopNormal = 0.045f;
-    private const float HitStopCritical = 0.07f;
-    private const float HitStopKill = 0.09f;
-    private const float ShakeNormal = 0.10f;
-    private const float ShakeCritical = 0.2f;
-    private const float ShakeKill = 0.28f;
-    private const float KickNormal = 0.06f;
+    private static float HitStopNormal => Tuning.hitStopNormal;
+    private static float HitStopCritical => Tuning.hitStopCritical;
+    private static float HitStopKill => Tuning.hitStopKill;
+    private static float ShakeNormal => Tuning.shakeNormal;
+    private static float ShakeCritical => Tuning.shakeCritical;
+    private static float ShakeKill => Tuning.shakeKill;
+    private static float KickNormal => Tuning.kickNormal;
 
     // ── 보스를 때릴 때 (위 값 대신) ───────────
-    private const float HitStopBoss = 0.07f;
-    private const float HitStopBossCritical = 0.11f;
-    private const float ShakeBoss = 0.2f;
-    private const float ShakeBossCritical = 0.32f;
-    private const float KickBoss = 0.1f;
+    private static float HitStopBoss => Tuning.hitStopBoss;
+    private static float HitStopBossCritical => Tuning.hitStopBossCritical;
+    private static float ShakeBoss => Tuning.shakeBoss;
+    private static float ShakeBossCritical => Tuning.shakeBossCritical;
+    private static float KickBoss => Tuning.kickBoss;
 
     // ── 플레이어가 맞을 때 ───────────────────
-    private const float HitStopHurt = 0.06f;
-    private const float ShakeHurt = 0.35f;
+    private static float HitStopHurt => Tuning.hitStopHurt;
+    private static float ShakeHurt => Tuning.shakeHurt;
 
     private static CombatFeedback instance;
+    private static CombatFeedbackTuning tuning;
+
+    private static CombatFeedbackTuning Tuning => tuning != null ? tuning : (tuning = CombatFeedbackTuning.Load());
 
     private global::ProjectLx.PlayerRuntime.PlayerHealthComponent watchedHealth;
     private float nextSearchTime;
+    private float nextAttackSearchTime;
+    private string toggleMessage;
+    private float toggleMessageUntil;
 
 #if UNITY_EDITOR
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instance = null;
+    private static void ResetStatics()
+    {
+        instance = null;
+        tuning = null;
+    }
 #endif
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -62,38 +78,96 @@ public class CombatFeedback : MonoBehaviour
 
         bool isBoss = c.GetComponentInParent<BossMarker>() != null;
         bool killed = enemy.IsDead;
-        Vector2 dir = new Vector2(attackDirection >= 0f ? 1f : -1f, 0f);
+        float side = attackDirection >= 0f ? 1f : -1f;
+        Vector2 dir = new Vector2(side, 0f);
+        CombatFeedbackTuning t = Tuning;
+        HitBeat beat = ComboBeat.Register();
 
-        if (isBoss)
+        HitFxKind kind = isBoss ? (isCritical || killed ? HitFxKind.Critical : HitFxKind.Boss)
+                       : killed ? HitFxKind.Kill
+                       : isCritical ? HitFxKind.Critical
+                       : HitFxKind.Normal;
+
+        // 같은 베기에서 또 맞은 적(여러 마리 동시) / 추가타·다단히트: 아주 짧게 "따닥"
+        if (!killed && (beat.SameSwing || beat.Rapid))
         {
-            // 보스 처치 연출(슬로모션 등)은 BossRoom이 따로 한다.
-            HitStop.Stop(isCritical || killed ? HitStopBossCritical : HitStopBoss);
-            CameraShake.Shake(isCritical || killed ? ShakeBossCritical : ShakeBoss);
-            CameraShake.Kick(dir, KickBoss);
+            float micro = beat.SameSwing && !beat.Rapid ? 0f : t.hitStopMicro;
+            if (micro > 0f) HitStop.Beat(micro);
+            CameraShake.Shake(ShakeNormal * 0.5f);
+            if (!beat.SameSwing) CameraShake.Kick(dir, KickNormal * 0.5f);
+            HitFx.Play(c, dir, kind, micro, beat);
             return;
         }
 
-        if (killed)
+        float stop, ramp = 0f, shake, kick, zoom = 0f;
+        Vector2 lift = Vector2.zero;
+        if (isBoss)
         {
-            HitStop.Stop(HitStopKill);
-            CameraShake.Shake(ShakeKill);
+            // 보스 처치 연출(슬로모션 등)은 BossRoom이 따로 한다.
+            bool heavy = isCritical || killed || beat.Accent;
+            stop = heavy ? HitStopBossCritical : HitStopBoss;
+            shake = heavy ? ShakeBossCritical : ShakeBoss;
+            kick = KickBoss;
+            if (heavy) { ramp = t.accentRampUp; zoom = t.zoomPunchBoss; lift = Vector2.down * t.kickBeatLift * 1.5f; }
         }
-        else if (isCritical)
+        else if (killed)
         {
-            HitStop.Stop(HitStopCritical);
-            CameraShake.Shake(ShakeCritical);
+            stop = Mathf.Max(HitStopKill, t.hitStopAccent);
+            ramp = t.killRampUp;
+            shake = ShakeKill;
+            kick = t.kickAccent;
+            zoom = t.zoomPunchKill;
+            lift = Vector2.down * t.kickBeatLift * 2f;
+        }
+        else if (beat.Accent)
+        {
+            // 콤보 마무리 "쾅": 길게 멈췄다 살짝 느리게 풀리고, 화면이 훅 당겨지며 아래로 찍힌다
+            stop = t.hitStopAccent * (isCritical ? 1.2f : 1f);
+            ramp = t.accentRampUp;
+            shake = Mathf.Max(t.shakeAccent, isCritical ? ShakeCritical : 0f);
+            kick = t.kickAccent;
+            zoom = t.zoomPunchAccent;
+            lift = Vector2.down * t.kickBeatLift * 1.5f;
         }
         else
         {
-            HitStop.Stop(HitStopNormal);
-            CameraShake.Shake(ShakeNormal);
+            // "탁": 짧고 또렷하게, 위·아래로 번갈아 튀어 박자가 느껴지게
+            stop = isCritical ? HitStopCritical : HitStopNormal;
+            shake = isCritical ? ShakeCritical : ShakeNormal;
+            kick = KickNormal * (isCritical ? 1.3f : 1f);
+            if (isCritical) zoom = t.zoomPunchAccent * 0.6f;
+            lift = (beat.Chain % 2 == 0 ? Vector2.up : Vector2.down) * t.kickBeatLift;
         }
 
-        CameraShake.Kick(dir, KickNormal);
+        stop *= 1f + beat.Heat * t.heatStopBonus;   // 오래 이을수록 조금 더 묵직하게
+
+        HitStop.Beat(stop, ramp);
+        CameraShake.Shake(shake);
+        CameraShake.Kick(dir, kick);
+        if (lift != Vector2.zero) CameraShake.Kick(lift, lift.magnitude);
+        if (zoom > 0f) CameraPunch.Zoom(zoom);
+        HitFx.Play(c, dir, kind, stop, beat);
     }
 
     private void Update()
     {
+        // 시연용: F8로 새 타격 이펙트를 켜고 끈다 (예전 느낌과 비교)
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null && kb.f8Key.wasPressedThisFrame)
+        {
+            bool on = HitFx.Toggle();
+            toggleMessage = "타격 이펙트 시안: " + (on ? "켜짐" : "꺼짐") + "  (F8)";
+            toggleMessageUntil = Time.unscaledTime + 1.5f;
+        }
+
+        // 연타 박자: 플레이어 공격 부품의 베기를 듣는다 (플레이어 코드는 그대로)
+        if (!ComboBeat.IsWatching && Time.unscaledTime >= nextAttackSearchTime)
+        {
+            nextAttackSearchTime = Time.unscaledTime + 0.5f;
+            var attack = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
+            if (attack != null) ComboBeat.Watch(attack);
+        }
+
         // 플레이어는 DontDestroyOnLoad라 한 번 찾으면 계속 쓴다. 없을 때만 가끔 다시 찾는다.
         if (watchedHealth != null || Time.unscaledTime < nextSearchTime) return;
         nextSearchTime = Time.unscaledTime + 0.5f;
@@ -108,13 +182,21 @@ public class CombatFeedback : MonoBehaviour
     private void OnDestroy()
     {
         if (watchedHealth != null) watchedHealth.OnDamaged -= HandlePlayerDamaged;
-        if (instance == this) instance = null;
+        if (instance == this) { instance = null; ComboBeat.Unwatch(); }
     }
 
     private void HandlePlayerDamaged(float amount)
     {
         if (amount <= 0f) return;
-        HitStop.Stop(HitStopHurt);
+        HitStop.Freeze(HitStopHurt, Tuning.hurtRampUp);
         CameraShake.Shake(ShakeHurt);
+    }
+
+    private void OnGUI()
+    {
+        if (Time.unscaledTime > toggleMessageUntil || string.IsNullOrEmpty(toggleMessage)) return;
+        var style = new GUIStyle(GUI.skin.label) { fontSize = 22 };
+        style.normal.textColor = Color.white;
+        GUI.Label(new Rect(24f, 24f, 600f, 40f), toggleMessage, style);
     }
 }
