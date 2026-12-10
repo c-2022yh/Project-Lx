@@ -18,6 +18,7 @@ public sealed class BossRushPortal : MonoBehaviour, IInteractable
                 BossRushPhase.ChoosingReward => "보상 선택",
                 BossRushPhase.Ready => "다음 보스 입장",
                 BossRushPhase.Completed => "완주 · 타이틀로",
+                BossRushPhase.Failed => "도전 종료 · 타이틀로",
                 _ => "보스 처치 후 이용 가능"
             };
         }
@@ -31,7 +32,7 @@ public sealed class BossRushPortal : MonoBehaviour, IInteractable
             || BossRushRewardPanel.IsOpen) return;
         BossRushSession session = BossRushSession.Instance;
         if (session == null) return;
-        if (session.Progress.Phase == BossRushPhase.Completed) GameFlow.GoToTitle();
+        if (session.Progress.Phase == BossRushPhase.Completed || session.Progress.Phase == BossRushPhase.Failed) GameFlow.GoToTitle();
         else if (session.Progress.Phase == BossRushPhase.ChoosingReward) session.OpenRewards();
         else session.EnterNextBoss();
     }

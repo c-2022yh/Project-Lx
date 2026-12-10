@@ -14,6 +14,9 @@ using UnityEngine;
 /// 7. Add the new maps and Title to the active Build Profile and play the starting map.
 /// Keep campaign SceneSpawnManager, BossRoom, relic inventory and GameOver UI out of these maps.
 /// Rewards use existing Body relic effects, without campaign inventory cost limits. No disk save.
+/// Non-final stages need at least three eligible rewards after excluding already earned relics.
+/// Final victory opens the result screen without a reward. Retry Count defaults to two per run.
+/// The session creates a temporary status/result UI; no campaign GameOver UI is required.
 /// </remarks>
 public sealed class BossRushMap : MonoBehaviour
 {

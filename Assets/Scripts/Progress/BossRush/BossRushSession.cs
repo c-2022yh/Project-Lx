@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using ProjectLx.PlayerRuntime;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 /// <summary>Separate, in-memory boss run. Place on a root object in the starting map.</summary>
@@ -12,13 +13,14 @@ public sealed class BossRushSession : MonoBehaviour
     private sealed class Stage
     {
         public string sceneName;
-        [Tooltip("Temporary rewards: Body relics only; choose one of up to three eligible rewards.")]
+        [Tooltip("Temporary rewards: Body relics only. Provide at least three eligible rewards for non-final stages.")]
         public RelicData[] rewards;
     }
 
     [SerializeField] private RelicData[] classes;
     [SerializeField] private Stage[] stages;
     [SerializeField, Min(0f)] private float respawnDelay = 1f;
+    [SerializeField, Min(0)] private int retryCount = 2;
     public static BossRushSession Instance { get; private set; }
     public BossRushProgress Progress { get; private set; }
     public RelicData SelectedClass { get; private set; }
@@ -52,7 +54,8 @@ public sealed class BossRushSession : MonoBehaviour
             return;
         }
         Instance = this;
-        Progress = new BossRushProgress(stages.Length);
+        Progress = new BossRushProgress(stages.Length, Mathf.Max(0, retryCount));
+        gameObject.AddComponent<BossRushRunUI>();
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
@@ -109,7 +112,11 @@ public sealed class BossRushSession : MonoBehaviour
         arena = nextArena;
         respawnPosition = spawn.position;
         PlacePlayer();
-        if (Progress.Phase == BossRushPhase.Loading) Progress.Arrive();
+        if (Progress.Phase == BossRushPhase.Loading)
+        {
+            ResetSkillCooldowns();
+            Progress.Arrive();
+        }
         OnChanged?.Invoke();
         return true;
     }
@@ -149,13 +156,16 @@ public sealed class BossRushSession : MonoBehaviour
         && (Player.ActionState == null || Player.ActionState.isNormal);
 
     public bool CanFight(BossRushArena source) => source == arena && !respawning && Player != null
-        && !Player.Health.IsDead && Progress.Phase == BossRushPhase.Fighting;
+        && !Player.Health.IsDead && Progress.Phase == BossRushPhase.Fighting
+        && !SceneFader.IsPlayerControlBlocked;
 
     internal void BossCleared(BossRushArena source)
     {
         if (!CanFight(source) || !Progress.ClearBoss()) return;
+        Player.Health.FullHeal();
+        if (Progress.Phase == BossRushPhase.Completed) StopPlayer();
         OnChanged?.Invoke();
-        OpenRewards();
+        if (Progress.Phase == BossRushPhase.ChoosingReward) OpenRewards();
     }
 
     public bool OpenRewards()
@@ -169,12 +179,10 @@ public sealed class BossRushSession : MonoBehaviour
                 || earnedRewards.Contains(reward) || eligible.Contains(reward)) continue;
             eligible.Add(reward);
         }
-        if (eligible.Count == 0)
+        if (eligible.Count < 3)
         {
-            Debug.Log("[BossRush] No new Body rewards remain; advancing without a reward.", this);
-            Progress.ResolveReward();
-            OnChanged?.Invoke();
-            return true;
+            Debug.LogError("[BossRush] A non-final stage needs at least three eligible Body rewards. Include enough alternatives for previously earned rewards.", this);
+            return false;
         }
         return BossRushRewardPanel.Show(eligible, Player, SelectReward);
     }
@@ -216,7 +224,39 @@ public sealed class BossRushSession : MonoBehaviour
 
     private void HandlePlayerDied()
     {
-        if (!respawning) StartCoroutine(Respawn());
+        if (respawning || Progress.Phase == BossRushPhase.Completed || Progress.Phase == BossRushPhase.Failed) return;
+        if (Progress.RegisterDeath())
+        {
+            OnChanged?.Invoke();
+            if (Progress.Phase == BossRushPhase.Failed)
+            {
+                if (arena != null) arena.ResetFight();
+                StopPlayer();
+                if (Player.HitReaction != null) Player.HitReaction.ResetReaction();
+                if (Player.ActionState != null) Player.ActionState.EnterDead();
+                if (Player.Animation != null) Player.Animation.PlayDeath();
+                return;
+            }
+        }
+        StartCoroutine(Respawn());
+    }
+
+    private void ResetSkillCooldowns()
+    {
+        if (Player.Skill == null) return;
+        for (int i = 0; i < Player.Skill.EquippedSkills.Count; i++) Player.Skill.ResetCooldown(i);
+    }
+
+    private void StopPlayer()
+    {
+        if (Player.Attack != null) Player.Attack.CancelCurrentAttack();
+        if (Player.Skill != null) Player.Skill.CancelCurrentSkill();
+        if (Player.Awakening != null) Player.Awakening.EndAwakening();
+        PlayerInput input = Player.GetComponent<PlayerInput>();
+        if (input != null) input.enabled = false;
+        Player.moveInput = Vector2.zero;
+        Player.ClearBufferedActionInputs();
+        Player.SetPhysicsFreeze(true);
     }
 
     private IEnumerator Respawn()
@@ -224,6 +264,7 @@ public sealed class BossRushSession : MonoBehaviour
         respawning = true;
         if (arena != null) arena.ResetFight();
         if (Player.Awakening != null) Player.Awakening.EndAwakening();
+        if (Player.Attack != null) Player.Attack.CancelCurrentAttack();
         if (Player.Skill != null) Player.Skill.CancelCurrentSkill();
         if (Player.HitReaction != null) Player.HitReaction.ResetReaction();
         if (Player.ActionState != null) Player.ActionState.EnterDead();
@@ -233,10 +274,13 @@ public sealed class BossRushSession : MonoBehaviour
         if (Player == null) yield break;
         PlacePlayer();
         Player.Health.RestoreHealthOnRespawn();
+        ResetSkillCooldowns();
         if (Player.ActionState != null) Player.ActionState.RespawnToNormal();
         if (Player.Animation != null) Player.Animation.ResetOnRespawn();
         Player.SetPhysicsFreeze(false);
         if (Player.HitReaction != null) Player.HitReaction.StartRespawnInvincible();
         respawning = false;
+        Progress.ResumeFight();
+        OnChanged?.Invoke();
     }
 }

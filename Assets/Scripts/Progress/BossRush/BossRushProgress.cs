@@ -1,18 +1,21 @@
 using System;
 
-public enum BossRushPhase { ChoosingClass, Ready, Loading, Fighting, ChoosingReward, Completed }
+public enum BossRushPhase { ChoosingClass, Ready, Loading, Fighting, ChoosingReward, Completed, Retrying, Failed }
 
 /// <summary>One in-memory run. A reward must be resolved before advancing.</summary>
 public sealed class BossRushProgress
 {
     public int StageCount { get; }
+    public int RemainingRetries { get; private set; }
     public int StageIndex { get; private set; } = -1;
     public BossRushPhase Phase { get; private set; } = BossRushPhase.ChoosingClass;
 
-    public BossRushProgress(int stageCount)
+    public BossRushProgress(int stageCount, int retryCount = 2)
     {
         if (stageCount < 1) throw new ArgumentOutOfRangeException(nameof(stageCount));
+        if (retryCount < 0) throw new ArgumentOutOfRangeException(nameof(retryCount));
         StageCount = stageCount;
+        RemainingRetries = retryCount;
     }
 
     public bool ConfirmClass()
@@ -40,14 +43,33 @@ public sealed class BossRushProgress
     public bool ClearBoss()
     {
         if (Phase != BossRushPhase.Fighting) return false;
-        Phase = BossRushPhase.ChoosingReward;
+        Phase = StageIndex + 1 == StageCount ? BossRushPhase.Completed : BossRushPhase.ChoosingReward;
         return true;
     }
 
     public bool ResolveReward()
     {
         if (Phase != BossRushPhase.ChoosingReward) return false;
-        Phase = StageIndex + 1 == StageCount ? BossRushPhase.Completed : BossRushPhase.Ready;
+        Phase = BossRushPhase.Ready;
+        return true;
+    }
+
+    public bool RegisterDeath()
+    {
+        if (Phase != BossRushPhase.Fighting) return false;
+        if (RemainingRetries == 0) Phase = BossRushPhase.Failed;
+        else
+        {
+            RemainingRetries--;
+            Phase = BossRushPhase.Retrying;
+        }
+        return true;
+    }
+
+    public bool ResumeFight()
+    {
+        if (Phase != BossRushPhase.Retrying) return false;
+        Phase = BossRushPhase.Fighting;
         return true;
     }
 }
