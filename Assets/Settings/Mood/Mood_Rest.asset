@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a678dafae5ec7354cb3bdc51a868a1e1, type: 3}
+  m_Name: Mood_Rest
+  m_EditorClassIdentifier: Assembly-CSharp::MoodPreset
+  ambientColor: {r: 1, g: 0.88, b: 0.75, a: 1}
+  ambientIntensity: 0.8
+  skyColor: {r: 0.45, g: 0.38, b: 0.36, a: 1}
+  backdropOpacity: 0
+  hazeColor: {r: 1, g: 0.82, b: 0.62, a: 1}
+  hazeStrength: 0.2
+  profile: {fileID: 11400000, guid: 3c1d6dd980c127a4d91532fb4c9f5b65, type: 2}
+  particles:
+    enabled: 1
+    additive: 1
+    color: {r: 1, g: 0.7, b: 0.35, a: 0.7}
+    rate: 7
+    lifetime: 4
+    size: {x: 0.025, y: 0.055}
+    velocity: {x: 0, y: 0.6}
+    wobble: 0.4
