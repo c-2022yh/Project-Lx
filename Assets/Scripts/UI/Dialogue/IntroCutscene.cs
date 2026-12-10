@@ -20,12 +20,21 @@ using UnityEditor;
 ///   5. 동굴 밖으로: 오른쪽 벽이 열리며 빛이 들고, 캐릭터가 걸어 나간다 → Tutorial 씬.
 /// Tutorial 씬에 처음 도착하면: 플레이어에게 실제 보주를 주고(시작 지점 옆 줍는 보주는 치운다), 지역 이름 카드를 띄운다.
 ///
+/// 11.09: 깨어남부터는 Tutorial 맵 안에서 하는 1막 시작 연출(Act1Opening)로 옮겼다.
+///   지금은 1(내레이션)만 하고 바로 Tutorial로 넘어간다. 보주와 지역 이름 카드도 Act1Opening이 맡는다.
+///   예전 연출(2~5, IntroArrival)은 LegacyWake를 true로 바꾸면 다시 돈다.
+/// 11.10: 프롤로그. 묵의 벽화 영상(Prologue_C01_Mural, 반복 재생) 위로 내레이션을 띄우고, 클로즈업 영상과
+///   그날 밤 컷들(PrologueFilm, Resources/Story/Prologue/)을 튼 뒤 Tutorial로 넘어간다. 모두 미드저니 영상.
+/// 12.10: 새 인트로 스토리보드(5막 14컷). 벽화 위 내레이션 단계는 빼고, PrologueFilm이 컷마다 자막(내레이션)을 띄운다.
+///   끝(C14 눈 뜨기 → 암전)에서 Tutorial로 넘어가 1막 시작 연출(Act1Opening)로 이어진다.
+///   건너뛰기: Esc를 길게(SkipHoldTime초) 누른다. 오른쪽 위 안내 아래 막대가 찬다.
+///
 /// 글·대사·이름은 Resources/StoryDialogues 에셋의 "시작 연출" 칸에서 바꾼다.
 /// 그림은 Resources/Story 폴더 (동굴 층 그림, 캐릭터 대기·무릎·걷기, 보주).
 ///   일어나기: Intro_Kneel → Intro_Rise1 → Intro_Rise2 (320×480 같은 판, 발끝 아래 17px)
 ///   손 뻗기: Intro_Reach1~3 (보주가 다가오면 손을 내밀고, 받을 때 높이 든다. 같은 판 규격)
 ///   캐릭터는 게임 속 Player 그림처럼 세로를 0.75배로 줄여서 그린다 (ActorYScale).
-/// Z·Enter·클릭: 다음 / Esc: 연출 건너뛰기(바로 Tutorial로).
+/// Esc 길게: 연출 건너뛰기(바로 Tutorial로).
 /// </summary>
 public class IntroCutscene : MonoBehaviour
 {
@@ -48,6 +57,9 @@ public class IntroCutscene : MonoBehaviour
     // 320×480 판 그림(무릎·일어나기·손 뻗기): 발끝이 판 아래에서 17px 위, 몸 가운데가 대기 그림보다 14px 왼쪽에 있다
     private const float FrameFootPx = 17f;
     private const float FrameBodyOffsetPx = 14f;
+
+    /// <summary>예전 시작 연출(동굴 그림에서 깨어나 보주 받기)을 쓸지. 지금은 Act1Opening이 대신한다.</summary>
+    private static readonly bool LegacyWake = false;
 
     public static bool IsPlaying { get; private set; }
 
@@ -79,6 +91,15 @@ public class IntroCutscene : MonoBehaviour
     private bool skip;
     private bool leaving;
 
+    // ── 인트로 컷씬 (12.10): 14컷과 자막은 모두 PrologueFilm이 튼다 ──
+    private RectTransform filmRoot;
+
+    // ── 건너뛰기: Esc를 이만큼 누르고 있으면 ──
+    private const float SkipHoldTime = 1.0f;
+    private const float SkipBarWidth = 260f;
+    private float skipHold;
+    private Image skipBar;
+
     // ── 시작 ───────────────────────────────
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -104,7 +125,7 @@ public class IntroCutscene : MonoBehaviour
             if (FindAnyObjectByType<IntroCutscene>() == null)
                 new GameObject("[IntroCutscene]").AddComponent<IntroCutscene>();
         }
-        else if (scene.name == NextSceneName && RunState.Current.HasFlag(Flag) && !RunState.Current.HasFlag(ArrivedFlag))
+        else if (LegacyWake && scene.name == NextSceneName && RunState.Current.HasFlag(Flag) && !RunState.Current.HasFlag(ArrivedFlag))
         {
             new GameObject("[IntroArrival]").AddComponent<IntroArrival>();
         }
@@ -137,7 +158,7 @@ public class IntroCutscene : MonoBehaviour
     private void Update()
     {
         Keyboard k = Keyboard.current;
-        if (skipHint.enabled && k != null && k.escapeKey.wasPressedThisFrame) skip = true;
+        UpdateSkipHold(k);
 
         // 걷는 동안 게임과 같은 걷기 7장을 같은 박자로 넘긴다
         if (walking && walkFrames != null && walkFrames.Length > 0)
@@ -153,19 +174,28 @@ public class IntroCutscene : MonoBehaviour
             orbImg.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Sin(Time.unscaledTime * 2.0f) * 12f * orbBobBase);
     }
 
+    /// <summary>Esc를 누르고 있는 동안 막대가 차고, 다 차면 건너뛴다. 손을 떼면 막대가 빠르게 줄어든다.</summary>
+    private void UpdateSkipHold(Keyboard k)
+    {
+        if (skipHint == null || skipBar == null) return;
+        bool held = skipHint.enabled && !skip && k != null && k.escapeKey.isPressed;
+        skipHold = held ? skipHold + Time.unscaledDeltaTime : Mathf.MoveTowards(skipHold, 0f, Time.unscaledDeltaTime * 3f);
+        if (skipHold >= SkipHoldTime) skip = true;
+
+        float u = Mathf.Clamp01(skipHold / SkipHoldTime);
+        skipBar.enabled = skipHint.enabled && u > 0f;
+        skipBar.rectTransform.sizeDelta = new Vector2(SkipBarWidth * u, 2f);
+        if (skipHint.enabled) skipHint.alpha = Mathf.Lerp(0.35f, 0.85f, u);
+    }
+
     // ── 진행 ───────────────────────────────
 
     private IEnumerator Run()
     {
-        // 1) 내레이션
-        DialogueData narration = StoryDialogues.IntroNarration;
-        if (narration != null && narration.lines != null)
-            foreach (DialogueData.Line line in narration.lines)
-            {
-                if (skip) break;
-                yield return ShowLine(line != null ? line.text : "", 0f);
-            }
-        if (skip) { Leave(); yield break; }
+        // 1) 인트로 컷씬 14컷 (자막 포함). 파일이 없는 컷은 임시 화면으로 나온다.
+        PrologueFilm film = PrologueFilm.Create(filmRoot);
+        yield return film.Play(() => skip);
+        if (skip || !LegacyWake) { Leave(); yield break; }
 
         // 2) 깨어남
         caveGroup.alpha = 1f;
@@ -510,6 +540,10 @@ public class IntroCutscene : MonoBehaviour
         curtain = NewImage("Curtain", transform, Color.black, null);
         Stretch(curtain.rectTransform, 400f);
 
+        // 인트로 컷(PrologueFilm): 검은 막 위, 건너뛰기 안내 아래. 1920×1080 무대와 같은 자리.
+        filmRoot = NewRect("Film", transform);
+        filmRoot.sizeDelta = new Vector2(1920f, 1080f);
+
         // 내레이션 글자는 검은 막(Curtain) 위에 와야 한다. 무대(stage) 안에 두면 막 뒤에 가려져 안 보인다.
         // 무대와 캔버스 모두 화면 가운데가 기준이라 위치 값은 그대로 쓴다.
         lineText = NewText("Line", transform, "", 40f, new Color(0.91f, 0.92f, 0.94f, 1f));
@@ -517,12 +551,20 @@ public class IntroCutscene : MonoBehaviour
         lineText.characterSpacing = 6f;
         lineText.alpha = 0f;
 
-        skipHint = NewText("SkipHint", transform, "Z 다음   ·   Esc 건너뛰기", 18f, new Color(0.93f, 0.91f, 0.89f, 0.35f));
+        skipHint = NewText("SkipHint", transform, "Esc 길게 눌러 건너뛰기", 18f, new Color(0.93f, 0.91f, 0.89f, 0.35f));
         RectTransform hr = skipHint.rectTransform;
         hr.anchorMin = hr.anchorMax = hr.pivot = new Vector2(1f, 1f);
         hr.sizeDelta = new Vector2(500f, 40f);
         hr.anchoredPosition = new Vector2(-40f, -30f);
         skipHint.alignment = TextAlignmentOptions.TopRight;
+
+        // 건너뛰기 막대: 안내 글 바로 아래, 오른쪽에서 왼쪽으로 찬다
+        skipBar = NewImage("SkipBar", transform, new Color(0.93f, 0.91f, 0.89f, 0.8f), null);
+        RectTransform sb = skipBar.rectTransform;
+        sb.anchorMin = sb.anchorMax = sb.pivot = new Vector2(1f, 1f);
+        sb.anchoredPosition = new Vector2(-40f, -62f);
+        sb.sizeDelta = new Vector2(0f, 2f);
+        skipBar.enabled = false;
     }
 
     /// <summary>캐릭터 그림 한 장. 모든 그림을 같은 배율로 줄여 발끝을 바닥에 맞춘다.</summary>
@@ -685,7 +727,7 @@ public class IntroCutscene : MonoBehaviour
     }
 
     /// <summary>할로우나이트식 지역 이름: 위아래 가는 선 사이에 이름이 퍼지듯 나타났다 사라진다.</summary>
-    private static IEnumerator AreaTitle(MonoBehaviour host, string title, string subtitle)
+    internal static IEnumerator AreaTitle(MonoBehaviour host, string title, string subtitle)
     {
         if (string.IsNullOrEmpty(title)) yield break;
 

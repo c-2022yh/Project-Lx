@@ -124,6 +124,8 @@ public class DialogueBox : MonoBehaviour
     private TMP_Text boxText;
     private TMP_Text nextMark;
 
+    private BustPortraitStage busts;
+
     private GameObject narrationRoot;
     private TMP_Text narrationPrev;
     private TMP_Text narrationText;
@@ -211,6 +213,7 @@ public class DialogueBox : MonoBehaviour
         if (!narration) PaintTint(request.Data.tint);
 
         narrationPrev.text = "";
+        busts.Clear();
         lineIndex = 0;
         ShowLine();
 
@@ -246,8 +249,12 @@ public class DialogueBox : MonoBehaviour
             plate.sizeDelta = new Vector2(width, plate.sizeDelta.y);
         }
 
+        // 반신 초상화 (있으면 동그란 초상화 대신)
+        bool hasBust = line.bust != null;
+        busts.Present(line.bust, line.side, Time.unscaledTime);
+
         // 초상화
-        bool hasPortrait = line.portrait != null;
+        bool hasPortrait = line.portrait != null && !hasBust;
         portraitRoot.SetActive(hasPortrait);
         if (hasPortrait) portraitImage.sprite = line.portrait;
 
@@ -264,6 +271,7 @@ public class DialogueBox : MonoBehaviour
 
     private void Animate(float now)
     {
+        busts.Tick(now);
         float shown = now - lineStartedAt;
 
         if (current.Data.style == DialogueData.Style.Narration)
@@ -336,6 +344,7 @@ public class DialogueBox : MonoBehaviour
             return;
         }
 
+        busts.Clear();
         root.SetActive(false);
         holdingTime = false;
         if (Time.timeScale == 0f && !AcquirePopup.IsOpen && !RelicSelectionPanelUI.IsOpen)
@@ -414,6 +423,7 @@ public class DialogueBox : MonoBehaviour
 
         group = root.GetComponent<CanvasGroup>();
 
+        busts = BustPortraitStage.Create(root.transform, BoxBottom + BoxHeight);   // 반신은 대화창 윗선 위에 선다
         BuildBox();
         BuildNarration();
 
@@ -630,6 +640,32 @@ public class DialogueBox : MonoBehaviour
             new DialogueData.Line { speaker = "시험용 화자", text = "여기에 대사가 들어가요.\n글자는 한 글자씩 나오고, 다 나오면 오른쪽 아래 ▼가 깜빡여요." },
             new DialogueData.Line { speaker = "시험용 화자", text = "글자가 나오는 중에 Z를 누르면 한 줄이 바로 다 보이고, 한 번 더 누르면 다음 줄로 넘어가요." },
             new DialogueData.Line { speaker = "", text = "이름을 비우면 이름표가 숨고, 초상화를 비우면 대사가 왼쪽으로 붙어요." }
+        };
+        Play(d);
+    }
+
+    [MenuItem("Project Lx/Debug/UI/반신 대화창 테스트")]
+    private static void TestBust()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.Log("[DialogueBox] 플레이 중에만 띄울 수 있어요.");
+            return;
+        }
+
+        Sprite na = Resources.Load<Sprite>("Story/Portraits/Portrait_Na_Default");
+        Sprite garam = Resources.Load<Sprite>("Story/Portraits/Portrait_Garam_Temp");
+        if (na == null) Debug.LogWarning("[DialogueBox] Resources/Story/Portraits/Portrait_Na_Default 가 없어요.");
+
+        DialogueData d = ScriptableObject.CreateInstance<DialogueData>();
+        d.style = DialogueData.Style.Box;
+        d.lines = new[]
+        {
+            new DialogueData.Line { speaker = "나", bust = na, side = DialogueData.BustSide.Left, text = "여우 그림이네. …나랑 닮았다." },
+            new DialogueData.Line { speaker = "보주", text = "앗, 깼다! 서둘러, 검은 검사가 가까이 있어!" },
+            new DialogueData.Line { speaker = "검은 검사", bust = garam, side = DialogueData.BustSide.Right, text = "…흉내 내는 요괴인가." },
+            new DialogueData.Line { speaker = "나", bust = na, side = DialogueData.BustSide.Left, text = "저 사람… 알아. 분명히 본 적 있어." },
+            new DialogueData.Line { speaker = "검은 검사", bust = garam, side = DialogueData.BustSide.Right, text = "분명 내 손으로 베었는데. 어찌 된 일인지 알아봐야겠군." }
         };
         Play(d);
     }

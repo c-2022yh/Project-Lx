@@ -14,6 +14,7 @@ public enum TutorialPreset
     RelicWindow,
     Map,
     Custom,
+    DoubleJump,   // 끝에 붙인다 (앞에 넣으면 이미 놓인 트리거의 값이 밀린다)
 }
 
 /// <summary>안내 하나. 무엇을 보여주고, 무엇을 하면 닫히는지.</summary>
@@ -35,6 +36,12 @@ public class TutorialStep
 
     /// <summary>입력 말고 다른 완료 조건 (창이 열렸는지 등). 매 프레임 본다.</summary>
     public Func<bool> Done;
+
+    /// <summary>CompleteActions를 몇 번 써야 닫히는지 (더블 점프 = 2). 기본 1.</summary>
+    public int CompleteCount = 1;
+
+    /// <summary>그 자리에서 필요해서 바로 띄운 안내인지 (TutorialDirector가 쓴다).</summary>
+    public bool Urgent;
 
     /// <summary>0보다 크면 이 시간이 지나면 행동을 안 해도 닫는다.</summary>
     public float Timeout;
@@ -58,23 +65,40 @@ public static class TutorialSteps
         switch (preset)
         {
             case TutorialPreset.Move:
-                return Action("move", "좌우로 이동하세요", "Move");
+            {
+                // Move에는 ↓(아래 보기)도 묶여 있어서 키는 직접 적는다.
+                TutorialStep step = Action("move", "이동", "Move");
+                step.Key = "← →";
+                return step;
+            }
 
             case TutorialPreset.Jump:
-                return Action("jump", "점프하세요", "Jump");
+                return Action("jump", "점프", "Jump");
+
+            case TutorialPreset.DoubleJump:
+                // 공중 점프(깃털구름)가 있어야 뜬다. 점프를 두 번 하면 닫힌다.
+                return new TutorialStep
+                {
+                    Id = "double_jump",
+                    Key = "C + C",
+                    Message = "더블 점프",
+                    CompleteActions = new[] { "Jump" },
+                    CompleteCount = 2,
+                    Visible = () => TutorialDirector.HasAirJump,
+                };
 
             case TutorialPreset.Attack:
-                return Action("attack", "공격하세요", "Attack");
+                return Action("attack", "공격", "Attack");
 
             case TutorialPreset.Dash:
-                return Action("dash", "대시로 회피하세요", "Dash");
+                return Action("dash", "회피", "Dash");
 
             case TutorialPreset.Skill:
-                return Action("skill", "스킬을 사용하세요", "SkillA", "SkillS", "SkillD", "SkillF");
+                return Action("skill", "스킬", "SkillA", "SkillS", "SkillD", "SkillF");
 
             case TutorialPreset.Shrine:
             {
-                TutorialStep step = Action("shrine", "제단을 활성화하고 유물을 바꾸세요", "Interact");
+                TutorialStep step = Action("shrine", "제단 · 유물 바꾸기", "Interact");
                 step.Visible = () => TutorialDirector.IsNearShrine;
                 return step;
             }
@@ -89,7 +113,7 @@ public static class TutorialSteps
                 return new TutorialStep
                 {
                     Id = "chest",
-                    Message = "상자를 열어 유물을 고르세요",
+                    Message = "상자 열기",
                     KeyActions = new[] { "Interact" },
                     Done = () => TutorialDirector.RelicsAcquired > acquiredBefore,
                     Visible = () => TutorialDirector.CanOpenChest,
@@ -101,7 +125,7 @@ public static class TutorialSteps
                 return new TutorialStep
                 {
                     Id = "awaken",
-                    Message = "기력이 가득 찼습니다. 각성하세요",
+                    Message = "각성",
                     KeyActions = new[] { "Awaken" },
                     Done = () => TutorialDirector.HasAwakened,
                     Timeout = 10f,
@@ -113,7 +137,7 @@ public static class TutorialSteps
                 {
                     Id = "relic_window",
                     Key = "I",
-                    Message = "새 유물을 얻었습니다. 유물창을 열어보세요",
+                    Message = "유물창",
                     Done = () => UIManager.Instance != null && UIManager.Instance.IsRelicWindowOpen,
                     Timeout = 10f,
                 };
@@ -123,7 +147,7 @@ public static class TutorialSteps
                 {
                     Id = "map",
                     Key = "Tab",
-                    Message = "누르고 있으면 지도가 보입니다",
+                    Message = "지도 (누르고 있기)",
                     Done = () => UIManager.Instance != null && UIManager.Instance.IsMapOpen,
                     Timeout = 10f,
                 };

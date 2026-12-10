@@ -32,6 +32,8 @@ public class TutorialTrigger : MonoBehaviour
 
     [SerializeField, Min(0.5f)] private float customDuration = 4f;
 
+    public TutorialPreset Preset => preset;
+
     private void Reset()
     {
         GetComponent<BoxCollider2D>().isTrigger = true;
@@ -47,7 +49,8 @@ public class TutorialTrigger : MonoBehaviour
     {
         if (other.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerActor>() == null) return;
 
-        TutorialDirector.Request(BuildStep());
+        // 영역 안내는 "지금 필요한 것"이라 줄 맨 앞에서 바로 띄운다
+        TutorialDirector.RequestNow(BuildStep());
     }
 
     private TutorialStep BuildStep()

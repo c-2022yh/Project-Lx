@@ -25,6 +25,12 @@ public class DialogueData : ScriptableObject
         [InspectorName("보스 (연주홍)")] Boss
     }
 
+    public enum BustSide
+    {
+        [InspectorName("왼쪽")] Left,
+        [InspectorName("오른쪽")] Right
+    }
+
     [Serializable]
     public class Line
     {
@@ -32,6 +38,10 @@ public class DialogueData : ScriptableObject
         public string speaker;
         [Tooltip("왼쪽 동그란 초상화. 비우면 초상화 없이 대사가 왼쪽으로 붙는다.")]
         public Sprite portrait;
+        [Tooltip("대화창 위에 크게 서는 반신 초상화. 넣으면 동그란 초상화 대신 쓴다. 그림은 오른쪽을 보게 그린다.")]
+        public Sprite bust;
+        [Tooltip("반신 초상화가 설 자리. 오른쪽이면 자동으로 좌우를 뒤집는다.")]
+        public BustSide side = BustSide.Left;
         [TextArea(2, 5)]
         public string text;
     }
@@ -59,7 +69,9 @@ public class DialogueData : ScriptableObject
             {
                 speaker = (from.speaker ?? "").Replace(token, value ?? ""),
                 text = (from.text ?? "").Replace(token, value ?? ""),
-                portrait = from.portrait != null ? from.portrait : portrait
+                portrait = from.portrait != null ? from.portrait : portrait,
+                bust = from.bust,
+                side = from.side
             };
         }
 
