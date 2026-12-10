@@ -156,6 +156,9 @@ crashlytics-build.properties
 # Local working files and previews
 /output/
 
+# Disposable agent notes, scratch scripts, test harnesses, and previews
+/.codex-work/
+
 # Local project documentation
 /Docs/
 
