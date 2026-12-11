@@ -207,7 +207,7 @@ public class TutorialDirector : MonoBehaviour
     {
         if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) return;
 
-        for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < global::ProjectLx.PlayerRuntime.PlayerSkillComponent.SlotCount; i++)
+        for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < global::ProjectLx.PlayerRuntime.PlayerActions.HealSkillSlot; i++)
         {
             if (playerSkill.GetEquippedSkill(i) != null)
             {

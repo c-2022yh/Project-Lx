@@ -49,6 +49,9 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerModule
 
         if (hitReaction != null && !hitReaction.CanTakeDamage()) return;
 
+        Player player = GetComponent<Player>();
+        if (player != null && player.Parry.TryParry(player, damageInfo)) return;
+
         DefensiveStats defensiveStats = playerStats != null ? playerStats.Defense : null;
         float defense = damageInfo.damageType switch
         {

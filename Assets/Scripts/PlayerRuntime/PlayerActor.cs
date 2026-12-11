@@ -8,6 +8,7 @@ namespace ProjectLx.PlayerRuntime
 {
 public abstract class PlayerActor : MonoBehaviour
 {
+    public PlayerParryState Parry { get; } = new PlayerParryState();
     public Rigidbody2D rb { get => Read_rb_Core(); }
     protected abstract Rigidbody2D Read_rb_Core();
     public SpriteRenderer sr { get => Read_sr_Core(); }

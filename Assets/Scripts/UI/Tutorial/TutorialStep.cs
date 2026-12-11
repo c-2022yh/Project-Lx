@@ -70,7 +70,7 @@ public static class TutorialSteps
                 return Action("dash", "대시로 회피하세요", "Dash");
 
             case TutorialPreset.Skill:
-                return Action("skill", "스킬을 사용하세요", "SkillA", "SkillS", "SkillD", "SkillF");
+                return Action("skill", "스킬을 사용하세요", "Skill1", "Skill2", "Skill3", "Skill4");
 
             case TutorialPreset.Shrine:
             {

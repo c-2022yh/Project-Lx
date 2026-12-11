@@ -13,6 +13,8 @@ public class GolemBossAttack
     [Tooltip("World units. This exact rectangle is displayed and queried for damage.")]
     public Vector2 size = new Vector2(4f, 1.4f);
     public AttackDamageSpec damage = new AttackDamageSpec { damageMultiplier = 2f };
+    [Tooltip("Optional pattern-specific effect. No shared stagger or reflection is applied.")]
+    public UnityEvent onParried = new UnityEvent();
     public GolemBossMotion motion = new GolemBossMotion();
     public GameObject impactPrefab;
     public SoundCue warningSound = new SoundCue();
@@ -537,7 +539,10 @@ public class GolemBossController : MonoBehaviour
             if (elapsed >= warningDueTimes[i])
             {
                 attackWarningVoice.Stop();
-                area.Commit(DamageInfo.Create(stats.Offense, current.damage, gameObject), targetLayers,
+                DamageInfo damage = DamageInfo.Create(stats.Offense, current.damage, gameObject);
+                UnityEvent parryEffect = current.onParried;
+                if (damage.parryContext != null) damage.parryContext.OnParried += _ => parryEffect?.Invoke();
+                area.Commit(damage, targetLayers,
                     current.activeTime, current.impactPrefab);
                 GameAudio.Play(current.impactSound, area.Center, transform);
             }

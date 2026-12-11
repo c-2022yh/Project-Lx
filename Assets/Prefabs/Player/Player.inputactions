@@ -106,7 +106,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SkillA",
+                    "name": "Skill1",
                     "type": "Button",
                     "id": "b1822f41-7eb5-4918-9e60-86a7eb0d47fd",
                     "expectedControlType": "",
@@ -115,7 +115,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SkillS",
+                    "name": "Skill2",
                     "type": "Button",
                     "id": "21fbb7c2-3cda-4c5a-b55d-efd58a436524",
                     "expectedControlType": "",
@@ -124,7 +124,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SkillD",
+                    "name": "Skill3",
                     "type": "Button",
                     "id": "337c87e5-445b-4ce3-aa0d-af6cce112d08",
                     "expectedControlType": "",
@@ -133,7 +133,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SkillF",
+                    "name": "Skill4",
                     "type": "Button",
                     "id": "b96a0e0b-3c3f-4c6d-83dc-42c8ff6f52ba",
                     "expectedControlType": "",
@@ -142,7 +142,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SkillX",
+                    "name": "Parry",
                     "type": "Button",
                     "id": "570fad4d-5860-433c-872b-eb5decbf80f5",
                     "expectedControlType": "",
@@ -155,6 +155,15 @@
                     "type": "Button",
                     "id": "64012853-0458-44b7-a7af-3070d0c70882",
                     "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Heal",
+                    "type": "Button",
+                    "id": "dc576026-873e-48d0-af13-515877593a2d",
+                    "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -344,7 +353,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "SkillA",
+                    "action": "Skill1",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -355,7 +364,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "SkillS",
+                    "action": "Skill2",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -366,7 +375,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "SkillD",
+                    "action": "Skill3",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -377,7 +386,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "SkillF",
+                    "action": "Skill4",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -388,7 +397,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "SkillX",
+                    "action": "Parry",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -400,6 +409,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Awaken",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7893561d-d2fb-45fe-b4dd-2dd7804f8cde",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Heal",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

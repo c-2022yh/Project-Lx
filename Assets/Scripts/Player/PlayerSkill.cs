@@ -7,11 +7,15 @@ using UnityEngine;
 [System.Serializable]
 public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerSkill
 {
-    [Header("Equipped Skills - 0:X, 1:A, 2:S, 3:D, 4:F")]
-    public SkillData[] equippedSkills = new SkillData[5];
+    [Header("Equipped Skills - 0:Common, 1-4:Class Skills, 5:Heal")]
+    public SkillData[] equippedSkills = new SkillData[SlotCount];
 
     [Header("Starting Skills - Test")]
     [SerializeField] private List<SkillData> startingSkills = new();
+
+    [Header("Common Parry - slot 0")]
+    [SerializeField] private ParrySkillData commonParrySkill;
+    [System.NonSerialized] private bool ownsDefaultParry;
 
     private readonly List<SkillData> ownedSkills = new();
     private readonly Dictionary<SkillData, HashSet<object>> skillSources = new();
@@ -41,7 +45,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     private bool isChangingEquipment;
     [System.NonSerialized]
     private bool skillsChanged;
-    private readonly bool[] cooldownChanged = new bool[5];
+    private readonly bool[] cooldownChanged = new bool[SlotCount];
 
     [System.NonSerialized]
     private ScorchedEarthSkillData awakeningSkill;
@@ -52,7 +56,8 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     [System.NonSerialized]
     private ScorchedEarthBarrage activeBarrage;
 
-    public const int SlotCount = 5;
+    public const int SlotCount = global::ProjectLx.PlayerRuntime.PlayerActions.SkillSlotCount;
+    public const int HealSlot = global::ProjectLx.PlayerRuntime.PlayerActions.HealSkillSlot;
     public const int ExclusiveSlot = 0;
     public const int FirstNormalSlot = 1;
 
@@ -90,7 +95,15 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
 
         if (equippedSkills == null) equippedSkills = new SkillData[SlotCount];
         if (equippedSkills.Length != SlotCount) Array.Resize(ref equippedSkills, SlotCount);
-        equippedSkills[ExclusiveSlot] = null;
+        if (commonParrySkill == null)
+        {
+            commonParrySkill = ScriptableObject.CreateInstance<ParrySkillData>();
+            commonParrySkill.name = "Common Parry (Runtime)";
+            commonParrySkill.skillName = "Parry";
+            commonParrySkill.hideFlags = HideFlags.HideAndDontSave;
+            ownsDefaultParry = true;
+        }
+        equippedSkills[ExclusiveSlot] = commonParrySkill;
 
         foreach (SkillData skill in startingSkills) AddSkillSource(skill, this);
 
@@ -105,13 +118,24 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
             }
             AddSkillSource(skill, this);
         }
+        MoveHealToRecoverySlot();
+    }
+
+    private void MoveHealToRecoverySlot()
+    {
+        for (int i = FirstNormalSlot; i < HealSlot && equippedSkills[HealSlot] == null; i++)
+        {
+            if (!(equippedSkills[i] is VitalConversionSkillData)) continue;
+            equippedSkills[HealSlot] = equippedSkills[i];
+            equippedSkills[i] = null;
+        }
     }
 
     //일반 스킬 또는 현재 X 전용 스킬 보유 여부 확인
     public bool HasSkill(SkillData skill)
     {
         Initialize();
-        return skill != null && (skill == exclusiveSkill || ownedSkills.Contains(skill));
+        return skill != null && (skill == commonParrySkill || skill == exclusiveSkill || ownedSkills.Contains(skill));
     }
 
     //슬롯의 스킬 조회. 0=X, 1=A, 2=S, 3=D, 4=F
@@ -119,7 +143,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     {
         Initialize();
         if (!IsValidSlot(slotIndex)) return null;
-        return slotIndex == ExclusiveSlot ? exclusiveSkill : equippedSkills[slotIndex];
+        return slotIndex == ExclusiveSlot ? commonParrySkill : equippedSkills[slotIndex];
     }
 
     //스킬의 현재 슬롯 번호 반환. 장착되지 않았으면 -1
@@ -127,7 +151,8 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     {
         Initialize();
         if (skill == null) return -1;
-        if (skill == exclusiveSkill) return ExclusiveSlot;
+        if (skill == commonParrySkill) return ExclusiveSlot;
+        if (skill == exclusiveSkill) return -1;
         for (int i = FirstNormalSlot; i < SlotCount; i++)
         {
             if (equippedSkills[i] == skill) return i;
@@ -145,14 +170,14 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     public bool GrantSkill(SkillData skill, object source)
     {
         Initialize();
-        if (skill == null || source == null || skill == exclusiveSkill) return false;
+        if (skill == null || source == null || skill == exclusiveSkill || skill is ParrySkillData) return false;
         if (IsUsingSkill) return false;
 
         bool wasOwned = ownedSkills.Contains(skill);
         bool added = AddSkillSource(skill, source);
         if (!added) return true;
 
-        if (!wasOwned) TryAutoEquipSkill(skill);
+        if (!wasOwned || (skill is VitalConversionSkillData && !IsSkillEquipped(skill))) TryAutoEquipSkill(skill);
         NotifySkillsChanged();
         return true;
     }
@@ -160,7 +185,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     //지급 출처를 기록하고 같은 출처의 중복 지급 방지
     private bool AddSkillSource(SkillData skill, object source)
     {
-        if (skill == null || source == null) return false;
+        if (skill == null || source == null || skill is ParrySkillData) return false;
         if (!skillSources.TryGetValue(skill, out HashSet<object> sources))
         {
             sources = new HashSet<object>();
@@ -174,7 +199,16 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     private void TryAutoEquipSkill(SkillData skill)
     {
         if (IsSkillEquipped(skill)) return;
-        for (int i = FirstNormalSlot; i < SlotCount; i++)
+        if (skill is VitalConversionSkillData)
+        {
+            if (equippedSkills[HealSlot] == null)
+            {
+                equippedSkills[HealSlot] = skill;
+                NotifyCooldown(HealSlot);
+            }
+            return;
+        }
+        for (int i = FirstNormalSlot; i < HealSlot; i++)
         {
             if (equippedSkills[i] != null) continue;
             equippedSkills[i] = skill;
@@ -213,7 +247,8 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         if (ownedSkills.Contains(skill)) return false;
         exclusiveSkill = skill;
         exclusiveSource = source;
-        equippedSkills[ExclusiveSlot] = skill;
+        // Retain legacy relic ownership without replacing the common action.
+        equippedSkills[ExclusiveSlot] = commonParrySkill;
         NotifySkillsChanged();
         NotifyCooldown(ExclusiveSlot);
         return true;
@@ -226,7 +261,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         if (source == null || IsUsingSkill || !ReferenceEquals(exclusiveSource, source)) return false;
         exclusiveSkill = null;
         exclusiveSource = null;
-        ClearSlot(ExclusiveSlot);
+        equippedSkills[ExclusiveSlot] = commonParrySkill;
         NotifySkillsChanged();
         return true;
     }
@@ -237,10 +272,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         Initialize();
         reason = null;
         if (!IsValidSlot(slotIndex)) reason = "잘못된 스킬 슬롯입니다.";
-        else if (slotIndex == ExclusiveSlot) reason = "X 스킬은 검 유물로만 변경할 수 있습니다.";
+        else if (slotIndex == ExclusiveSlot) reason = "공통 패링 슬롯은 변경할 수 없습니다.";
         else if (skill == null) reason = "스킬이 없습니다.";
+        else if ((slotIndex == HealSlot) != (skill is VitalConversionSkillData))
+            reason = "회복 스킬은 회복 행동 슬롯에 장착해야 합니다.";
         else if (isChangingEquipment || IsUsingSkill) reason = "스킬 사용 또는 유물 변경 중입니다.";
-        else if (skill == exclusiveSkill) reason = "X 전용 스킬은 ASDF에 장착할 수 없습니다.";
+        else if (skill == exclusiveSkill) reason = "전용 스킬은 클래스 스킬 슬롯에 장착할 수 없습니다.";
         else if (!ownedSkills.Contains(skill)) reason = "보유하지 않은 일반 스킬입니다.";
         else if (equippedSkills[slotIndex] != null && equippedSkills[slotIndex] != skill)
             reason = "이미 다른 스킬이 장착된 슬롯입니다.";
@@ -325,13 +362,14 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     //기존 보유권 복구 후 ASDF 슬롯 배치를 되돌림
     internal void RestoreSlots(SkillData[] snapshot)
     {
-        if (snapshot == null || snapshot.Length != SlotCount) return;
+        if (snapshot == null || snapshot.Length < HealSlot || snapshot.Length > SlotCount) return;
         for (int i = FirstNormalSlot; i < SlotCount; i++)
         {
-            equippedSkills[i] = snapshot[i] != null && ownedSkills.Contains(snapshot[i]) ? snapshot[i] : null;
-            NotifyCooldown(i);
+            equippedSkills[i] = i < snapshot.Length && snapshot[i] != null && ownedSkills.Contains(snapshot[i]) ? snapshot[i] : null;
         }
-        equippedSkills[ExclusiveSlot] = exclusiveSkill;
+        MoveHealToRecoverySlot();
+        for (int i = FirstNormalSlot; i < SlotCount; i++) NotifyCooldown(i);
+        equippedSkills[ExclusiveSlot] = commonParrySkill;
         NotifySkillsChanged();
     }
 
@@ -404,6 +442,8 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     {
         Initialize();
         if (p == null || p != player || !IsValidSlot(slotIndex) || IsUsingSkill) return;
+        if (!p.isActiveAndEnabled || p.Health == null || p.Health.IsDead
+            || SceneFader.IsPlayerControlBlocked || Time.timeScale <= 0f) return;
         if (isChangingEquipment || !p.ActionState.CanSkill() || IsOnCooldown(slotIndex)) return;
         SkillData skill = GetEquippedSkill(slotIndex);
         if (!HasSkill(skill) || !skill.CanUse(p)) return;
@@ -421,6 +461,14 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         skill.ApplyStartMovement(p);
         try
         {
+            if (skill is ParrySkillData)
+            {
+                p.Parry.Begin(skill.activeTime);
+                float duration = Mathf.Max(0f, skill.GetCooldownAfterCast(p));
+                cooldownDurations[skill] = duration;
+                cooldownEnds[skill] = Time.time + duration;
+                NotifyCooldown(slotIndex);
+            }
             OnSkillUsed?.Invoke(skill);
             yield return skill.ExecuteWithTiming(p, skill.ProcessSkill(p));
         }
@@ -436,6 +484,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
 
     private void ClearRunningSkill()
     {
+        if (activeSkill is ParrySkillData && player != null) player.Parry.End();
         activeAudio?.Finish(false);
         activeAudio = null;
         activeSkill = null;
@@ -448,7 +497,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     private void FinishSkill(Player p, SkillData skill, int slotIndex)
     {
         if (p != null && p.ActionState.isSkillActive) p.ActionState.EnterNormal();
-        if (slotIndex < 0) return; // Awakening Q retains its existing once-per-awakening rule.
+        if (skill is ParrySkillData || slotIndex < 0) return; // Awakening Q retains its existing once-per-awakening rule.
         float duration = Mathf.Max(0f, skill.GetCooldownAfterCast(p));
         cooldownDurations[skill] = duration;
         cooldownEnds[skill] = Time.time + duration;
@@ -542,6 +591,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     }
 
     internal override void ModuleOnDisable() { CancelCurrentSkill(); }
+
+    internal override void ModuleOnDestroy()
+    {
+        CancelCurrentSkill();
+        if (ownsDefaultParry && commonParrySkill != null) Destroy(commonParrySkill);
+    }
 
 }
 

@@ -43,6 +43,10 @@
 - Keep MonoBehaviour lifecycle/Inspector responsibilities separate from reusable logic where useful; avoid unnecessary abstractions.
 - Do not hand-edit generated Input System C# wrappers. Change the source input action definition only within the requested scope and use the supported generation workflow.
 
+- **Prefab & Inspector Policy:** NEVER read or edit `.prefab` or `.unity` YAML files directly.
+- When a task requires attaching components or configuring Inspector fields, output a concise step-by-step Inspector checklist for me to wire manually in Unity Editor.
+- Only when batch-creating or modifying 5+ prefabs/assets, write a clean Unity Editor utility script under `Assets/_Project/Scripts/Editor/` using `MenuItem` and `PrefabUtility`.
+
 # Temporary Work & Verification
 - Put disposable agent notes, scratch scripts, test harnesses, logs, and previews in the root `.codex-work/` directory, which is ignored by Git. Keep them outside `Assets/` so Unity does not import them.
 - Existing root `output/` is also ignored and may hold generated previews/results.
@@ -52,3 +56,13 @@
 - Perform relevant static checks and inspect assembly/reference boundaries where available. Clearly distinguish static review from compilation or Play Mode verification; do not claim unrun checks passed.
 - Do not add tests solely for documentation/configuration edits. For gameplay changes, use meaningful existing checks or report the required Unity validation.
 - Respond concisely in Korean by default. Show changed snippets or a focused diff with file paths, plus brief reasons and verification limits when relevant. For planning/review requests, answer directly without inventing code changes.
+
+# Image Generation & Asset Rules (Token-Saving)
+- **Target Folder:** Save all generated images ONLY in `.codex-work\generated` (create folder if missing). Do NOT scatter assets across root or random folders.
+- **No Visual Inspection:** NEVER read, inspect, or base64-encode generated `.png`/`.jpg` files or their auto-generated `.meta` files after creation unless I explicitly ask you to review an image.
+- **Compact Prompts:** Keep image generation prompts concise (under 40 words, comma-separated keywords). Avoid verbose prose descriptions.
+- **Default Specs:** Unless specified otherwise in the prompt:
+  - UI Icons / Sprites: 512x512 or 1024x1024 PNG, clean background (or solid color for easy chroma/alpha).
+  - Textures / Backgrounds: 1024x1024 PNG.
+- **Naming Convention:** Use strict `snake_case` prefixes (`icon_`, `bg_`, `tex_`, `char_`) so C# scripts can reference paths predictably without searching directories.
+- **Batching:** When multiple images are needed from a Notion spec, list all planned filenames and short prompts first (1 line each), then generate them in a single batch.

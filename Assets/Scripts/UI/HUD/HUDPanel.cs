@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using ProjectLx.PlayerRuntime;
 
 /// <summary>
 /// HUD: 체력바, 5칸 기력 게이지, 스킬 슬롯.
@@ -21,6 +22,8 @@ public class HUDPanel : MonoBehaviour
     [SerializeField] private SkillSlotUI[] skillSlots;
 
     private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
+    private PlayerActor player;
+    private PlayerActionBindings bindings;
 
     void OnEnable()
     {
@@ -76,22 +79,29 @@ public class HUDPanel : MonoBehaviour
     // 플레이어가 늦게 생성되거나 HUD가 다시 켜져도 실제 상태로 복구한다.
     private void LateUpdate()
     {
-        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) ConnectPlayerSkills();
+        if (player == null || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) ConnectPlayerSkills();
         RefreshCooldowns();
     }
 
     private void ConnectPlayerSkills()
     {
         UnsubscribeSkills();
-        playerSkill = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
+        player = FindFirstObjectByType<PlayerActor>();
+        playerSkill = player != null ? player.Skill : null;
+        bindings = player != null ? PlayerActionBindings.Ensure(player.gameObject) : null;
+        if (bindings != null) bindings.OnChanged += RefreshKeys;
         if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.OnSkillsChanged += RefreshSkills;
         RefreshSkills();
+        RefreshKeys();
     }
 
     private void UnsubscribeSkills()
     {
         if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.OnSkillsChanged -= RefreshSkills;
         playerSkill = null;
+        if (bindings != null) bindings.OnChanged -= RefreshKeys;
+        bindings = null;
+        player = null;
     }
 
     private void RefreshSkills()
@@ -100,22 +110,26 @@ public class HUDPanel : MonoBehaviour
         foreach (SkillSlotUI slot in skillSlots)
         {
             if (slot == null) continue;
-            slot.BindSkill(global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
-                ? playerSkill.GetEquippedSkill((int)slot.SlotType) : null);
+            slot.RefreshAction(player);
         }
         RefreshCooldowns();
     }
 
     private void RefreshCooldowns()
     {
-        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) || skillSlots == null) return;
+        if (skillSlots == null) return;
         foreach (SkillSlotUI slot in skillSlots)
         {
             if (slot == null) continue;
-            SkillData skill = playerSkill.GetEquippedSkill((int)slot.SlotType);
-            slot.SetCooldown(playerSkill.GetCooldownRemaining(skill),
-                playerSkill.GetCooldownDuration(skill));
+            slot.RefreshAction(player);
         }
+    }
+
+    private void RefreshKeys()
+    {
+        if (skillSlots == null) return;
+        foreach (SkillSlotUI slot in skillSlots)
+            if (slot != null) slot.RefreshKey(bindings);
     }
 
 

@@ -1,15 +1,19 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+using ProjectLx.PlayerRuntime;
 
 // 실제 장착과 쿨타임은 PlayerSkill이 관리하고 HUDPanel이 전달한다.
 public class SkillSlotUI : MonoBehaviour
 {
     [Header("Slot Identity")]
-    [SerializeField] private SkillSlotType slotType = SkillSlotType.SlotA;
+    [SerializeField] private PlayerActionId slotType = PlayerActionId.Skill1;
 
     [Header("References")]
     [SerializeField] private Image iconImage;
     [SerializeField] private Image cooldownOverlay; // Filled Radial 360
+    [SerializeField] private TMP_Text keyText;
+    [SerializeField] private Sprite actionIcon;
 
     [Header("Empty Slot")]
     [SerializeField] private Sprite emptySlotSprite; // 미장착 시 표시할 빈 프레임
@@ -60,9 +64,35 @@ public class SkillSlotUI : MonoBehaviour
     }
 
     public SkillData CurrentSkill => currentSkill;
-    public SkillSlotType SlotType => slotType;
+    public SkillSlotType SlotType => (SkillSlotType)(int)slotType;
+    public PlayerActionId Action => slotType;
     public bool IsActive => isActive;
     public bool IsOnCooldown => isOnCooldown;
+
+    public void RefreshAction(PlayerActor player)
+    {
+        int index = PlayerActions.GetSkillSlot(slotType);
+        SkillData skill = player != null && player.Skill != null && index >= 0
+            ? player.Skill.GetEquippedSkill(index) : null;
+        if (index >= 0)
+        {
+            if (currentSkill != skill || !isActive) BindSkill(skill);
+            SetCooldown(skill != null ? player.Skill.GetCooldownRemaining(skill) : 0f,
+                skill != null ? player.Skill.GetCooldownDuration(skill) : 0f);
+        }
+        else
+        {
+            currentSkill = null;
+            if (player != null) Bind(actionIcon, 0f);
+            else Clear();
+        }
+    }
+
+    public void RefreshKey(PlayerActionBindings bindings)
+    {
+        if (keyText != null) keyText.text = bindings != null
+            ? bindings.GetKeyLabel(slotType) : PlayerActions.GetDefaultKey(slotType);
+    }
 }
 
 public enum SkillSlotType
@@ -71,5 +101,8 @@ public enum SkillSlotType
     SlotA,
     SlotS,
     SlotD,
-    SlotF
+    SlotF,
+    Attack,
+    Jump,
+    Heal
 }

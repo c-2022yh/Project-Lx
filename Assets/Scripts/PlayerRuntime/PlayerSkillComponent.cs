@@ -13,7 +13,7 @@ public abstract class PlayerSkillComponent : MonoBehaviour, IPlayerSkill
     protected abstract void Write_equippedSkills_Core(SkillData[] value);
     public SkillAudioSession GetAudioSession(SkillData skill) => Invoke_GetAudioSession_1_Core(skill);
     protected abstract SkillAudioSession Invoke_GetAudioSession_1_Core(SkillData skill);
-    public const int SlotCount = 5;
+    public const int SlotCount = PlayerActions.SkillSlotCount;
     public const int ExclusiveSlot = 0;
     public const int FirstNormalSlot = 1;
     public IReadOnlyList<SkillData> OwnedSkills { get => Read_OwnedSkills_Core(); }

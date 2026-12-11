@@ -21,7 +21,6 @@ public class ResidualMoonRelicEffect : RelicEffect
 
     private sealed class ResidualMoonRelicRuntime : IRelicRuntime
     {
-        private const int XSkillSlot = 0;
 
         private readonly ResidualMoonRelicEffect audioSettings;
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
@@ -109,10 +108,11 @@ public class ResidualMoonRelicEffect : RelicEffect
                 yield break;
             }
 
-            if (playerSkill.ExclusiveSkill == dashSkill)
+            int dashSlot = playerSkill.GetEquippedSlot(dashSkill);
+            if (dashSlot >= 0 && playerSkill.GetEquippedSkill(dashSlot) == dashSkill)
             {
-                float before = playerSkill.GetCooldownRemaining(XSkillSlot);
-                playerSkill.ResetCooldown(XSkillSlot);
+                float before = playerSkill.GetCooldownRemaining(dashSlot);
+                playerSkill.ResetCooldown(dashSlot);
                 if (before > 0f) GameAudio.Play(audioSettings.cooldownResetSound, player.transform.position, player.transform);
             }
             resetCooldownCoroutine = null;
