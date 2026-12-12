@@ -24,6 +24,8 @@ public class ArenaGate : MonoBehaviour
     [Tooltip("닫혔을 때만 켜지는 충돌 상자(길을 막는 벽). 평소에는 꺼 둔다.")]
     public Collider2D wall;
     [Min(0f)] public float liftHeight = 3f;
+    [Tooltip("켜면 열려 있는 동안 기둥 그림을 숨긴다 (출입구 한가운데 세우는 문용). 닫힐 때만 보인다.")]
+    public bool hidePillarWhenOpen;
     [Tooltip("올라가는 시간 (초)")]
     [Min(0.05f)] public float liftSeconds = 0.3f;
     [Tooltip("쿵 내려오는 시간 (초)")]
@@ -57,6 +59,14 @@ public class ArenaGate : MonoBehaviour
     {
         if (pillar != null) restPosition = pillar.position;
         if (wall != null) wall.enabled = false;
+        ShowPillar(false);
+    }
+
+    // hidePillarWhenOpen일 때만 기둥 그림을 켜고 끈다
+    private void ShowPillar(bool closed)
+    {
+        if (!hidePillarWhenOpen || pillar == null) return;
+        foreach (SpriteRenderer r in pillar.GetComponentsInChildren<SpriteRenderer>(true)) r.enabled = closed;
     }
 
     private void OnDisable()
@@ -103,6 +113,7 @@ public class ArenaGate : MonoBehaviour
     private IEnumerator Slam()
     {
         Vector3 up = Vector3.up * liftHeight;
+        ShowPillar(true);
         if (pillar != null)
         {
             float t = 0f;
@@ -137,6 +148,7 @@ public class ArenaGate : MonoBehaviour
     private void Open()
     {
         if (wall != null) wall.enabled = false;
+        ShowPillar(false);
         state = State.Open;
         Unwatch();
         GameAudio.Play(openSound, restPosition);
@@ -172,6 +184,7 @@ public class ArenaGate : MonoBehaviour
 
         if (pillar != null) pillar.position = restPosition;
         if (wall != null) wall.enabled = false;
+        ShowPillar(false);
         Unwatch();
         state = State.Open;
         routine = null;
