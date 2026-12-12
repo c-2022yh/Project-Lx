@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a678dafae5ec7354cb3bdc51a868a1e1, type: 3}
+  m_Name: Mood_Mine
+  m_EditorClassIdentifier: Assembly-CSharp::MoodPreset
+  ambientColor: {r: 0.8, g: 0.66, b: 0.56, a: 1}
+  ambientIntensity: 0.35
+  skyColor: {r: 0.05, g: 0.04, b: 0.035, a: 1}
+  backdropOpacity: 1
+  hazeColor: {r: 0.14, g: 0.1, b: 0.08, a: 1}
+  hazeStrength: 0.35
+  profile: {fileID: 11400000, guid: e57eac089016c0e44b605752c0b4c430, type: 2}
+  particles:
+    enabled: 1
+    additive: 1
+    color: {r: 0.9, g: 0.75, b: 0.55, a: 0.35}
+    rate: 8
+    lifetime: 8
+    size: {x: 0.02, y: 0.05}
+    velocity: {x: 0.05, y: -0.05}
+    wobble: 0.2
