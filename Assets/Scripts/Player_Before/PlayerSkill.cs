@@ -104,6 +104,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
             AddSkillSource(skill, this);
         }
         MoveHealToRecoverySlot();
+        if (equippedSkills[HealSlot] is VitalConversionSkillData) return;
+
+        var recovery = VitalConversionSkillData.ResolveDefaultRecoverySkill(GetComponent<PlayerEnergy>()?.ConfiguredRecoverySkill);
+        if (recovery == null) return;
+        AddSkillSource(recovery, this);
+        equippedSkills[HealSlot] = recovery;
     }
 
     private void MoveHealToRecoverySlot()

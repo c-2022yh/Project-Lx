@@ -1,6 +1,5 @@
 #pragma warning disable CS0108 // Concrete API intentionally hides the shared compatibility view.
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,6 +17,8 @@ public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerEnergy
     [SerializeField] private EnergyOrb orbPrefab;
     [SerializeField] private bool startWithOrb = false;
     [SerializeField] private VitalConversionSkillData orbAcquisitionSkill;
+
+    internal VitalConversionSkillData ConfiguredRecoverySkill => orbAcquisitionSkill;
 
     private PlayerAwakening awakening;
     private EnergyOrb currentOrb;
@@ -70,25 +71,8 @@ public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerEnergy
 
         currentOrb = orb;
         orb.Initialize(transform);
-        StartCoroutine(GrantOrbAcquisitionSkill());
 
         NotifyEnergyChanged();
-    }
-
-    // Wait for an active skill to finish so acquiring the orb never loses its reward.
-    private IEnumerator GrantOrbAcquisitionSkill()
-    {
-        PlayerSkill playerSkill = GetComponent<PlayerSkill>();
-        if (playerSkill == null || orbAcquisitionSkill == null)
-        {
-            Debug.LogWarning("[PlayerEnergy] Assign PlayerSkill and Orb Acquisition Skill to grant the orb reward.", this);
-            yield break;
-        }
-
-        while (playerSkill.IsUsingSkill) yield return null;
-
-        if (!playerSkill.GrantSkill(orbAcquisitionSkill, this))
-            Debug.LogWarning("[PlayerEnergy] Could not grant the orb acquisition skill.", this);
     }
 
     //획득 배율을 적용한 뒤 기력을 최대치 안에서 증가

@@ -14,6 +14,9 @@ public class VitalConversionSkillData : UtilitySkillData
     [Header("Healing Effect")]
     [SerializeField] private VitalConversionVisual healingEffectPrefab;
 
+    internal static VitalConversionSkillData ResolveDefaultRecoverySkill(VitalConversionSkillData configuredSkill)
+        => configuredSkill != null ? configuredSkill : Resources.Load<VitalConversionSkillData>("Skills/VitalConversion");
+
     protected override IEnumerator WaitForWindup(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
         if (p != null && healingEffectPrefab != null)

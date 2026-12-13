@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5070942300614985177}
   - component: {fileID: 2443854284648309730}
   m_Layer: 0
-  m_Name: SkillHitBurst
+  m_Name: SkillHitBurst_Blue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46,14 +46,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillHitBurst
   flashSize: 1.4
   flashLifetime: 0.07
-  flashColor: {r: 1, g: 0.88, b: 0.81, a: 1}
+  flashColor: {r: 0.84313726, g: 0.9529412, b: 1, a: 1}
   sparkCount: 12
   sparkSize: {x: 0.35, y: 0.65}
   sparkLifetime: {x: 0.45, y: 0.65}
   sparkSpeed: {x: 3.5, y: 6}
   upwardSpeed: 2
   sparkGravity: 1
-  sparkColor: {r: 1, g: 0.16, b: 0.24, a: 1}
+  sparkColor: {r: 0.15686275, g: 0.54509807, b: 1, a: 1}
   sortingLayer: Effects
   sortingOrder: 8
   destroyHostAfterBurst: 1

@@ -48,12 +48,17 @@ public sealed class PlayerClassState
     private int generation;
     private float regenerationPerSecond;
     private bool fillOnSelection, fillOnRetry, pendingFill;
+    private bool showFullEnergyEffects;
     public bool IsLocked => source != null;
+    public bool IsFullEnergyPresentationActive => showFullEnergyEffects && player.isActiveAndEnabled
+        && player.Health != null && !player.Health.IsDead
+        && player.Energy != null && player.Energy.HasOrb && player.Energy.IsFull;
 
     public PlayerClassState(PlayerActor player) => this.player = player;
 
     public bool Bind(object owner, IReadOnlyList<ClassSkillRule> entries, ClassEnergyReward basic,
-        float regenerationPerSecond = 0f, bool fillOnSelection = false, bool fillOnRetry = false)
+        float regenerationPerSecond = 0f, bool fillOnSelection = false, bool fillOnRetry = false,
+        bool showFullEnergyEffects = false)
     {
         if (owner == null || IsLocked || entries == null || (entries.Count != 4 && entries.Count != 5)) return false;
         var unique = new HashSet<SkillData>();
@@ -68,6 +73,7 @@ public sealed class PlayerClassState
         this.regenerationPerSecond = Mathf.Max(0f, regenerationPerSecond);
         this.fillOnSelection = fillOnSelection;
         this.fillOnRetry = fillOnRetry;
+        this.showFullEnergyEffects = showFullEnergyEffects;
         generation++;
         if (player.Health != null) player.Health.OnDied += InvalidateCasts;
         RefillAfterSelection();
@@ -84,6 +90,7 @@ public sealed class PlayerClassState
         source = null;
         regenerationPerSecond = 0f;
         fillOnSelection = fillOnRetry = pendingFill = false;
+        showFullEnergyEffects = false;
     }
 
     private void InvalidateCasts()

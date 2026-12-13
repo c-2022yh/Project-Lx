@@ -10,13 +10,16 @@ public sealed class ClassRelicRuntime : IRelicRuntime
     private bool equipped;
     private readonly float regeneration;
     private readonly bool fillOnSelection, fillOnRetry;
+    private readonly bool showFullEnergyEffects;
 
     public ClassRelicRuntime(PlayerActor player, ClassSkillRule[] rules, ClassEnergyReward basic,
-        float regeneration = 0f, bool fillOnSelection = false, bool fillOnRetry = false)
+        float regeneration = 0f, bool fillOnSelection = false, bool fillOnRetry = false,
+        bool showFullEnergyEffects = false)
     {
         this.player = player; this.rules = rules; this.basic = basic;
         this.regeneration = regeneration;
         this.fillOnSelection = fillOnSelection; this.fillOnRetry = fillOnRetry;
+        this.showFullEnergyEffects = showFullEnergyEffects;
     }
 
     public void Equip()
@@ -51,8 +54,10 @@ public sealed class ClassRelicRuntime : IRelicRuntime
             }
             foreach (ClassSkillRule rule in rules) skills.equippedSkills[rule.Slot] = rule.Skill;
             skills.RestoreSlots((SkillData[])skills.equippedSkills.Clone());
-            if (!player.ClassSkills.Bind(this, rules, basic, regeneration, fillOnSelection, fillOnRetry))
+            if (!player.ClassSkills.Bind(this, rules, basic, regeneration, fillOnSelection, fillOnRetry,
+                showFullEnergyEffects))
                 throw new InvalidOperationException("[ClassRelic] Class is already assigned.");
+            if (showFullEnergyEffects) PlayerScreenEffects.Ensure(player);
             equipped = true;
         }
         catch { Restore(); throw; }

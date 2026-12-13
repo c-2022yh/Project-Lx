@@ -86,7 +86,7 @@ public class SlashSkillData : AttackSkillData
         if (sparkBurst != null) sparkBurst.Play(effectObj.transform, dir, isFinisher);
 
         FinishingSlashVisual finishingVisual = effectObj.GetComponentInChildren<FinishingSlashVisual>();
-        if (finishingVisual != null) finishingVisual.Play(effectObj.transform, dir);
+        if (finishingVisual != null) finishingVisual.Play(effectObj.transform, dir, windupTime);
 
         //플레이어가 바라보는 방향으로
         SpriteRenderer sr = effectObj.GetComponentInChildren<SpriteRenderer>();

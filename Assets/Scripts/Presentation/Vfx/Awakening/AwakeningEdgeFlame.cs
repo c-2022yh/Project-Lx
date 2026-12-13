@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// </summary>
 public class AwakeningEdgeFlame : MonoBehaviour
 {
-    private const string ShaderPath = "Presentation/Awakening/AwakeningEdgeFlame";
+    internal const string ShaderPath = "Presentation/Awakening/AwakeningEdgeFlame";
     private static AwakeningEdgeFlame instance;
     private static readonly FieldInfo EdgeField =
         typeof(ScreenFXController).GetField("awakeningEdgeFX", BindingFlags.Instance | BindingFlags.NonPublic);
