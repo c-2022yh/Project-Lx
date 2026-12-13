@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -18,8 +18,10 @@ public class ArchivePanel : MonoBehaviour
         public string title, summary, quote, body;
     }
 
-    private const float Width = 840f;
-    private const float PictureHeight = 270f;
+    // 12.13 창살 장식이 글자와 겹치던 것: 그림·글자는 거의 원래대로 두고, 창살 장식을 작게 해 가장자리에 붙임
+    private const float Width = 800f;
+    private const float PictureHeight = 250f;
+    private const float LatticeScale = 0.32f;   // 창살 모서리·가운데 장식 크기 (예전 0.7)
     private const float InputGuard = 0.3f;
 
     private static ArchivePanel instance;
@@ -91,7 +93,7 @@ public class ArchivePanel : MonoBehaviour
         h.childControlWidth = h.childControlHeight = true;
         h.childForceExpandWidth = h.childForceExpandHeight = false;
         HeaderLine(head);
-        TextMeshProUGUI t = HintStyle.Text("Title", head, "수록 정보", 46f, HintStyle.TextMain);
+        TextMeshProUGUI t = HintStyle.Text("Title", head, "수록 정보", 42f, HintStyle.TextMain);
         t.characterSpacing = 8f;
         HeaderLine(head);
     }
@@ -101,7 +103,7 @@ public class ArchivePanel : MonoBehaviour
     {
         Image line = HintStyle.Image("Line", parent, HintStyle.PearlLine, PearlStyle.Pearl(null, 40f));
         var le = line.gameObject.AddComponent<LayoutElement>();
-        le.preferredWidth = 135f;
+        le.preferredWidth = 130f;
         le.preferredHeight = 2f;
         Image bead = HintStyle.Image("Bead", line.transform, HintStyle.PearlLine, PearlStyle.Pearl(null, 1f));
         RectTransform b = bead.rectTransform;
@@ -116,17 +118,17 @@ public class ArchivePanel : MonoBehaviour
         var le = sheet.gameObject.AddComponent<LayoutElement>();
         le.preferredWidth = Width;
         var v = sheet.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.padding = new RectOffset(66, 66, 58, 62);   // 창살 모서리를 피해서
-        v.spacing = 18f;
+        v.padding = new RectOffset(60, 60, 54, 58);   // 작아진 창살 모서리를 피해서
+        v.spacing = 16f;
         v.childControlWidth = v.childControlHeight = true;
         v.childForceExpandWidth = true;
         v.childForceExpandHeight = false;
 
         HintStyle.Fill("Bg", sheet, HintStyle.Sheet);
-        HintStyle.LatticeOn(sheet, 720f, -10f, 0.7f, 1);   // 획득 알림창과 같은 창살
+        HintStyle.LatticeOn(sheet, 720f, 2f, LatticeScale, 1);   // 획득 알림창과 같은 창살
         HintStyle.PearlBorder(sheet, 3f);
 
-        title = HintStyle.Text("Name", sheet, "", 42f, Color.white, FontStyles.Bold);
+        title = HintStyle.Text("Name", sheet, "", 40f, Color.white, FontStyles.Bold);
 
         // 사진 칸 + 양옆 괄호
         Image frame = HintStyle.Image("PictureBox", sheet, new Color(0.03f, 0.06f, 0.1f, 1f));
@@ -144,11 +146,11 @@ public class ArchivePanel : MonoBehaviour
         Image divider = HintStyle.Image("Divider", sheet, HintStyle.LineDim);
         divider.gameObject.AddComponent<LayoutElement>().preferredHeight = 2f;
 
-        summary = Para(sheet, "Summary", 26f, HintStyle.Accent, FontStyles.Normal);
-        quote = Para(sheet, "Quote", 26f, HintStyle.TextQuote, FontStyles.Italic);
+        summary = Para(sheet, "Summary", 25f, HintStyle.Accent, FontStyles.Normal);
+        quote = Para(sheet, "Quote", 24f, HintStyle.TextQuote, FontStyles.Italic);
         quote.margin = new Vector4(8f, 0f, 0f, 0f);
-        body = Para(sheet, "Body", 24f, HintStyle.TextBody, FontStyles.Normal);
-        body.lineSpacing = 12f;
+        body = Para(sheet, "Body", 23f, HintStyle.TextBody, FontStyles.Normal);
+        body.lineSpacing = 10f;
     }
 
     private static TextMeshProUGUI Para(Transform parent, string name, float size, Color color, FontStyles style)
@@ -166,7 +168,7 @@ public class ArchivePanel : MonoBehaviour
         Image img = HintStyle.Image("Corner", parent, HintStyle.PearlLine, s != null ? s : HintStyle.White);
         RectTransform r = img.rectTransform;
         r.anchorMin = r.anchorMax = corner;
-        r.sizeDelta = new Vector2(30f, 30f);
+        r.sizeDelta = new Vector2(24f, 24f);
         r.pivot = new Vector2(0.5f, 0.5f);
         r.anchoredPosition = new Vector2(corner.x > 0.5f ? -11f : 11f, corner.y > 0.5f ? -11f : 11f);
         r.localRotation = Quaternion.Euler(0f, 0f, angle);
@@ -184,8 +186,8 @@ public class ArchivePanel : MonoBehaviour
         h.childForceExpandWidth = h.childForceExpandHeight = false;
         HintStyle.Fill("Bg", b, HintStyle.Panel);
         HintStyle.PearlBorder(b, 2f, 0.7f);
-        HintStyle.KeyCap(b, "Z", 40f);
-        HintStyle.Text("Text", b, "확인", 28f, HintStyle.TextMain);
+        HintStyle.KeyCap(b, "Z", 38f);
+        HintStyle.Text("Text", b, "확인", 26f, HintStyle.TextMain);
     }
 
     private void Open(Entry e, Texture pic, Rect uv, Action closed)

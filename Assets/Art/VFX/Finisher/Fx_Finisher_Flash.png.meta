@@ -1,0 +1,585 @@
+fileFormatVersion: 2
+guid: 275c9fd1e58aa8a40813df3c51e97afb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2273741570385060574
+    second: Fx_Finisher_Flash_0
+  - first:
+      213: 481233662632535641
+    second: Fx_Finisher_Flash_1
+  - first:
+      213: 3967440247006996510
+    second: Fx_Finisher_Flash_2
+  - first:
+      213: -6912465643835309367
+    second: Fx_Finisher_Flash_3
+  - first:
+      213: -8530503963157106581
+    second: Fx_Finisher_Flash_4
+  - first:
+      213: -6024392861260289606
+    second: Fx_Finisher_Flash_5
+  - first:
+      213: -1880884525580451604
+    second: Fx_Finisher_Flash_6
+  - first:
+      213: 4586166832472431591
+    second: Fx_Finisher_Flash_7
+  - first:
+      213: 7668326714022168750
+    second: Fx_Finisher_Flash_8
+  - first:
+      213: -6319425600007222190
+    second: Fx_Finisher_Flash_9
+  - first:
+      213: 8930920767240449605
+    second: Fx_Finisher_Flash_10
+  - first:
+      213: -5756241037394866092
+    second: Fx_Finisher_Flash_11
+  - first:
+      213: -438892540117867296
+    second: Fx_Finisher_Flash_12
+  - first:
+      213: 6320570851502523982
+    second: Fx_Finisher_Flash_13
+  - first:
+      213: -5259711196010081446
+    second: Fx_Finisher_Flash_14
+  - first:
+      213: -3723466864097822971
+    second: Fx_Finisher_Flash_15
+  - first:
+      213: -3077459195267592342
+    second: Fx_Finisher_Flash_16
+  - first:
+      213: -1264264736169493412
+    second: Fx_Finisher_Flash_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1080
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_0
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 584
+        width: 441
+        height: 496
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22dd82aa61c0270e0800000000000000
+      internalID: -2273741570385060574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_1
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 1057
+        width: 11
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9562c2b677fada600800000000000000
+      internalID: 481233662632535641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_2
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 733
+        width: 73
+        height: 306
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e18a07e52ed2f0730800000000000000
+      internalID: 3967440247006996510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_3
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 946
+        width: 10
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c2ca19ee1df110a0800000000000000
+      internalID: -6912465643835309367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_4
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 882
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6075f097df8d9980800000000000000
+      internalID: -8530503963157106581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_5
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 895
+        width: 20
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab96e2d7c9e056ca0800000000000000
+      internalID: -6024392861260289606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_6
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 834
+        width: 48
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce08f354d71c5e5e0800000000000000
+      internalID: -1880884525580451604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_7
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 895
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7eb92328f6655af30800000000000000
+      internalID: 4586166832472431591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_8
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 805
+        width: 8
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea80ee2948e5b6a60800000000000000
+      internalID: 7668326714022168750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 437
+        width: 990
+        height: 282
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c4f0706e3ec48a0800000000000000
+      internalID: -6319425600007222190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_10
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 571
+        width: 88
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54ea688ae1101fb70800000000000000
+      internalID: 8930920767240449605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_11
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 0
+        width: 411
+        height: 476
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4509d8c3649bd10b0800000000000000
+      internalID: -5756241037394866092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_12
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 465
+        width: 108
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e4a4b36f8db8e9f0800000000000000
+      internalID: -438892540117867296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_13
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 461
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e460f7d93bd27b750800000000000000
+      internalID: 6320570851502523982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_14
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 431
+        width: 59
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a539cacc880c107b0800000000000000
+      internalID: -5259711196010081446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_15
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 350
+        width: 37
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 507f2886d96935cc0800000000000000
+      internalID: -3723466864097822971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_16
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 230
+        width: 33
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6fc05fba2baa45d0800000000000000
+      internalID: -3077459195267592342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Finisher_Flash_17
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 158
+        width: 71
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5c709abbed647ee0800000000000000
+      internalID: -1264264736169493412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Fx_Finisher_Flash_0: -2273741570385060574
+      Fx_Finisher_Flash_1: 481233662632535641
+      Fx_Finisher_Flash_10: 8930920767240449605
+      Fx_Finisher_Flash_11: -5756241037394866092
+      Fx_Finisher_Flash_12: -438892540117867296
+      Fx_Finisher_Flash_13: 6320570851502523982
+      Fx_Finisher_Flash_14: -5259711196010081446
+      Fx_Finisher_Flash_15: -3723466864097822971
+      Fx_Finisher_Flash_16: -3077459195267592342
+      Fx_Finisher_Flash_17: -1264264736169493412
+      Fx_Finisher_Flash_2: 3967440247006996510
+      Fx_Finisher_Flash_3: -6912465643835309367
+      Fx_Finisher_Flash_4: -8530503963157106581
+      Fx_Finisher_Flash_5: -6024392861260289606
+      Fx_Finisher_Flash_6: -1880884525580451604
+      Fx_Finisher_Flash_7: 4586166832472431591
+      Fx_Finisher_Flash_8: 7668326714022168750
+      Fx_Finisher_Flash_9: -6319425600007222190
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -33,16 +33,27 @@ public class TutorialTooltip : MonoBehaviour
 
         StopAllCoroutines();          // 이전 타이머 취소
         showing = true;
-        if (Panel != null)
-        {
-            gameObject.SetActive(true);
-            HideOldVisuals();
-            panel.Set(key, desc);
-            panel.Show();
-        }
-        else gameObject.SetActive(true);
+        gameObject.SetActive(true);
+        HideOldVisuals();             // 예전 상자는 어떤 경우에도 안 보이게 (안내창 두 개가 겹치던 문제)
+        StartCoroutine(ShowPanel(key, desc, seconds));
+    }
 
-        if (seconds > 0f) StartCoroutine(HideAfterDelay(seconds));
+    // 플레이어가 아직 없으면 생길 때까지 기다렸다가 머리 위 안내 패널 하나만 띄운다
+    private IEnumerator ShowPanel(string key, string desc, float seconds)
+    {
+        while (Panel == null) yield return null;
+        panel.Set(key, desc);
+        panel.Show();
+        if (seconds > 0f)
+        {
+            yield return new WaitForSeconds(seconds);
+            Hide();
+        }
+    }
+
+    private void OnEnable()
+    {
+        HideOldVisuals();
     }
 
     public void Hide()
@@ -51,13 +62,6 @@ public class TutorialTooltip : MonoBehaviour
         showing = false;
         if (panel != null) panel.Hide();
         else gameObject.SetActive(false);
-    }
-
-    // 일정 시간 후 자동으로 숨기기
-    private IEnumerator HideAfterDelay(float seconds)
-    {
-        yield return new WaitForSeconds(seconds);
-        Hide();
     }
 
     // 플레이어 머리 위에 뜨는 안내 패널 (처음 쓸 때 만든다)

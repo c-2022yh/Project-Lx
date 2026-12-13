@@ -30,6 +30,13 @@ public class StoryDialogues : ScriptableObject
     [Tooltip("보주를 처음 장착하면 (유물창을 닫은 다음). 대사에 {유물}을 쓰면 장착한 보주 이름이 된다.")]
     [SerializeField] private DialogueData firstOrbEquip;
 
+    [Header("켜고 끄기 (12.12 토토 요청으로 지금은 끔)")]
+    [Tooltip("유물을 얻은 뒤 보주가 말 거는 대화창 (유물별 대사)")]
+    [SerializeField] private bool playRelicDialogues = false;
+
+    [Tooltip("보주(유물)를 처음 장착했을 때 보주가 말 거는 대화창")]
+    [SerializeField] private bool playOrbEquipDialogue = false;
+
     [Tooltip("보스를 잡으면 (보스방에 따로 넣은 대사가 없을 때). {보스}는 보스 이름이 된다.")]
     [SerializeField] private DialogueData bossClear;
 
@@ -106,7 +113,7 @@ public class StoryDialogues : ScriptableObject
     public static void PlayOrbEquip(RelicData orb)
     {
         StoryDialogues s = Instance;
-        if (s == null || s.firstOrbEquip == null || orb == null) return;
+        if (s == null || !s.playOrbEquipDialogue || s.firstOrbEquip == null || orb == null) return;
         if (RunState.Current.HasFlag(FirstOrbFlag)) return;
 
         RunState.Current.SetFlag(FirstOrbFlag);
@@ -122,7 +129,7 @@ public class StoryDialogues : ScriptableObject
     public static void PlayForRelic(RelicData relic)
     {
         StoryDialogues s = Instance;
-        if (s == null || relic == null || s.relics == null) return;
+        if (s == null || !s.playRelicDialogues || relic == null || s.relics == null) return;
 
         foreach (RelicEntry e in s.relics)
         {
