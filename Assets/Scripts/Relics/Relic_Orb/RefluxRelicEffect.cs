@@ -29,8 +29,8 @@ public class RefluxRelicEffect : RelicEffect
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly float recoveryEnergy;
 
-        private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent playerEnergy;
-        private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent playerAwakening;
+        private global::ProjectLx.PlayerRuntime.IPlayerEnergy playerEnergy;
+        private global::ProjectLx.PlayerRuntime.IPlayerAwakening playerAwakening;
 
         private bool isEquipped;
 
@@ -51,13 +51,13 @@ public class RefluxRelicEffect : RelicEffect
 
             if (player == null) return;
             
-            playerEnergy = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
-            playerAwakening = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
+            playerEnergy = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
+            playerAwakening = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
 
 
-            if (playerEnergy == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy)) return;
             
-            if (playerAwakening == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening)) return;
 
             //각성 종료 이벤트 구독
             playerAwakening.OnAwakeningEnded += HandleAwakeningEnded;
@@ -72,7 +72,7 @@ public class RefluxRelicEffect : RelicEffect
             if (!isEquipped) return;
 
             //이벤트 구독 해제
-            if (playerAwakening != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening))
             {
                 playerAwakening.OnAwakeningEnded -= HandleAwakeningEnded;
             }
@@ -89,7 +89,7 @@ public class RefluxRelicEffect : RelicEffect
         private void HandleAwakeningEnded()
         {
             if (!isEquipped) return;
-            if (playerEnergy == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy)) return;
 
             float before = playerEnergy.CurrentEnergy;
             playerEnergy.GainEnergy(recoveryEnergy);

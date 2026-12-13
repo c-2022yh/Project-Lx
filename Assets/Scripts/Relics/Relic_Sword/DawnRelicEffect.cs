@@ -60,8 +60,8 @@ public class DawnRelicEffect : RelicEffect
         private readonly Color extraAttackColor;
         private readonly float destroyAfter;
 
-        private global::ProjectLx.PlayerRuntime.PlayerAttackComponent playerAttack;
-        private global::ProjectLx.PlayerRuntime.PlayerStatsComponent playerStats;
+        private global::ProjectLx.PlayerRuntime.IPlayerAttack playerAttack;
+        private global::ProjectLx.PlayerRuntime.IPlayerStats playerStats;
 
         private bool isEquipped;
 
@@ -88,8 +88,8 @@ public class DawnRelicEffect : RelicEffect
         {
             if (player == null) return;
 
-            playerAttack = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
-            playerStats = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerStatsComponent>();
+            playerAttack = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
+            playerStats = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerStats>();
 
             isEquipped = true;
             playerAttack.AttackEffectCreated += HandleGroundAttackCreated;
@@ -102,7 +102,7 @@ public class DawnRelicEffect : RelicEffect
         {
             isEquipped = false;
 
-            if (playerAttack != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack))
             {
                 playerAttack.AttackEffectCreated -= HandleGroundAttackCreated;
             }
@@ -152,7 +152,7 @@ public class DawnRelicEffect : RelicEffect
             }
 
             if (!isEquipped) yield break;
-            if (playerStats == null) yield break;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerStats)) yield break;
 
             if (pattern == null || pattern.attackEffectPrefab == null)
             {

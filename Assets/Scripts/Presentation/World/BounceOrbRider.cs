@@ -69,7 +69,7 @@ public class BounceOrbRider : MonoBehaviour
     {
         if (player == null || rb == null || target == null) return false;
         if (SceneFader.IsPlayerControlBlocked) return false;
-        PlayerActionStateComponent state = player.ActionState;
+        IPlayerActionState state = player.ActionState;
         if (state == null || state.isDead || state.isHitStunned || state.isAwakening || state.isSkillActive) return false;
         // 대시 오브를 타는 중이면 그쪽이 끝난 뒤에
         DashOrbRider dashRider = GetComponent<DashOrbRider>();
@@ -108,7 +108,7 @@ public class BounceOrbRider : MonoBehaviour
     private void FixedUpdate()
     {
         if (!riding) return;
-        PlayerActionStateComponent state = player != null ? player.ActionState : null;
+        IPlayerActionState state = player != null ? player.ActionState : null;
         float t = Time.time - startTime;
         if (orb == null || state == null || SceneFader.IsPlayerControlBlocked || state.isDead || state.isHitStunned
             || state.isDashing || !state.CanMove() || t >= orb.tailTime

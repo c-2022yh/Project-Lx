@@ -3,14 +3,17 @@ using System.Collections;
 using UnityEngine;
 
 
-public partial class PlayerActionState : global::ProjectLx.PlayerRuntime.PlayerActionStateComponent
+[System.Serializable]
+public partial class PlayerActionState : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerActionState
 {
     //현재 상태
     [Header("Current Action State")]
     [SerializeField] private PlayerActionType currentState = PlayerActionType.Normal;
 
     public PlayerActionType CurrentState => currentState;
+    [System.NonSerialized]
     private bool skillMovementAllowed;
+    [System.NonSerialized]
     private bool attackRecoveryMovementAllowed;
 
     //현재 상태 확인 함수

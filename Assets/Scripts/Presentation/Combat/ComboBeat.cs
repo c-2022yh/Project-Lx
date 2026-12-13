@@ -45,7 +45,7 @@ public static class ComboBeat
     /// <summary>이만큼 이어 치면 Heat가 1이 된다.</summary>
     public const int HeatChain = 8;
 
-    private static global::ProjectLx.PlayerRuntime.PlayerAttackComponent watched;
+    private static global::ProjectLx.PlayerRuntime.IPlayerAttack watched;
     private static AttackPattern stringFirst;
     private static int stringStep;
     private static int stringLength = 2;
@@ -72,15 +72,15 @@ public static class ComboBeat
     }
 #endif
 
-    public static bool IsWatching => watched != null;
+    public static bool IsWatching => global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(watched);
 
     /// <summary>플레이어 공격 부품을 듣기 시작한다. CombatFeedback이 찾아서 넘겨 준다.</summary>
-    public static void Watch(global::ProjectLx.PlayerRuntime.PlayerAttackComponent attack)
+    public static void Watch(global::ProjectLx.PlayerRuntime.IPlayerAttack attack)
     {
         if (attack == watched) return;
-        if (watched != null) watched.AttackEffectCreated -= OnSwing;
+        if (IsWatching) watched.AttackEffectCreated -= OnSwing;
         watched = attack;
-        if (watched != null) watched.AttackEffectCreated += OnSwing;
+        if (IsWatching) watched.AttackEffectCreated += OnSwing;
     }
 
     public static void Unwatch() => Watch(null);
@@ -115,7 +115,7 @@ public static class ComboBeat
         lastHitTime = now;
 
         // 방금 베기에서 나온 타격 (베기 뒤 잠깐 안)
-        bool fromSwing = watched != null && now - lastSwingTime < 0.45f;
+        bool fromSwing = IsWatching && now - lastSwingTime < 0.45f;
         if (fromSwing)
         {
             if (beatSwingId == swingId)

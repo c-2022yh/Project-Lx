@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerKillTrackerComponent : MonoBehaviour
+public abstract class PlayerKillTrackerComponent : MonoBehaviour, IPlayerKillTracker
 {
     public event Action<GameObject> OnEnemyKilled { add => Add_OnEnemyKilled_Core(value); remove => Remove_OnEnemyKilled_Core(value); }
     protected abstract void Add_OnEnemyKilled_Core(Action<GameObject> handler);

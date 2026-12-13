@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerActionStateComponent : MonoBehaviour
+public abstract class PlayerActionStateComponent : MonoBehaviour, IPlayerActionState
 {
     public PlayerActionType CurrentState { get => Read_CurrentState_Core(); }
     protected abstract PlayerActionType Read_CurrentState_Core();

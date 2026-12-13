@@ -40,7 +40,7 @@ public class CombatFeedback : MonoBehaviour
 
     private static CombatFeedbackTuning Tuning => tuning != null ? tuning : (tuning = CombatFeedbackTuning.Load());
 
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent watchedHealth;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth watchedHealth;
     private float nextSearchTime;
     private float nextAttackSearchTime;
     private string toggleMessage;
@@ -164,16 +164,16 @@ public class CombatFeedback : MonoBehaviour
         if (!ComboBeat.IsWatching && Time.unscaledTime >= nextAttackSearchTime)
         {
             nextAttackSearchTime = Time.unscaledTime + 0.5f;
-            var attack = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
-            if (attack != null) ComboBeat.Watch(attack);
+            var attack = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(attack)) ComboBeat.Watch(attack);
         }
 
         // 플레이어는 DontDestroyOnLoad라 한 번 찾으면 계속 쓴다. 없을 때만 가끔 다시 찾는다.
-        if (watchedHealth != null || Time.unscaledTime < nextSearchTime) return;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(watchedHealth) || Time.unscaledTime < nextSearchTime) return;
         nextSearchTime = Time.unscaledTime + 0.5f;
 
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent health = FindFirstObjectByType<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-        if (health == null) return;
+        global::ProjectLx.PlayerRuntime.IPlayerHealth health = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) return;
 
         watchedHealth = health;
         watchedHealth.OnDamaged += HandlePlayerDamaged;
@@ -181,7 +181,7 @@ public class CombatFeedback : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (watchedHealth != null) watchedHealth.OnDamaged -= HandlePlayerDamaged;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(watchedHealth)) watchedHealth.OnDamaged -= HandlePlayerDamaged;
         if (instance == this) { instance = null; ComboBeat.Unwatch(); }
     }
 

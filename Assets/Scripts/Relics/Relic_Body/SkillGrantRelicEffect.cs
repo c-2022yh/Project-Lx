@@ -18,7 +18,7 @@ public abstract class SkillGrantRelicEffectBase : RelicEffect
         private readonly SkillData skill;
         private readonly string logTag;
 
-        private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+        private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
         private bool isEquipped;
 
         public SkillGrantRelicRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player, SkillData skill, string logTag)
@@ -34,9 +34,9 @@ public abstract class SkillGrantRelicEffectBase : RelicEffect
             if (isEquipped) return;
             if (player == null) throw new System.InvalidOperationException($"[{logTag}] Player가 없습니다.");
 
-            playerSkill = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
+            playerSkill = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
 
-            if (playerSkill == null || skill == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) || skill == null)
                 throw new System.InvalidOperationException($"[{logTag}] 스킬 또는 PlayerSkill이 없습니다.");
 
             if (!playerSkill.GrantSkill(skill, this))
@@ -55,7 +55,7 @@ public abstract class SkillGrantRelicEffectBase : RelicEffect
         {
             if (!isEquipped) return;
 
-            if (playerSkill != null && skill != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) && skill != null)
             {
                 playerSkill.RevokeSkill(skill, this);
             }

@@ -13,7 +13,7 @@ public static class AwakeningTestTool
     private static void Prepare()
     {
         global::ProjectLx.PlayerRuntime.PlayerActor p = Object.FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerActor>();
-        global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy = p != null ? p.GetComponent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>() : null;
+        global::ProjectLx.PlayerRuntime.IPlayerEnergy energy = p != null ? p.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerEnergy>() : null;
         if (energy == null)
         {
             Debug.LogWarning("[각성 시험] 플레이어(PlayerEnergy)를 못 찾았습니다.");

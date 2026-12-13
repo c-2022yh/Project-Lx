@@ -20,7 +20,7 @@ public class PlayerRelicManager : MonoBehaviour
     private readonly List<RelicData> equippedRelics = new();
     private readonly Dictionary<RelicData, List<IRelicRuntime>> runtimesByRelic = new();
 
-    private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+    private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
     private bool isChangingRelic;
     private bool isInitializing;
     private bool isDestroying;
@@ -40,7 +40,7 @@ public class PlayerRelicManager : MonoBehaviour
     private void Awake()
     {
         if (player == null) player = GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>();
-        if (player != null) playerSkill = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
+        if (player != null) playerSkill = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
         else Debug.LogError("[PlayerRelicManager] Player를 찾을 수 없습니다.", this);
     }
 
@@ -116,6 +116,9 @@ public class PlayerRelicManager : MonoBehaviour
         else if (!HasRelic(relic)) reason = "보유하지 않은 유물입니다.";
         else if (IsRelicEquipped(relic)) reason = "이미 장착한 유물입니다.";
         else if (!CanChangeEquipment()) reason = "행동을 마친 뒤 유물을 변경할 수 있습니다.";
+        else if (relic.IsClassRelic && HasEquippedClassRelic()) reason = "클래스 유물은 교체할 수 없습니다.";
+        else if (relic.Category != RelicCategory.Body && GetEquippedRelic(relic.Category) != null
+            && GetEquippedRelic(relic.Category).IsClassRelic) reason = "클래스 유물은 교체할 수 없습니다.";
         else if (relic.Category == RelicCategory.Body)
         {
             if (relic.Cost < 0) reason = "유물 코스트는 음수일 수 없습니다.";
@@ -130,10 +133,17 @@ public class PlayerRelicManager : MonoBehaviour
     }
 
     //제단 조건 없이 스킬·공격·대쉬 등 현재 행동을 마쳤는지 확인
+    private bool HasEquippedClassRelic()
+    {
+        foreach (RelicData relic in equippedRelics)
+            if (relic != null && relic.IsClassRelic) return true;
+        return false;
+    }
+
     private bool CanChangeEquipment()
     {
         if (player == null) return false;
-        if (playerSkill != null && playerSkill.IsUsingSkill) return false;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) && playerSkill.IsUsingSkill) return false;
         return player.ActionState == null || player.ActionState.isNormal;
     }
 
@@ -160,11 +170,11 @@ public class PlayerRelicManager : MonoBehaviour
 
         RelicData previousRelic = relic.Category == RelicCategory.Body ? null : GetEquippedRelic(relic.Category);
         List<IRelicRuntime> previousRuntimes = previousRelic != null ? runtimesByRelic[previousRelic] : null;
-        SkillData[] previousSlots = playerSkill != null ? playerSkill.CaptureSlots() : null;
+        SkillData[] previousSlots = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) ? playerSkill.CaptureSlots() : null;
         bool success = false;
         bool previousReleased = false;
         isChangingRelic = true;
-        if (playerSkill != null) playerSkill.BeginEquipmentChange();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.BeginEquipmentChange();
 
         try
         {
@@ -183,7 +193,7 @@ public class PlayerRelicManager : MonoBehaviour
                 {
                     runtimesByRelic.Add(previousRelic, previousRuntimes);
                     equippedRelics.Add(previousRelic);
-                    if (playerSkill != null) playerSkill.RestoreSlots(previousSlots);
+                    if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.RestoreSlots(previousSlots);
                 }
                 return false;
             }
@@ -196,7 +206,7 @@ public class PlayerRelicManager : MonoBehaviour
         {
             try
             {
-                if (playerSkill != null) playerSkill.EndEquipmentChange();
+                if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.EndEquipmentChange();
             }
             finally
             {
@@ -244,10 +254,10 @@ public class PlayerRelicManager : MonoBehaviour
     //보유는 유지하고 유물 효과와 지급한 스킬만 회수
     public bool UnequipRelic(RelicData relic)
     {
-        if (relic == null || isChangingRelic || isDestroying || !CanChangeEquipment()) return false;
+        if (relic == null || relic.IsClassRelic || isChangingRelic || isDestroying || !CanChangeEquipment()) return false;
         if (!runtimesByRelic.TryGetValue(relic, out List<IRelicRuntime> runtimes)) return false;
         isChangingRelic = true;
-        if (playerSkill != null) playerSkill.BeginEquipmentChange();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.BeginEquipmentChange();
         bool success;
         try
         {
@@ -259,7 +269,7 @@ public class PlayerRelicManager : MonoBehaviour
         {
             try
             {
-                if (playerSkill != null) playerSkill.EndEquipmentChange();
+                if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.EndEquipmentChange();
             }
             finally
             {
@@ -287,7 +297,7 @@ public class PlayerRelicManager : MonoBehaviour
             }
             finally
             {
-                if (playerSkill != null) playerSkill.RevokeSource(runtimes[i]);
+                if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.RevokeSource(runtimes[i]);
             }
         }
         return success;

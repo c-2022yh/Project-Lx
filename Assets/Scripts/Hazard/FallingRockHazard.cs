@@ -106,8 +106,8 @@ public class FallingRockHazard : MonoBehaviour
     {
         foreach (Collider2D c in Physics2D.OverlapCircleAll(p, HitRadius))
         {
-            global::ProjectLx.PlayerRuntime.PlayerHealthComponent player = c.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-            if (player == null || player.IsDead) continue;
+            global::ProjectLx.PlayerRuntime.IPlayerHealth player = c.GetPlayerServiceInParent<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player) || player.IsDead) continue;
             hitDone = true;
             player.TakeDamage(damage, (Vector2)p);
             CameraShake.Shake(CameraShake.Light);

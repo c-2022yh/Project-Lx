@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerStatsComponent : MonoBehaviour
+public abstract class PlayerStatsComponent : MonoBehaviour, IPlayerStats
 {
     public float RollDamageMultiplier() => Invoke_RollDamageMultiplier_0_Core();
     protected abstract float Invoke_RollDamageMultiplier_0_Core();

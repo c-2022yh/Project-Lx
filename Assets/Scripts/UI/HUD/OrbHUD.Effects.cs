@@ -94,7 +94,7 @@ public partial class OrbHUD
 
     private void SubscribeAwakeningEvents()
     {
-        if (playerAwakening == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening)) return;
         // Start and OnEnable may both connect; keep exactly one subscription.
         UnsubscribeAwakeningEvents();
         playerAwakening.OnAwakeningEnded += HandleAwakeningEnded;
@@ -103,7 +103,7 @@ public partial class OrbHUD
 
     private void UnsubscribeAwakeningEvents()
     {
-        if (playerAwakening == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening)) return;
         playerAwakening.OnAwakeningEnded -= HandleAwakeningEnded;
         playerAwakening.OnAwakeningStarted -= StopAwakeningEndEffect;
     }
@@ -111,7 +111,7 @@ public partial class OrbHUD
     private void HandleAwakeningEnded()
     {
         if (!isActiveAndEnabled || activeStyle == null || !activeStyle.playAwakeningEndEffect
-            || awakeningEndEffectInstance == null || playerEnergy == null || !playerEnergy.HasOrb)
+            || awakeningEndEffectInstance == null || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) || !playerEnergy.HasOrb)
             return;
         // Ignore a stale style during an equipment change that ends awakening.
         if (relicManager == null || displayedRelic != relicManager.EquippedOrbRelic) return;
@@ -144,7 +144,7 @@ public partial class OrbHUD
 
     private bool EvaluateEffectCondition(OrbHUDEffectCondition condition)
     {
-        if (activeStyle == null || playerEnergy == null || !playerEnergy.HasOrb) return false;
+        if (activeStyle == null || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) || !playerEnergy.HasOrb) return false;
         switch (condition)
         {
             case OrbHUDEffectCondition.Always:
@@ -152,12 +152,12 @@ public partial class OrbHUD
             case OrbHUDEffectCondition.FullEnergy:
                 return isEnergyFull;
             case OrbHUDEffectCondition.Awakened:
-                return playerAwakening != null && playerAwakening.IsAwakened;
+                return global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening) && playerAwakening.IsAwakened;
             case OrbHUDEffectCondition.AwakeningEnergyDrain:
-                return playerAwakening != null && playerAwakening.IsDrainingEnergy;
+                return global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening) && playerAwakening.IsDrainingEnergy;
             case OrbHUDEffectCondition.AwakeningSkillReady:
-                return playerAwakening != null && playerAwakening.IsAwakened
-                    && playerSkill != null && playerSkill.HasAwakeningSkillCharge;
+                return global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening) && playerAwakening.IsAwakened
+                    && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) && playerSkill.HasAwakeningSkillCharge;
             default:
                 return false;
         }

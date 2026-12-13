@@ -54,7 +54,7 @@ public class AwakeningSilhouetteAura : MonoBehaviour
     private const string ShaderPath = "Presentation/Awakening/AwakeningSilhouetteAura";
 
     private global::ProjectLx.PlayerRuntime.PlayerActor player;
-    private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
+    private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
     private PlayerAwakeningVisual visual;
     private MeshRenderer quad;
     private Mesh mesh;
@@ -104,12 +104,12 @@ public class AwakeningSilhouetteAura : MonoBehaviour
     private void Start()
     {
         player = GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>();
-        awakening = GetComponent<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
+        awakening = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
         visual = GetComponent<PlayerAwakeningVisual>();
         Shader shader = Resources.Load<Shader>(ShaderPath);
-        if (player == null || awakening == null || shader == null || !shader.isSupported)
+        if (player == null || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) || shader == null || !shader.isSupported)
         {
-            Debug.LogWarning($"[각성 아우라] 꺼짐: PlayerAwakening {(awakening != null ? "있음" : "없음")}, 셰이더 {(shader == null ? "없음" : shader.isSupported ? "있음" : "지원 안 됨")}");
+            Debug.LogWarning($"[각성 아우라] 꺼짐: PlayerAwakening {(global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) ? "있음" : "없음")}, 셰이더 {(shader == null ? "없음" : shader.isSupported ? "있음" : "지원 안 됨")}");
             enabled = false;
             return;
         }

@@ -40,7 +40,7 @@ public class SlopeWalker : MonoBehaviour
         if (dashRider == null) dashRider = GetComponent<DashOrbRider>();
         if (bounceRider == null) bounceRider = GetComponent<BounceOrbRider>();
 
-        PlayerActionStateComponent state = player.ActionState;
+        IPlayerActionState state = player.ActionState;
         bool busy = state == null || state.isDead || state.isHitStunned || state.isDashing || state.isAwakening
             || (dashRider != null && dashRider.IsRiding) || (bounceRider != null && bounceRider.IsRiding);
         if (busy) { wasOnSlopeGround = false; return; }

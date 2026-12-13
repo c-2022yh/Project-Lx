@@ -4,25 +4,25 @@ public class ScreenFXController : MonoBehaviour
 {
     [SerializeField] private GameObject awakeningEdgeFX;
 
-    private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent playerAwakening;
+    private global::ProjectLx.PlayerRuntime.IPlayerAwakening playerAwakening;
     private PlayerAwakeningVisual awakeningVisual;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent health;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth health;
 
     private void Start()
     {
         if (awakeningEdgeFX != null)
             awakeningEdgeFX.SetActive(false);
 
-        playerAwakening = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
+        playerAwakening = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
 
-        if (playerAwakening == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening))
         {
             Debug.LogWarning("ScreenFXController: PlayerAwakening을 찾을 수 없습니다.", this);
             return;
         }
 
         awakeningVisual = playerAwakening.GetComponent<PlayerAwakeningVisual>();
-        health = playerAwakening.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        health = playerAwakening.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
         playerAwakening.OnAwakeningStarted += ShowAwakening;
         playerAwakening.OnAwakeningEnded += HideAwakening;
@@ -37,7 +37,7 @@ public class ScreenFXController : MonoBehaviour
     private void RefreshEdge()
     {
         if (awakeningEdgeFX == null) return;
-        bool show = playerAwakening != null && (health == null || !health.IsDead)
+        bool show = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening) && (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health) || !health.IsDead)
             && (awakeningVisual != null && awakeningVisual.UsesIntroSequence
                 ? awakeningVisual.ShouldShowScreenEdge : playerAwakening.IsAwakened);
         if (awakeningEdgeFX.activeSelf != show) awakeningEdgeFX.SetActive(show);
@@ -45,7 +45,7 @@ public class ScreenFXController : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (playerAwakening == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAwakening)) return;
 
         playerAwakening.OnAwakeningStarted -= ShowAwakening;
         playerAwakening.OnAwakeningEnded -= HideAwakening;

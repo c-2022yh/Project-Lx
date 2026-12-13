@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerHitReactionComponent : MonoBehaviour
+public abstract class PlayerHitReactionComponent : MonoBehaviour, IPlayerHitReaction
 {
     public bool IsIgnoringEnemyContact { get => Read_IsIgnoringEnemyContact_Core(); }
     protected abstract bool Read_IsIgnoringEnemyContact_Core();

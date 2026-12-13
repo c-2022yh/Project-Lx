@@ -35,7 +35,7 @@ public class AwakeningBurstFx : MonoBehaviour
     private const float Release = 0.15f, Settle = 0.45f, FadeOut = 0.3f;
 
     private global::ProjectLx.PlayerRuntime.PlayerActor player;
-    private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
+    private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
     private Collider2D body;
     private Sprite sprite;
     private SpriteRenderer burst;
@@ -70,13 +70,13 @@ public class AwakeningBurstFx : MonoBehaviour
     private void Start()
     {
         player = GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>();
-        awakening = GetComponent<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
+        awakening = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
         foreach (Collider2D c in GetComponents<Collider2D>())
             if (!c.isTrigger) { body = c; break; }   // 몸 충돌 범위 (감지용 트리거 말고)
         sprite = Resources.Load<Sprite>(SpritePath);
-        if (awakening == null || sprite == null)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) || sprite == null)
         {
-            Debug.LogWarning($"[각성 연출] 꺼짐: PlayerAwakening {(awakening != null ? "있음" : "없음")}, 그림 {(sprite != null ? "있음" : "없음")}");
+            Debug.LogWarning($"[각성 연출] 꺼짐: PlayerAwakening {(global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) ? "있음" : "없음")}, 그림 {(sprite != null ? "있음" : "없음")}");
             enabled = false;
             return;
         }

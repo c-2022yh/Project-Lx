@@ -7,6 +7,9 @@ public struct AttackDamageSpec
 {
     public DamageType damageType;
 
+    [Tooltip("Enable per attack/pattern. Disabled attacks keep their existing hit behavior.")]
+    public bool canBeParried;
+
     //공격력 / 마력 계수
     public float damageMultiplier;
 

@@ -26,7 +26,7 @@ public partial class OrbHUD
 
     private float GetEnergyDisplayRatio()
     {
-        if (playerEnergy == null || !playerEnergy.HasOrb) return 0f;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) || !playerEnergy.HasOrb) return 0f;
         // A full Crescent gauge completes a crescent, never a filled disc.
         float capacity = activeStyle != null && activeStyle.gaugeMode != OrbHUDGaugeMode.Crescent
             && activeStyle.displayEnergyCapacity > 0f ? activeStyle.displayEnergyCapacity : playerEnergy.MaxEnergy;
@@ -35,7 +35,7 @@ public partial class OrbHUD
 
     private bool IsChargeBurstReady()
     {
-        return playerEnergy != null && activeStyle != null
+        return global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) && activeStyle != null
             && OrbHUDAnimation.IsChargeReady(playerEnergy.HasOrb,
                 activeStyle.gaugeMode == OrbHUDGaugeMode.Crescent,
                 playerEnergy.CurrentEnergy, activeStyle.fullChargeEyeEnergy);
@@ -81,7 +81,7 @@ public partial class OrbHUD
 
     private void UpdateEnergyTarget()
     {
-        if (playerEnergy == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy)) return;
         targetEnergyRatio = GetEnergyDisplayRatio();
         isEnergyFull = playerEnergy.HasOrb && playerEnergy.IsFull;
         if (orbHUDGroup != null)

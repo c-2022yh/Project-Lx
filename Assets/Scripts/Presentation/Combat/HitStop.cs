@@ -17,6 +17,9 @@ public class HitStop : MonoBehaviour
     /// <summary>완전히 0으로 하면 일시정지와 구분이 안 돼서 아주 작은 값을 쓴다.</summary>
     public const float StopScale = 0.001f;
 
+    /// <summary>전체 히트스탑 사용 여부. 슬로모션은 별도로 유지한다.</summary>
+    public static bool StopsEnabled => false;
+
     /// <summary>연타할 때 멈춤이 이어 붙어 끈적해지지 않도록 쉬는 간격.</summary>
     private const float MinGapBetweenStops = 0.04f;
 
@@ -81,6 +84,7 @@ public class HitStop : MonoBehaviour
 
     private static void Request(float scale, float seconds, bool isStop, bool ignoreGap = false)
     {
+        if (isStop && !StopsEnabled) return;
         if (seconds <= 0f) return;
         if (Time.timeScale <= 0f) return;   // 일시정지 중
 

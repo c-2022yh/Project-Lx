@@ -49,6 +49,9 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
 
         if (hitReaction != null && !hitReaction.CanTakeDamage()) return;
 
+        Player player = GetComponent<Player>();
+        if (player != null && player.Parry.TryParry(player, damageInfo)) return;
+
         DefensiveStats defensiveStats = playerStats != null ? playerStats.Defense : null;
         float defense = damageInfo.damageType switch
         {
@@ -63,7 +66,10 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
             defensiveStats?.durability ?? 0f
         );
 
-        ApplyDamage(damage, damageInfo.attacker.transform.position, damageInfo.impactAudio);
+        Vector2 damageSourcePosition = damageInfo.attacker != null
+            ? (Vector2)damageInfo.attacker.transform.position
+            : (Vector2)transform.position - hitDirection;
+        ApplyDamage(damage, damageSourcePosition, damageInfo.impactAudio);
     }
 
     //데미지 입음

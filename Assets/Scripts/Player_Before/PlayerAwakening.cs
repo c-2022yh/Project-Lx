@@ -141,7 +141,6 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
         audioEnergy = GetComponent<PlayerEnergy>();
         audioHealth = GetComponent<PlayerHealth>();
         readyAudioState.Reset();
-        if (audioEnergy != null) audioEnergy.OnEnergyChanged += HandleAudioEnergyChanged;
     }
 
     private void Start() => RefreshReadyAudio(false);
@@ -159,30 +158,15 @@ public partial class PlayerAwakening : global::ProjectLx.PlayerRuntime.PlayerAwa
 
     private void RefreshReadyAudio(bool allowSound)
     {
-        bool ready = audioEnergy != null && !isAwakened && !isAwakening
-            && (audioHealth == null || !audioHealth.IsDead)
-            && AwakeningReadyAudioState.IsEnergyReady(audioEnergy.CurrentEnergy,
-                audioEnergy.MaxEnergy, awakeningRequiredEnergy, awakeningBlocked);
-        if (readyAudioState.Observe(ready, allowSound))
-            readyVoice = GameAudio.Play(readySound, transform.position, transform, true);
+        // Awakening readiness sounds no longer apply to Q.
+        readyVoice.Stop();
+        readyAudioState.Reset();
     }
 
     //각성 진입을 시도
     public void TryAwaken(Player p)
     {
-        if (p == null) return;
-        if (p.Energy == null) return;
-        if (awakeningBlocked) return;
-
-        //이미 각성 중이거나 각성 연출 중이면 실행하지 않음
-        if (isAwakened || isAwakening) return;
-
-        //최대 기력과 현재 기력이 모두 충분해야 각성 가능
-        if (p.Energy.MaxEnergy < awakeningRequiredEnergy) return;
-        if (!p.Energy.HasEnergy(awakeningRequiredEnergy)) return;
-
-        activePlayer = p;
-        awakeningCoroutine = StartCoroutine(AwakeningRoutine(p));
+        // Compatibility entry point only. Q now uses the normal skill pipeline.
     }
 
     //각성 연출과 기력 소모를 처리

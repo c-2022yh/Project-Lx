@@ -44,7 +44,7 @@ public sealed class SlashSkillVisual : MonoBehaviour
     [SerializeField, Min(0f)] private float afterimageBackOffset = 0.14f;
 
     public bool IsConfigured => starlightMaterial != null;
-    public TripleSlashData PreparingSkill { get; private set; }
+    public SlashSkillData PreparingSkill { get; private set; }
     private enum VisualMode { None, Preparation, Slash, Impact, PlayerPulse }
     private VisualMode mode;
     private global::ProjectLx.PlayerRuntime.PlayerActor owner;
@@ -65,7 +65,7 @@ public sealed class SlashSkillVisual : MonoBehaviour
     private MaterialPropertyBlock properties;
     private readonly ParticleSystem.Particle[] particles = new ParticleSystem.Particle[64];
 
-    public void BeginPreparation(global::ProjectLx.PlayerRuntime.PlayerActor player, TripleSlashData skill)
+    public void BeginPreparation(global::ProjectLx.PlayerRuntime.PlayerActor player, SlashSkillData skill)
     {
         if (!IsConfigured || player == null) { Destroy(gameObject); return; }
         mode = VisualMode.Preparation;

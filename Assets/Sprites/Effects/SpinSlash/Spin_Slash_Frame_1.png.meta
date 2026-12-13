@@ -1,0 +1,689 @@
+fileFormatVersion: 2
+guid: c74b2fee04374ed4cb653d5a4108a918
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3572970222063551522
+    second: Spin_Slash_Frame_1_0
+  - first:
+      213: -324012117190374162
+    second: Spin_Slash_Frame_1_1
+  - first:
+      213: -3020834238752257133
+    second: Spin_Slash_Frame_1_2
+  - first:
+      213: 3918416445884775604
+    second: Spin_Slash_Frame_1_3
+  - first:
+      213: -4388197007448763255
+    second: Spin_Slash_Frame_1_4
+  - first:
+      213: 2256117982523788876
+    second: Spin_Slash_Frame_1_5
+  - first:
+      213: -167157545100716283
+    second: Spin_Slash_Frame_1_6
+  - first:
+      213: -562434511761422122
+    second: Spin_Slash_Frame_1_7
+  - first:
+      213: 8868745614462536768
+    second: Spin_Slash_Frame_1_8
+  - first:
+      213: -3696495541414533100
+    second: Spin_Slash_Frame_1_9
+  - first:
+      213: -7688861483203538726
+    second: Spin_Slash_Frame_1_10
+  - first:
+      213: 5606082303629148701
+    second: Spin_Slash_Frame_1_11
+  - first:
+      213: -818336250068242128
+    second: Spin_Slash_Frame_1_12
+  - first:
+      213: 4414447831085799795
+    second: Spin_Slash_Frame_1_13
+  - first:
+      213: -523231799931691331
+    second: Spin_Slash_Frame_1_14
+  - first:
+      213: -743217745363269252
+    second: Spin_Slash_Frame_1_15
+  - first:
+      213: 8829412837190689794
+    second: Spin_Slash_Frame_1_16
+  - first:
+      213: 8148024272016360925
+    second: Spin_Slash_Frame_1_17
+  - first:
+      213: -4382981060050926911
+    second: Spin_Slash_Frame_1_18
+  - first:
+      213: 4851472614969632806
+    second: Spin_Slash_Frame_1_19
+  - first:
+      213: 5507192450981582948
+    second: Spin_Slash_Frame_1_20
+  - first:
+      213: -558862799765084600
+    second: Spin_Slash_Frame_1_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_0
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 147
+        width: 579
+        height: 449
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 224852f8c7db59130800000000000000
+      internalID: 3572970222063551522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_1
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 555
+        width: 8
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eec02f332b0e08bf0800000000000000
+      internalID: -324012117190374162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_2
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 564
+        width: 38
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39b85d1d347d316d0800000000000000
+      internalID: -3020834238752257133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_3
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 529
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bcb2033ff2016630800000000000000
+      internalID: 3918416445884775604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_4
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 480
+        width: 38
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9849596421ef913c0800000000000000
+      internalID: -4388197007448763255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_5
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 356
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4e83b70a575f4f10800000000000000
+      internalID: 2256117982523788876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_6
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 335
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 507debe29132eadf0800000000000000
+      internalID: -167157545100716283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_7
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 332
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d84a0d9ac4d138f0800000000000000
+      internalID: -562434511761422122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_8
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 337
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04cc751d52d141b70800000000000000
+      internalID: 8868745614462536768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_9
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 321
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 418eb24d3e863bcc0800000000000000
+      internalID: -3696495541414533100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_10
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 337
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad05876e73dab4590800000000000000
+      internalID: -7688861483203538726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_11
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 305
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d124b61272ecccd40800000000000000
+      internalID: 5606082303629148701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_12
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 306
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0317bdb248fa4a4f0800000000000000
+      internalID: -818336250068242128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_13
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 273
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 379dc53e9e4434d30800000000000000
+      internalID: 4414447831085799795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_14
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 211
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbe12ed337b1db8f0800000000000000
+      internalID: -523231799931691331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_15
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 216
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c790bd8f56f8fa5f0800000000000000
+      internalID: -743217745363269252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_16
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 74
+        width: 42
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2046608f130688a70800000000000000
+      internalID: 8829412837190689794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_17
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 29
+        width: 423
+        height: 185
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd5cbc2c7e8931170800000000000000
+      internalID: 8148024272016360925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_18
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 99
+        width: 57
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c2466aa2f58c23c0800000000000000
+      internalID: -4382981060050926911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_19
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 42
+        width: 23
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 628eccc93a4e35340800000000000000
+      internalID: 4851472614969632806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_20
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 47
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46858761b5a7d6c40800000000000000
+      internalID: 5507192450981582948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Spin_Slash_Frame_1_21
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 56
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84662dd9e358e38f0800000000000000
+      internalID: -558862799765084600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Spin_Slash_Frame_1_0: 3572970222063551522
+      Spin_Slash_Frame_1_1: -324012117190374162
+      Spin_Slash_Frame_1_10: -7688861483203538726
+      Spin_Slash_Frame_1_11: 5606082303629148701
+      Spin_Slash_Frame_1_12: -818336250068242128
+      Spin_Slash_Frame_1_13: 4414447831085799795
+      Spin_Slash_Frame_1_14: -523231799931691331
+      Spin_Slash_Frame_1_15: -743217745363269252
+      Spin_Slash_Frame_1_16: 8829412837190689794
+      Spin_Slash_Frame_1_17: 8148024272016360925
+      Spin_Slash_Frame_1_18: -4382981060050926911
+      Spin_Slash_Frame_1_19: 4851472614969632806
+      Spin_Slash_Frame_1_2: -3020834238752257133
+      Spin_Slash_Frame_1_20: 5507192450981582948
+      Spin_Slash_Frame_1_21: -558862799765084600
+      Spin_Slash_Frame_1_3: 3918416445884775604
+      Spin_Slash_Frame_1_4: -4388197007448763255
+      Spin_Slash_Frame_1_5: 2256117982523788876
+      Spin_Slash_Frame_1_6: -167157545100716283
+      Spin_Slash_Frame_1_7: -562434511761422122
+      Spin_Slash_Frame_1_8: 8868745614462536768
+      Spin_Slash_Frame_1_9: -3696495541414533100
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

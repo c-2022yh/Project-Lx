@@ -16,9 +16,9 @@ public static class SaveSystem
 
     public static bool Exists(int slot) => IsValid(slot) && File.Exists(PathOf(slot));
 
-    public static void Save(int slot, SaveData data)
+    public static bool Save(int slot, SaveData data)
     {
-        if (!IsValid(slot) || data == null) return;
+        if (!IsValid(slot) || data == null) return false;
         try
         {
             Directory.CreateDirectory(Folder);
@@ -26,12 +26,14 @@ public static class SaveSystem
             string temp = path + ".tmp";
             File.WriteAllText(temp, JsonUtility.ToJson(data, true));
             // 쓰다가 꺼져도 기존 파일이 깨지지 않게 임시 파일에 쓰고 바꿔 끼운다.
-            if (File.Exists(path)) File.Delete(path);
-            File.Move(temp, path);
+            if (File.Exists(path)) File.Replace(temp, path, null);
+            else File.Move(temp, path);
+            return true;
         }
         catch (Exception e)
         {
             Debug.LogError($"[SaveSystem] 슬롯 {slot + 1} 저장 실패: {e.Message}");
+            return false;
         }
     }
 

@@ -44,7 +44,7 @@ public class DashOrbRider : MonoBehaviour
         if (phase == Phase.Hold) return false;
         if (SceneFader.IsPlayerControlBlocked) return false;
 
-        PlayerActionStateComponent state = player.ActionState;
+        IPlayerActionState state = player.ActionState;
         if (state == null || state.isDead || state.isHitStunned || state.isAwakening || state.isSkillActive) return false;
         // 일반 대시 중이면 대시가 끝난 뒤에 잡는다 (오브의 TriggerStay가 다시 부른다).
         if (state.isDashing && phase != Phase.Carry) return false;

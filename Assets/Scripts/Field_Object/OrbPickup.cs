@@ -37,8 +37,8 @@ public class OrbPickup : MonoBehaviour, IInteractable
     {
         if (!isActiveAndEnabled || isAcquired || player == null || player != nearbyPlayer) return;
 
-        global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
-        if (energy == null) return;
+        global::ProjectLx.PlayerRuntime.IPlayerEnergy energy = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy)) return;
         if (energy.HasOrb)
         {
             ClearPlayer();
@@ -68,8 +68,8 @@ public class OrbPickup : MonoBehaviour, IInteractable
         global::ProjectLx.PlayerRuntime.PlayerActor player = other.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerActor>();
         if (player == null || (nearbyPlayer != null && nearbyPlayer != player)) return;
 
-        global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
-        if (energy == null || energy.HasOrb) return;
+        global::ProjectLx.PlayerRuntime.IPlayerEnergy energy = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) || energy.HasOrb) return;
 
         nearbyPlayer = player;
         // Keep interaction available until all of the player's colliders leave.

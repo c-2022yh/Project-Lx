@@ -1,0 +1,819 @@
+fileFormatVersion: 2
+guid: 17343df9dddc6a741b1ed240b811cfc9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1326772705683114179
+    second: Skill_HUD_Frame_0
+  - first:
+      213: 7679885942799415221
+    second: Skill_HUD_Frame_1
+  - first:
+      213: 4526786063012128663
+    second: Skill_HUD_Frame_2
+  - first:
+      213: 107283927199219510
+    second: Skill_HUD_Frame_3
+  - first:
+      213: 7172011321679159498
+    second: Skill_HUD_Frame_4
+  - first:
+      213: -1072769361236298316
+    second: Skill_HUD_Frame_5
+  - first:
+      213: -2989960200935394012
+    second: Skill_HUD_Frame_6
+  - first:
+      213: 1269711920147378078
+    second: Skill_HUD_Frame_7
+  - first:
+      213: -4142499207311992883
+    second: Skill_HUD_Frame_8
+  - first:
+      213: 7104979887467491975
+    second: Skill_HUD_Frame_9
+  - first:
+      213: 3748156052079162836
+    second: Skill_HUD_Frame_10
+  - first:
+      213: -8745481915100467198
+    second: Skill_HUD_Frame_11
+  - first:
+      213: 5347395938701324553
+    second: Skill_HUD_Frame_12
+  - first:
+      213: 7506153088151661877
+    second: Skill_HUD_Frame_13
+  - first:
+      213: 4326145522141693137
+    second: Skill_HUD_Frame_14
+  - first:
+      213: -418662293153257146
+    second: Skill_HUD_Frame_15
+  - first:
+      213: 1949756156281044728
+    second: Skill_HUD_Frame_16
+  - first:
+      213: -4298848831391216286
+    second: Skill_HUD_Frame_17
+  - first:
+      213: 491484207942917405
+    second: Skill_HUD_Frame_18
+  - first:
+      213: 2419039779615801299
+    second: Skill_HUD_Frame_19
+  - first:
+      213: 2440429761908888326
+    second: Skill_HUD_Frame_20
+  - first:
+      213: -4126717258924600431
+    second: Skill_HUD_Frame_21
+  - first:
+      213: -7751975622493133412
+    second: Skill_HUD_Frame_22
+  - first:
+      213: 4879176584680338259
+    second: Skill_HUD_Frame_23
+  - first:
+      213: 9098619355724697892
+    second: Skill_HUD_Frame_24
+  - first:
+      213: -9112395662444010814
+    second: Skill_HUD_Frame_25
+  - first:
+      213: -296452545352010892
+    second: Skill_HUD_Frame_26
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_0
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 0
+        width: 1201
+        height: 1232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c80deb0fb4a96210800000000000000
+      internalID: 1326772705683114179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_1
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 1215
+        width: 31
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b73310439f649a60800000000000000
+      internalID: 7679885942799415221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_2
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 1210
+        width: 27
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 797e60cb0ff52de30800000000000000
+      internalID: 4526786063012128663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_3
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 1211
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63f71d2d9262d7100800000000000000
+      internalID: 107283927199219510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_4
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 1215
+        width: 6
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac024c15c4a188360800000000000000
+      internalID: 7172011321679159498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_5
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 1221
+        width: 51
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b5769123f1cc11f0800000000000000
+      internalID: -1072769361236298316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_6
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 1219
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 425b0bae9078186d0800000000000000
+      internalID: -2989960200935394012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_7
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 1221
+        width: 43
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9fa67f934cee9110800000000000000
+      internalID: 1269711920147378078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_8
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 1209
+        width: 40
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc7d4d93be2e286c0800000000000000
+      internalID: -4142499207311992883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_9
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 1197
+        width: 32
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7827bc85095f99260800000000000000
+      internalID: 7104979887467491975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_10
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 1221
+        width: 55
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d5b8ee1210240430800000000000000
+      internalID: 3748156052079162836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_11
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 1213
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20075d4a88ec1a680800000000000000
+      internalID: -8745481915100467198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_12
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 1219
+        width: 49
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 901b8a74644c53a40800000000000000
+      internalID: 5347395938701324553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_13
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 1213
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53d2bf0e6763b2860800000000000000
+      internalID: 7506153088151661877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_14
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 1208
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d407e57e6e890c30800000000000000
+      internalID: 4326145522141693137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_15
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 1205
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 649efbfccdc903af0800000000000000
+      internalID: -418662293153257146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_16
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 39
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fe33c5d4ecee0b10800000000000000
+      internalID: 1949756156281044728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_17
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 35
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26dc2dd93cb6754c0800000000000000
+      internalID: -4298848831391216286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_18
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 15
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1dd62b784a12d600800000000000000
+      internalID: 491484207942917405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_19
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 17
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dff989ecd7229120800000000000000
+      internalID: 2419039779615801299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_20
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 15
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 603ded140f52ed120800000000000000
+      internalID: 2440429761908888326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_21
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 17
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 193535d6484fab6c0800000000000000
+      internalID: -4126717258924600431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_22
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 15
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c952fc93e337b6490800000000000000
+      internalID: -7751975622493133412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_23
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 23
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3537646b04156b340800000000000000
+      internalID: 4879176584680338259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_24
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 15
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 421d674f81ac44e70800000000000000
+      internalID: 9098619355724697892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_25
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 14
+        width: 33
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c2e63fac644a8180800000000000000
+      internalID: -9112395662444010814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Skill_HUD_Frame_26
+      rect:
+        serializedVersion: 2
+        x: 1015
+        y: 8
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 473788d0bf9c2ebf0800000000000000
+      internalID: -296452545352010892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Skill_HUD_Frame_0: 1326772705683114179
+      Skill_HUD_Frame_1: 7679885942799415221
+      Skill_HUD_Frame_10: 3748156052079162836
+      Skill_HUD_Frame_11: -8745481915100467198
+      Skill_HUD_Frame_12: 5347395938701324553
+      Skill_HUD_Frame_13: 7506153088151661877
+      Skill_HUD_Frame_14: 4326145522141693137
+      Skill_HUD_Frame_15: -418662293153257146
+      Skill_HUD_Frame_16: 1949756156281044728
+      Skill_HUD_Frame_17: -4298848831391216286
+      Skill_HUD_Frame_18: 491484207942917405
+      Skill_HUD_Frame_19: 2419039779615801299
+      Skill_HUD_Frame_2: 4526786063012128663
+      Skill_HUD_Frame_20: 2440429761908888326
+      Skill_HUD_Frame_21: -4126717258924600431
+      Skill_HUD_Frame_22: -7751975622493133412
+      Skill_HUD_Frame_23: 4879176584680338259
+      Skill_HUD_Frame_24: 9098619355724697892
+      Skill_HUD_Frame_25: -9112395662444010814
+      Skill_HUD_Frame_26: -296452545352010892
+      Skill_HUD_Frame_3: 107283927199219510
+      Skill_HUD_Frame_4: 7172011321679159498
+      Skill_HUD_Frame_5: -1072769361236298316
+      Skill_HUD_Frame_6: -2989960200935394012
+      Skill_HUD_Frame_7: 1269711920147378078
+      Skill_HUD_Frame_8: -4142499207311992883
+      Skill_HUD_Frame_9: 7104979887467491975
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

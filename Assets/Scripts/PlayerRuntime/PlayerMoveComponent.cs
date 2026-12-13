@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerMoveComponent : MonoBehaviour
+public abstract class PlayerMoveComponent : MonoBehaviour, IPlayerMove
 {
     public float moveSpeed { get => Read_moveSpeed_Core(); set => Write_moveSpeed_Core(value); }
     protected abstract float Read_moveSpeed_Core();

@@ -12,7 +12,9 @@ public enum RelicStatType
     DamageAmplification,
     PhysicalDefense,
     MagicalDefense,
-    Durability
+    Durability,
+    MaxHealth,
+    SkillCooldownReduction
 }
 
 [CreateAssetMenu(
@@ -30,10 +32,21 @@ public class StatRelicEffect : RelicEffect
     [SerializeField, Min(0f)]
     private float amount = 1f;
 
+    public static IRelicRuntime CreateStatRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player, RelicStatType statType, float amount)
+    {
+        if (!Enum.IsDefined(typeof(RelicStatType), statType) || float.IsNaN(amount) || float.IsInfinity(amount) || amount < 0f)
+            throw new ArgumentOutOfRangeException(nameof(amount), "Use a valid stat and a finite non-negative amount.");
+        if (statType == RelicStatType.MaxHealth && (amount != Mathf.Floor(amount) || (double)amount > int.MaxValue))
+            throw new ArgumentException("MaxHealth requires a whole-number bonus.", nameof(amount));
+        if (statType == RelicStatType.SkillCooldownReduction && amount > 1f)
+            throw new ArgumentException("Cooldown reduction uses 0 to 1; 0.1 means 10%.", nameof(amount));
+        return new StatRelicRuntime(player, statType, amount);
+    }
+
     //플레이어별 스탯 유물 Runtime 생성
     public override IRelicRuntime CreateRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player)
     {
-        return new StatRelicRuntime(player, statType, amount);
+        return CreateStatRuntime(player, statType, amount);
     }
 
     private sealed class StatRelicRuntime : IRelicRuntime
@@ -42,8 +55,10 @@ public class StatRelicEffect : RelicEffect
         private readonly RelicStatType statType;
         private readonly float amount;
 
-        private global::ProjectLx.PlayerRuntime.PlayerStatsComponent playerStats;
+        private global::ProjectLx.PlayerRuntime.IPlayerStats playerStats;
         private bool isEquipped;
+        private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
+        private global::ProjectLx.PlayerRuntime.PlayerCooldownModifiers cooldownModifiers;
 
         //스탯 효과에 필요한 플레이어와 증가 수치 보관
         public StatRelicRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player, RelicStatType statType, float amount)
@@ -59,13 +74,31 @@ public class StatRelicEffect : RelicEffect
             if (isEquipped) return;
             if (player == null) throw new InvalidOperationException("[StatRelic] Player가 없습니다.");
 
+            if (statType == RelicStatType.SkillCooldownReduction)
+            {
+                cooldownModifiers = player.CooldownModifiers;
+                cooldownModifiers.Set(this, amount);
+                isEquipped = true;
+                return;
+            }
+            if (statType == RelicStatType.MaxHealth)
+            {
+                playerHealth = player.Health;
+                if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
+                    throw new InvalidOperationException("[StatRelic] PlayerHealth is required.");
+                isEquipped = true;
+                playerHealth.AddMaxHealth((int)amount, false);
+                return;
+            }
             playerStats = player.Stats != null
                 ? player.Stats
-                : player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerStatsComponent>();
+                : player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerStats>();
 
-            if (playerStats == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerStats))
                 throw new InvalidOperationException("[StatRelic] PlayerStats가 없습니다.");
 
+            if (playerStats.Offense == null || playerStats.Defense == null)
+                throw new InvalidOperationException("[StatRelic] Offensive and defensive stats are required.");
             ApplyStat(1f);
             isEquipped = true;
         }
@@ -75,13 +108,22 @@ public class StatRelicEffect : RelicEffect
         {
             if (!isEquipped) return;
 
-            if (playerStats != null)
+            try
             {
-                ApplyStat(-1f);
+                if (statType == RelicStatType.SkillCooldownReduction) cooldownModifiers?.Remove(this);
+                else if (statType == RelicStatType.MaxHealth)
+                {
+                    if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth)) playerHealth.RemoveMaxHealth((int)amount);
+                }
+                else if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerStats)) ApplyStat(-1f);
             }
-
-            isEquipped = false;
-            playerStats = null;
+            finally
+            {
+                isEquipped = false;
+                playerStats = null;
+                playerHealth = null;
+                cooldownModifiers = null;
+            }
         }
 
         //선택한 스탯에 증가량 적용

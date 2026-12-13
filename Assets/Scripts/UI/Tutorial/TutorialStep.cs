@@ -94,7 +94,7 @@ public static class TutorialSteps
                 return Action("dash", "회피", "Dash");
 
             case TutorialPreset.Skill:
-                return Action("skill", "스킬", "SkillA", "SkillS", "SkillD", "SkillF");
+                return Action("skill", "스킬", "Skill1", "Skill2", "Skill3", "Skill4");
 
             case TutorialPreset.Shrine:
             {

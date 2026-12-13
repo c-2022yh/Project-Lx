@@ -13,6 +13,8 @@ public class GolemBossAttack
     [Tooltip("World units. This exact rectangle is displayed and queried for damage.")]
     public Vector2 size = new Vector2(4f, 1.4f);
     public AttackDamageSpec damage = new AttackDamageSpec { damageMultiplier = 2f };
+    [Tooltip("Optional pattern-specific effect. No shared stagger or reflection is applied.")]
+    public UnityEvent onParried = new UnityEvent();
     public GolemBossMotion motion = new GolemBossMotion();
     public GameObject impactPrefab;
     public SoundCue warningSound = new SoundCue();
@@ -132,7 +134,7 @@ public class GolemBossController : MonoBehaviour
     private Collider2D bodyCollider;
     private EnemyStats stats;
     private GolemBossVisual visual;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent player;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth player;
     private State state;
     private Pattern pattern, lastPattern;
     private GolemBossAttack current;
@@ -263,7 +265,7 @@ public class GolemBossController : MonoBehaviour
             return;
         }
         FindPlayer();
-        if (player == null || player.IsDead || !player.isActiveAndEnabled)
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player) || player.IsDead || !player.isActiveAndEnabled)
         {
             if (engaged)
             {
@@ -329,10 +331,10 @@ public class GolemBossController : MonoBehaviour
 
     private void FindPlayer()
     {
-        if (player != null && player.isActiveAndEnabled && !player.IsDead) return;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player) && player.isActiveAndEnabled && !player.IsDead) return;
         if (Time.time < nextSearchTime) return;
         nextSearchTime = Time.time + 0.5f;
-        player = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        player = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
     }
 
     private bool CreateFragments()
@@ -431,7 +433,7 @@ public class GolemBossController : MonoBehaviour
 
     private void MoveFragment()
     {
-        if (!isFragment || player == null || fragmentMoveSpeed <= 0f) { StopHorizontalMovement(); return; }
+        if (!isFragment || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player) || fragmentMoveSpeed <= 0f) { StopHorizontalMovement(); return; }
         float dx = player.transform.position.x - transform.position.x;
         int direction = dx >= 0f ? 1 : -1;
         facing = direction;
@@ -537,7 +539,10 @@ public class GolemBossController : MonoBehaviour
             if (elapsed >= warningDueTimes[i])
             {
                 attackWarningVoice.Stop();
-                area.Commit(DamageInfo.Create(stats.Offense, current.damage, gameObject), targetLayers,
+                DamageInfo damage = DamageInfo.Create(stats.Offense, current.damage, gameObject);
+                UnityEvent parryEffect = current.onParried;
+                if (damage.parryContext != null) damage.parryContext.OnParried += _ => parryEffect?.Invoke();
+                area.Commit(damage, targetLayers,
                     current.activeTime, current.impactPrefab);
                 GameAudio.Play(current.impactSound, area.Center, transform);
             }

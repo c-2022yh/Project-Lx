@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97e8976399dde06499934e413ed35ac2, type: 3}
+  m_Name: RelicData_OneStrike
+  m_EditorClassIdentifier: Assembly-CSharp::RelicData
+  relicId: OneStrike
+  relicName: "\uC77C\uACA9\uD544\uC0B4"
+  icon: {fileID: 21300000, guid: 61df5cdf78400ca4390fa6f1b85d7dde, type: 3}
+  description: "\uC2A4\uD0AC \uC801\uC911 \uC2DC \uAE30\uB825\uC744 \uC5BB\uACE0
+    \uCE58\uBA85\uD0C0 \uC801\uC911 \uC2DC \uB354 \uC5BB\uB294\uB2E4\n\uAE30\uB825
+    \uC644\uCDA9 \uC2DC \uCD08\uD1A0\uD654 \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560
+    \uC218 \uC788\uB2E4."
+  cost: 1
+  category: 1
+  orbSprite: {fileID: 21300000, guid: aa4fd4d299cfadc4eb8bac21f1467d6c, type: 3}
+  orbHUDStyle:
+    emptySprite: {fileID: 21300000, guid: a44041f626000864a84cda855e391731, type: 3}
+    fillSprite: {fileID: 21300000, guid: 4f361784a46891d41a34712541e61ee5, type: 3}
+    fullEffectSprite: {fileID: 21300000, guid: e070f6ef7f1c0264488c8f4a0a0c8812, type: 3}
+    frameSprite: {fileID: 21300000, guid: 88857c5d17129924bad10f98d93815af, type: 3}
+    cloudSprite: {fileID: 21300000, guid: dfa6514bf70dd8c45a0bb65e428d7f7c, type: 3}
+    backdropColor: {r: 0.88235295, g: 0.90588236, b: 0.9490196, a: 1}
+    effectColor: {r: 1, g: 1, b: 1, a: 1}
+    fadeSpeed: 5
+    pulseSpeed: 2
+    pulseScale: 0.04
+    pulseAlphaAmount: 0.35
+    showFullEnergyEffect: 1
+    eyeEffectCondition: 2
+    playFullChargeBurst: 1
+    fullChargeEyeEnergy: 100
+    persistentEffectCondition: 3
+    persistentEffectPrefab: {fileID: 0}
+    persistentEffectLayer: 0
+    persistentAnimation: 2
+    persistentEffectSprite: {fileID: 0}
+    persistentEffectFrames:
+    - {fileID: 21300000, guid: a7ae8a1af4e305843bcdcebecdff83b3, type: 3}
+    - {fileID: 21300000, guid: 589d49c4fb6495147a9efcde949b7350, type: 3}
+    - {fileID: 21300000, guid: 2a646df33609b2649a6f599af72cd4a0, type: 3}
+    persistentEffectColor: {r: 1, g: 1, b: 1, a: 0.85}
+    persistentSizeMultiplier: 1
+    persistentPulsePeriod: 2.4
+    persistentAlphaRange: {x: 0.38, y: 0.8}
+    persistentFrameRate: 12
+    persistentFrameCrossFade: 0
+    persistentFlashInterval: {x: 1.2, y: 2.2}
+    persistentSingleFramePerFlash: 1
+    persistentFlashDuration: 0.16
+    persistentFadeSpeed: 5
+    fullChargeBurstPrefab: {fileID: 0}
+    fullChargeBurstLayer: 0
+    fullChargeBurstDuration: 1
+    fullChargeBurstScale: 1.5
+    fullChargeBurstAlpha: 0.8
+    playAwakeningEndEffect: 0
+    awakeningEndEffectPrefab: {fileID: 0}
+    awakeningEndEffectLayer: 0
+    awakeningEndDuration: 1
+    awakeningEndSprite: {fileID: 0}
+    awakeningEndColor: {r: 1, g: 1, b: 1, a: 1}
+    awakeningEndSizeMultiplier: 1
+    awakeningEndFromScale: 1
+    awakeningEndScale: 1.5
+    awakeningEndFadeInFraction: 0.2
+    awakeningEndAlpha: 0.8
+    displayEnergyCapacity: 0
+    gaugeMode: 0
+    gaugeMaterial: {fileID: 0}
+    crescentRadius: 0.38
+    crescentCenter: {x: 0.5, y: 0.5}
+    crescentWidth: 0.3
+  overrideAwakeningColors: 1
+  awakeningGlowColor: {r: 0.08, g: 0.45, b: 1, a: 1}
+  awakeningAuraColor: {r: 1, g: 0.04, b: 0.12, a: 1}
+  awakeningLightColor: {r: 0.3, g: 0.45, b: 1, a: 1}
+  effects:
+  - {fileID: 11400000, guid: 1608c48fafc45984b86b4545e2ce3331, type: 2}

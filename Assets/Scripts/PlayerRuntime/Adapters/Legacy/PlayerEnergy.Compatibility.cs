@@ -19,6 +19,8 @@ public partial class PlayerEnergy
     protected override bool Read_IsEnergyGainBlocked_Core() => IsEnergyGainBlocked;
     protected override void Invoke_AcquireOrb_8_Core() => AcquireOrb();
     protected override void Invoke_GainEnergy_9_Core(float amount) => GainEnergy(amount);
+    protected override void Invoke_FillEnergy_Core() => FillEnergy();
+    protected override float Invoke_GainEnergyCapped_Core(float amount, float cap) => GainEnergyCapped(amount, cap);
     protected override void Invoke_ModifyEnergyGainMultiplier_10_Core(float bonus) => ModifyEnergyGainMultiplier(bonus);
     protected override bool Invoke_HasEnergy_11_Core(float requiredEnergy) => HasEnergy(requiredEnergy);
     protected override void Invoke_SetMaxEnergy_12_Core(float newMaxEnergy) => SetMaxEnergy(newMaxEnergy);

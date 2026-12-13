@@ -23,8 +23,8 @@ public class DarkMoonRelicEffect : RelicEffect
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly float cap;
         private readonly float damageBonus;
-        private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy;
-        private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
+        private global::ProjectLx.PlayerRuntime.IPlayerEnergy energy;
+        private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
         private OffensiveStats offense;
         private bool equipped;
 
@@ -44,7 +44,7 @@ public class DarkMoonRelicEffect : RelicEffect
 
             offense = player.Stats != null ? player.Stats.Offense : null;
 
-            if (energy == null || awakening == null || offense == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening) || offense == null) return;
 
             if (awakening.IsAwakened || awakening.IsAwakening) awakening.EndAwakening();
 
@@ -60,8 +60,8 @@ public class DarkMoonRelicEffect : RelicEffect
             if (!equipped) return;
 
             if (offense != null) offense.damageAmplification -= damageBonus;
-            if (energy != null) energy.RemoveMaxEnergyLimit(this);
-            if (awakening != null) awakening.SetAwakeningBlocked(false);
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy)) energy.RemoveMaxEnergyLimit(this);
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening)) awakening.SetAwakeningBlocked(false);
 
             equipped = false;
             energy = null;

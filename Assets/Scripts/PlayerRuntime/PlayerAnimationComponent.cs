@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerAnimationComponent : MonoBehaviour
+public abstract class PlayerAnimationComponent : MonoBehaviour, IPlayerAnimation
 {
     public void PlayHit() => Invoke_PlayHit_0_Core();
     protected abstract void Invoke_PlayHit_0_Core();

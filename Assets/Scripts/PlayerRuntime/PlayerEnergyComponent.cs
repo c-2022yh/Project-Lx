@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerEnergyComponent : MonoBehaviour
+public abstract class PlayerEnergyComponent : MonoBehaviour, IPlayerEnergy
 {
     public event Action OnEnergyChanged { add => Add_OnEnergyChanged_Core(value); remove => Remove_OnEnergyChanged_Core(value); }
     protected abstract void Add_OnEnergyChanged_Core(Action handler);
@@ -27,6 +27,10 @@ public abstract class PlayerEnergyComponent : MonoBehaviour
     protected abstract bool Read_IsEnergyGainBlocked_Core();
     public void AcquireOrb() => Invoke_AcquireOrb_8_Core();
     protected abstract void Invoke_AcquireOrb_8_Core();
+    public float GainEnergyCapped(float amount, float cap) => Invoke_GainEnergyCapped_Core(amount, cap);
+    protected abstract float Invoke_GainEnergyCapped_Core(float amount, float cap);
+    public void FillEnergy() => Invoke_FillEnergy_Core();
+    protected abstract void Invoke_FillEnergy_Core();
     public void GainEnergy(float amount) => Invoke_GainEnergy_9_Core(amount);
     protected abstract void Invoke_GainEnergy_9_Core(float amount);
     public void ModifyEnergyGainMultiplier(float bonus) => Invoke_ModifyEnergyGainMultiplier_10_Core(bonus);

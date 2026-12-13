@@ -21,15 +21,14 @@ public class ResidualMoonRelicEffect : RelicEffect
 
     private sealed class ResidualMoonRelicRuntime : IRelicRuntime
     {
-        private const int XSkillSlot = 0;
 
         private readonly ResidualMoonRelicEffect audioSettings;
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly SkillData dashSkill;
 
-        private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
+        private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
 
-        private global::ProjectLx.PlayerRuntime.PlayerKillTrackerComponent playerKillTracker;
+        private global::ProjectLx.PlayerRuntime.IPlayerKillTracker playerKillTracker;
         private Coroutine resetCooldownCoroutine;
 
         private bool isEquipped;
@@ -48,10 +47,10 @@ public class ResidualMoonRelicEffect : RelicEffect
             if (isEquipped) return;
             if (player == null) throw new System.InvalidOperationException("[ResidualMoon] Player가 없습니다.");
 
-            playerSkill = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
-            playerKillTracker = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerKillTrackerComponent>();
+            playerSkill = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
+            playerKillTracker = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerKillTracker>();
 
-            if (playerSkill == null || playerKillTracker == null || dashSkill == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerKillTracker) || dashSkill == null)
                 throw new System.InvalidOperationException("[ResidualMoon] 스킬 또는 필수 컴포넌트가 없습니다.");
 
             if (!playerSkill.SetExclusiveSkill(dashSkill, this))
@@ -69,14 +68,14 @@ public class ResidualMoonRelicEffect : RelicEffect
         {
             isEquipped = false;
 
-            if (playerKillTracker != null) playerKillTracker.OnEnemyKilled -= HandleEnemyKilled;
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerKillTracker)) playerKillTracker.OnEnemyKilled -= HandleEnemyKilled;
             if (resetCooldownCoroutine != null && player != null)
             {
                 player.StopCoroutine(resetCooldownCoroutine);
                 resetCooldownCoroutine = null;
             }
 
-            if (playerSkill != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
             {
                 playerSkill.ClearExclusiveSkill(this);
             }
@@ -88,7 +87,7 @@ public class ResidualMoonRelicEffect : RelicEffect
         private void HandleEnemyKilled(GameObject killedEnemy)
         {
             if (!isEquipped) return;
-            if (playerSkill == null) return;
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) return;
 
             if (resetCooldownCoroutine == null)
                 resetCooldownCoroutine = player.StartCoroutine(ResetDashCooldownRoutine());
@@ -104,15 +103,16 @@ public class ResidualMoonRelicEffect : RelicEffect
 
             yield return null;
 
-            if (!isEquipped || playerSkill == null)
+            if (!isEquipped || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
             {
                 yield break;
             }
 
-            if (playerSkill.ExclusiveSkill == dashSkill)
+            int dashSlot = playerSkill.GetEquippedSlot(dashSkill);
+            if (dashSlot >= 0 && playerSkill.GetEquippedSkill(dashSlot) == dashSkill)
             {
-                float before = playerSkill.GetCooldownRemaining(XSkillSlot);
-                playerSkill.ResetCooldown(XSkillSlot);
+                float before = playerSkill.GetCooldownRemaining(dashSlot);
+                playerSkill.ResetCooldown(dashSlot);
                 if (before > 0f) GameAudio.Play(audioSettings.cooldownResetSound, player.transform.position, player.transform);
             }
             resetCooldownCoroutine = null;

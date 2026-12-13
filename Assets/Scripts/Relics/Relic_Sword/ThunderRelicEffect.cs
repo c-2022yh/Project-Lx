@@ -97,8 +97,8 @@ public class ThunderRelicEffect : RelicEffect
         private readonly float chainDelay;
         private readonly LayerMask targetLayer;
 
-        private global::ProjectLx.PlayerRuntime.PlayerAttackComponent playerAttack;
-        private global::ProjectLx.PlayerRuntime.PlayerStatsComponent playerStats;
+        private global::ProjectLx.PlayerRuntime.IPlayerAttack playerAttack;
+        private global::ProjectLx.PlayerRuntime.IPlayerStats playerStats;
 
         private bool isEquipped;
 
@@ -138,11 +138,11 @@ public class ThunderRelicEffect : RelicEffect
         {
             if (player == null) return;
 
-            playerAttack = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerAttackComponent>();
+            playerAttack = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAttack>();
 
-            playerStats = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerStatsComponent>();
+            playerStats = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerStats>();
 
-            if (playerAttack == null || playerStats == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack) || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerStats))
             {
                 Debug.LogWarning("[Thunder] 필요한 컴포넌트를 찾지 못했습니다.");
                 return;
@@ -159,7 +159,7 @@ public class ThunderRelicEffect : RelicEffect
         {
             isEquipped = false;
 
-            if (playerAttack != null)
+            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack))
             {
                 playerAttack.OnAttackHit -= HandleAttackHit;
             }
@@ -335,7 +335,7 @@ public class ThunderRelicEffect : RelicEffect
 
             foreach (Collider2D col in colliders)
             {
-                IDamageable candidate = col.GetComponentInParent<IDamageable>();
+                IDamageable candidate = col.GetPlayerServiceInParent<IDamageable>();
 
                 if (candidate == null) continue;
 

@@ -39,7 +39,7 @@ public class RegenerationRelicEffect : RelicEffect
         private readonly float healInterval;
         private readonly float healAmount;
 
-        private global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth;
+        private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
         private Coroutine regenerationCoroutine;
         private bool isEquipped;
 
@@ -62,9 +62,9 @@ public class RegenerationRelicEffect : RelicEffect
             if (player == null)
                 throw new InvalidOperationException("[Regeneration] Player가 없습니다.");
 
-            playerHealth = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+            playerHealth = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
 
-            if (playerHealth == null)
+            if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth))
                 throw new InvalidOperationException("[Regeneration] PlayerHealth가 없습니다.");
 
             isEquipped = true;
@@ -92,7 +92,7 @@ public class RegenerationRelicEffect : RelicEffect
             {
                 yield return new WaitForSeconds(healInterval);
 
-                if (!isEquipped || playerHealth == null) yield break;
+                if (!isEquipped || !global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth)) yield break;
 
                 float before = playerHealth.CurrentHealth;
                 playerHealth.Heal(healAmount);

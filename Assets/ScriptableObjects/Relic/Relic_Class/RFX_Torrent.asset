@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e502e02fdfa34adcaa634bcd5cd4129e, type: 3}
+  m_Name: RFX_Torrent
+  m_EditorClassIdentifier: Assembly-CSharp::TorrentRelicEffect
+  ranged:
+    skill: {fileID: 0}
+    energyCost: 0
+  thrust:
+    skill: {fileID: 0}
+    energyCost: 0
+  dash:
+    skill: {fileID: 0}
+    energyCost: 0
+  finisher:
+    skill: {fileID: 0}
+    energyCost: 0
+  cooldownReductionSeconds: 0
+  finisherEnergy:
+    energyPerHit: 0
+    energyPerCastCap: 0
+  basicAttack:
+    energyPerHit: 0
+    energyPerCastCap: 0
+  energyRegenerationPerSecond: 0

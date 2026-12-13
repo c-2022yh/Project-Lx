@@ -91,12 +91,13 @@ public partial class Player : global::ProjectLx.PlayerRuntime.PlayerActor
         Stats = GetComponent<PlayerStats>();
         Animation = GetComponent<PlayerAnimation>();
 
+        global::ProjectLx.PlayerRuntime.PlayerActionBindings.Ensure(gameObject);
         ChangeState(new NormalState(this));
     }
 
     void Update()
     {
-
+        ClassSkills.Tick(Time.deltaTime);
     }
     void FixedUpdate()
     {
@@ -294,25 +295,25 @@ public partial class Player : global::ProjectLx.PlayerRuntime.PlayerActor
         ClearBufferedActionInputs();
     }
 
-    public void OnSkillX(InputValue value) { if (value.isPressed && ActionState.CanSkill()) Skill.ExecuteSkillX(this); }
-    public void OnSkillA(InputValue value) { if (value.isPressed && ActionState.CanSkill()) Skill.ExecuteSkillA(this); }
-    public void OnSkillS(InputValue value) { if (value.isPressed && ActionState.CanSkill()) Skill.ExecuteSkillS(this); }
-    public void OnSkillD(InputValue value) { if (value.isPressed && ActionState.CanSkill()) Skill.ExecuteSkillD(this); }
-    public void OnSkillF(InputValue value) { if (value.isPressed && ActionState.CanSkill()) Skill.ExecuteSkillF(this); }
+    public void OnSkillX(InputValue value) => OnParry(value);
+    public void OnSkillA(InputValue value) => OnSkill1(value);
+    public void OnSkillS(InputValue value) => OnSkill2(value);
+    public void OnSkillD(InputValue value) => OnSkill3(value);
+    public void OnSkillF(InputValue value) => OnSkill4(value);
 
-    //평상시 Q는 각성을 시도하고, 각성 중 Q는 폭주 유물의 초토화를 시도한다.
-    //초토화는 PlayerSkill 내부에서 별도로 실행하므로 X/A/S/D/F 슬롯을 차지하지 않는다.
-    public void OnAwaken(InputValue value)
+    public void OnParry(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Parry); }
+    public void OnSkill1(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Skill1); }
+    public void OnSkill2(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Skill2); }
+    public void OnSkill3(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Skill3); }
+    public void OnSkill4(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Skill4); }
+    public void OnHeal(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Heal); }
+
+    // Keep old input assets and serialized UnityEvent callbacks compatible.
+    public void OnAwaken(InputValue value) => OnSkill5(value);
+    public void OnSkill5(InputValue value)
     {
-        if (SceneFader.IsPlayerControlBlocked || !value.isPressed || Awakening == null || ActionState == null) return;
-
-        if (Awakening.IsAwakened)
-        {
-            Skill?.TryUseAwakeningSkill(this);
-            return;
-        }
-
-        if (ActionState.CanAwakening()) Awakening.TryAwaken(this);
+        if (value.isPressed)
+            global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Skill5);
     }
 
     //public void OnTransformSuper(InputValue value) { if (value.isPressed && ActionState.CanTransform()) currentState?.OnTransformSuper(); }

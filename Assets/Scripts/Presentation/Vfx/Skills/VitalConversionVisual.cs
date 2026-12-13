@@ -69,7 +69,7 @@ public sealed class VitalConversionVisual : MonoBehaviour
     public VitalConversionSkillData Skill { get; private set; }
     public bool IsFinishing { get; private set; }
     private global::ProjectLx.PlayerRuntime.PlayerActor owner;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent health;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth health;
     private LineRenderer[] ribbons;
     private LineRenderer footRing;
     private LineRenderer healPulse;
@@ -116,8 +116,8 @@ public sealed class VitalConversionVisual : MonoBehaviour
             ? owner.sr.bounds.min.y - owner.transform.position.y : 0f;
         preparationDuration = Mathf.Max(0.01f, skill.windupTime + skill.activeTime);
         FollowOwner();
-        health = owner.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-        if (health != null) health.OnDied += Cancel;
+        health = owner.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied += Cancel;
         ribbons = new LineRenderer[Mathf.Clamp(ribbonCount, 1, 4)];
         for (int i = 0; i < ribbons.Length; i++) ribbons[i] = CreateLine("Rising Ribbon " + i, ribbonWidth);
         foreach (var ribbon in ribbons)
@@ -491,7 +491,7 @@ public sealed class VitalConversionVisual : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (health != null) health.OnDied -= Cancel;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied -= Cancel;
         RenderPipelineManager.beginCameraRendering -= BeginCamera;
         RenderPipelineManager.endCameraRendering -= EndCamera;
         if (coreMesh != null) Destroy(coreMesh);

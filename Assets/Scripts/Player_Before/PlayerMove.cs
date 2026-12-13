@@ -342,6 +342,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
         //(지상:코요태 vs 공중)
         bool isCoyoteValid = (Time.time - lastGroundedTime <= coyoteTime);
         bool shouldJump = false;
+        bool isAirJump = false;
 
         //지상 점프 or 코요태 타임 중
         if ((player.isGrounded || isCoyoteValid) && Time.time >= lastJumpTime + jumpCooldown)
@@ -354,6 +355,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
         {
             remainingAirJumps--;
             shouldJump = true;
+            isAirJump = true;
         }
 
 
@@ -365,6 +367,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerMoveComp
 
             player.rb.linearVelocity = new Vector2(player.rb.linearVelocity.x, jumpForce );
             player.NotifyJumpStarted();
+            if (isAirJump) player.Animation?.PlayDoubleJump();
             PlayMovementSound(jumpSound);
         }
     }

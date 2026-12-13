@@ -156,5 +156,16 @@ crashlytics-build.properties
 # Local working files and previews
 /output/
 
+# Disposable agent notes, scratch scripts, test harnesses, and previews
+/.codex-work/
+
+# Personal agent instructions
+AGENTS.md
+
 # Local project documentation
 /Docs/
+
+# Local Season 2 verification helpers
+/Assets/Editor/Tests/Season2PlayerVerification.cs
+/Assets/Editor/Tests/Season2PlayerVerification.cs.meta
+/Assets/Editor/Tests.meta

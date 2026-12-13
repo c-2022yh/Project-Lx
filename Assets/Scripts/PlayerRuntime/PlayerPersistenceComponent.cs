@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerPersistenceComponent : MonoBehaviour
+public abstract class PlayerPersistenceComponent : MonoBehaviour, IPlayerPersistence
 {
 
 }

@@ -13,7 +13,9 @@ public enum SkillAnimationType
     ShadowSwap = 5,
     VitalConversion = 6,
     PiercingDash = 7,
-    ScorchedEarth = 8
+    ScorchedEarth = 8,
+    DiagonalSlash = 9,
+    FinishingSlash = 10
 }
 
 public abstract class SkillData : ScriptableObject
@@ -27,8 +29,10 @@ public abstract class SkillData : ScriptableObject
 
 
     [Header("Animation")]
-    [Tooltip("Motion played when this skill is used. None skips skill animation. Keep existing enum values unchanged when extending.")]
+    [Tooltip("Legacy motion route used when no motion profile is assigned or common-state setup fails. Keep existing serialized enum values unchanged.")]
     public SkillAnimationType animationType = SkillAnimationType.None;
+    [Tooltip("Preferred common Skill motion. Leave empty to keep legacy animationType routing during migration.")]
+    public SkillMotionProfile motionProfile;
 
     [Header("Audio")]
     public SkillSoundSettings audio = new SkillSoundSettings();
@@ -41,19 +45,22 @@ public abstract class SkillData : ScriptableObject
 
     // Multi-stage skills can price each activation without changing shared asset values.
     public virtual float GetEnergyCost(global::ProjectLx.PlayerRuntime.PlayerActor p) => energyCost;
+    public virtual string GetEnergyCostLabel() => energyCost.ToString("0.#");
     public virtual float GetCooldownAfterCast(global::ProjectLx.PlayerRuntime.PlayerActor p) => cooldownTime;
 
     public bool CanPayCost(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
         if (p == null) return false;
-        float cost = GetEnergyCost(p);
+        if (!p.ClassSkills.CanUse(this)) return false;
+        float cost = p.ClassSkills.ResolveEnergyCost(this, GetEnergyCost(p));
         return cost <= 0f || (p.Energy != null && p.Energy.CanSpendEnergy(cost));
     }
 
     public bool TryPayCost(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
         if (p == null) return false;
-        float cost = GetEnergyCost(p);
+        if (!p.ClassSkills.CanUse(this)) return false;
+        float cost = p.ClassSkills.ResolveEnergyCost(this, GetEnergyCost(p));
         if (cost <= 0f) return true;
         return p.Energy != null && p.Energy.TrySpendEnergy(cost);
     }

@@ -6,14 +6,14 @@ using UnityEngine.InputSystem;
 
 namespace ProjectLx.PlayerRuntime
 {
-public abstract class PlayerSkillComponent : MonoBehaviour
+public abstract class PlayerSkillComponent : MonoBehaviour, IPlayerSkill
 {
     public SkillData[] equippedSkills { get => Read_equippedSkills_Core(); set => Write_equippedSkills_Core(value); }
     protected abstract SkillData[] Read_equippedSkills_Core();
     protected abstract void Write_equippedSkills_Core(SkillData[] value);
     public SkillAudioSession GetAudioSession(SkillData skill) => Invoke_GetAudioSession_1_Core(skill);
     protected abstract SkillAudioSession Invoke_GetAudioSession_1_Core(SkillData skill);
-    public const int SlotCount = 5;
+    public const int SlotCount = PlayerActions.SkillSlotCount;
     public const int ExclusiveSlot = 0;
     public const int FirstNormalSlot = 1;
     public IReadOnlyList<SkillData> OwnedSkills { get => Read_OwnedSkills_Core(); }
@@ -67,6 +67,8 @@ public abstract class PlayerSkillComponent : MonoBehaviour
     protected abstract float Invoke_GetCooldownDuration_27_Core(SkillData skill);
     public bool IsOnCooldown(int slotIndex) => Invoke_IsOnCooldown_28_Core(slotIndex);
     protected abstract bool Invoke_IsOnCooldown_28_Core(int slotIndex);
+    public void ReduceCooldown(int slotIndex, float seconds) => Invoke_ReduceCooldown_Core(slotIndex, seconds);
+    protected abstract void Invoke_ReduceCooldown_Core(int slotIndex, float seconds);
     public void ResetCooldown(int slotIndex) => Invoke_ResetCooldown_29_Core(slotIndex);
     protected abstract void Invoke_ResetCooldown_29_Core(int slotIndex);
     public void ExecuteSkillX(global::ProjectLx.PlayerRuntime.PlayerActor p) => Invoke_ExecuteSkillX_30_Core(p);
@@ -101,5 +103,11 @@ public abstract class PlayerSkillComponent : MonoBehaviour
     protected abstract SkillData[] Invoke_Internal_CaptureSlots_Core();
     internal void RestoreSlots(SkillData[] snapshot) => Invoke_Internal_RestoreSlots_Core(snapshot);
     protected abstract void Invoke_Internal_RestoreSlots_Core(SkillData[] snapshot);
+
+    void IPlayerSkill.BeginEquipmentChange() => BeginEquipmentChange();
+    void IPlayerSkill.EndEquipmentChange() => EndEquipmentChange();
+    void IPlayerSkill.RevokeSource(object source) => RevokeSource(source);
+    SkillData[] IPlayerSkill.CaptureSlots() => CaptureSlots();
+    void IPlayerSkill.RestoreSlots(SkillData[] snapshot) => RestoreSlots(snapshot);
 }
 }

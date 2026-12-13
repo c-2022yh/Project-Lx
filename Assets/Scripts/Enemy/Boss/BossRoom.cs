@@ -105,7 +105,7 @@ public class BossRoom : MonoBehaviour
     private Vector3[] doorClosedPositions;
     private Vector3 bossStartPosition;
     private CinemachineCamera roomCamera;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
     private Coroutine routine;
     private bool shownCardOnce;
     private string bossDisplayName;
@@ -272,8 +272,8 @@ public class BossRoom : MonoBehaviour
         global::ProjectLx.PlayerRuntime.PlayerActor player = other.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerActor>();
         if (player == null) return;
 
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent health = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-        if (health == null || health.IsDead) return;
+        global::ProjectLx.PlayerRuntime.IPlayerHealth health = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health) || health.IsDead) return;
 
         WatchPlayer(health);
         routine = StartCoroutine(FightRoutine());
@@ -420,7 +420,7 @@ public class BossRoom : MonoBehaviour
     private IEnumerator ClearRoutine()
     {
         state = State.Cleared;
-        Transform player = playerHealth != null ? playerHealth.transform : null;
+        Transform player = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) ? playerHealth.transform : null;
         UnwatchPlayer();
         UnhookBoss();
         FieldObjectState.MarkDone(this);
@@ -439,7 +439,8 @@ public class BossRoom : MonoBehaviour
             BossScreenFx.Flash(new Color(1f, 1f, 1f, 0.9f), 0.35f);
             BossScreenFx.Letterbox(true, 0.4f);
         }
-        yield return new WaitForSecondsRealtime(clearHitStop);
+        if (HitStop.StopsEnabled)
+            yield return new WaitForSecondsRealtime(clearHitStop);
         HitStop.Cancel();   // 멈춤이 남아 있으면 슬로모션이 멈춤에 묻히므로 먼저 끝낸다
         HitStop.Slow(clearSlowScale, clearSlowSeconds);
 
@@ -660,7 +661,7 @@ public class BossRoom : MonoBehaviour
         UnhookBoss();
         ClearPresentation();
 
-        while (playerHealth != null && playerHealth.IsDead) yield return null;
+        while (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) && playerHealth.IsDead) yield return null;
 
         ResetRoom();
         routine = null;
@@ -816,7 +817,7 @@ public class BossRoom : MonoBehaviour
 
     // ───────────── 플레이어 ─────────────
 
-    private void WatchPlayer(global::ProjectLx.PlayerRuntime.PlayerHealthComponent health)
+    private void WatchPlayer(global::ProjectLx.PlayerRuntime.IPlayerHealth health)
     {
         UnwatchPlayer();
         playerHealth = health;
@@ -825,7 +826,7 @@ public class BossRoom : MonoBehaviour
 
     private void UnwatchPlayer()
     {
-        if (playerHealth != null) playerHealth.OnDied -= HandlePlayerDied;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth)) playerHealth.OnDied -= HandlePlayerDied;
     }
 
     private void OnDrawGizmos()

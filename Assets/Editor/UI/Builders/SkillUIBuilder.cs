@@ -117,7 +117,8 @@ public static class SkillUIBuilder
 
         GameObject equipSlots = K.Obj("EquipSlots", w);
         // 키 글자는 빈 칸 안에 크게 들어가므로 칸 위 여유는 필요 없다.
-        K.Place(equipSlots, K.Anchor.TopCenter, 0, -180, SlotSize * 5 + EquipGap * 4, SlotSize);
+        int slotCount = ProjectLx.PlayerRuntime.PlayerActions.SkillSlotCount;
+        K.Place(equipSlots, K.Anchor.TopCenter, 0, -180, SlotSize * slotCount + EquipGap * (slotCount - 1), SlotSize);
 
         HorizontalLayoutGroup equipLayout = equipSlots.AddComponent<HorizontalLayoutGroup>();
         equipLayout.spacing = EquipGap;

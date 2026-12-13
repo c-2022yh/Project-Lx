@@ -12,16 +12,16 @@ public sealed class ShadowSwapRuntime : MonoBehaviour
     }
 
     private readonly Dictionary<ShadowSwapSkillData, Anchor> anchors = new();
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent health;
-    private global::ProjectLx.PlayerRuntime.PlayerSkillComponent skills;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth health;
+    private global::ProjectLx.PlayerRuntime.IPlayerSkill skills;
     private readonly List<ShadowSwapSkillData> removedSkills = new();
 
     private void OnEnable()
     {
-        health = GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-        if (health != null) health.OnDied += ClearAnchors;
-        skills = GetComponent<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
-        if (skills != null) skills.OnSkillsChanged += ClearUnequippedAnchors;
+        health = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied += ClearAnchors;
+        skills = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) skills.OnSkillsChanged += ClearUnequippedAnchors;
     }
 
     public GameObject GetShadow(ShadowSwapSkillData skill)
@@ -49,7 +49,7 @@ public sealed class ShadowSwapRuntime : MonoBehaviour
 
     private void ClearUnequippedAnchors()
     {
-        if (skills == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) return;
 
         removedSkills.Clear();
         foreach (var entry in anchors)
@@ -74,8 +74,8 @@ public sealed class ShadowSwapRuntime : MonoBehaviour
 
     private void OnDisable()
     {
-        if (health != null) health.OnDied -= ClearAnchors;
-        if (skills != null) skills.OnSkillsChanged -= ClearUnequippedAnchors;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied -= ClearAnchors;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) skills.OnSkillsChanged -= ClearUnequippedAnchors;
         ClearAnchors();
     }
 }

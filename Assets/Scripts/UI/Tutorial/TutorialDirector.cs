@@ -65,7 +65,7 @@ public class TutorialDirector : MonoBehaviour
     }
 
     /// <summary>플레이어가 공중 점프를 할 수 있는지 (깃털구름 등). 더블 점프 안내 조건.</summary>
-    public static bool HasAirJump => instance != null && instance.playerMove != null && instance.playerMove.MaxAirJumps > 0;
+    public static bool HasAirJump => instance != null && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(instance.playerMove) && instance.playerMove.MaxAirJumps > 0;
 
     public static bool HasSeen(string id) => RunState.Current.HasFlag(FlagPrefix + id);
 
@@ -99,10 +99,10 @@ public class TutorialDirector : MonoBehaviour
     private PlayerInput playerInput;
     private Collider2D[] playerColliders;
     private PlayerRelicManager relicManager;
-    private global::ProjectLx.PlayerRuntime.PlayerEnergyComponent energy;
-    private global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent awakening;
-    private global::ProjectLx.PlayerRuntime.PlayerSkillComponent playerSkill;
-    private global::ProjectLx.PlayerRuntime.PlayerMoveComponent playerMove;
+    private global::ProjectLx.PlayerRuntime.IPlayerEnergy energy;
+    private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
+    private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
+    private global::ProjectLx.PlayerRuntime.IPlayerMove playerMove;
     private bool currentIsUrgent;
     private int pressCount;
 
@@ -150,12 +150,12 @@ public class TutorialDirector : MonoBehaviour
 
         global::ProjectLx.PlayerRuntime.PlayerActor player = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerActor>();
         playerColliders = player != null ? player.GetComponentsInChildren<Collider2D>() : null;
-        playerMove = player != null ? player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerMoveComponent>() : null;
+        playerMove = player != null ? player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerMove>() : null;
 
         relicManager = FindAnyObjectByType<PlayerRelicManager>();
-        energy = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerEnergyComponent>();
-        awakening = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerAwakeningComponent>();
-        playerSkill = FindAnyObjectByType<global::ProjectLx.PlayerRuntime.PlayerSkillComponent>();
+        energy = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerEnergy>();
+        awakening = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
+        playerSkill = global::ProjectLx.PlayerRuntime.PlayerServices.Find<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
 
         if (relicManager != null)
         {
@@ -165,9 +165,9 @@ public class TutorialDirector : MonoBehaviour
             if (knownRelicCount < 0) knownRelicCount = relicManager.OwnedRelics.Count;
         }
 
-        if (energy != null) energy.OnEnergyChanged += OnEnergyChanged;
-        if (awakening != null) awakening.OnAwakeningStarted += OnAwakeningStarted;
-        if (playerSkill != null) playerSkill.OnSkillsChanged += OnSkillsChanged;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy)) energy.OnEnergyChanged += OnEnergyChanged;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening)) awakening.OnAwakeningStarted += OnAwakeningStarted;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.OnSkillsChanged += OnSkillsChanged;
 
         playerScenesLoaded++;
 
@@ -196,9 +196,9 @@ public class TutorialDirector : MonoBehaviour
     private void Detach()
     {
         if (relicManager != null) relicManager.OnRelicsChanged -= OnRelicsChanged;
-        if (energy != null) energy.OnEnergyChanged -= OnEnergyChanged;
-        if (awakening != null) awakening.OnAwakeningStarted -= OnAwakeningStarted;
-        if (playerSkill != null) playerSkill.OnSkillsChanged -= OnSkillsChanged;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy)) energy.OnEnergyChanged -= OnEnergyChanged;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(awakening)) awakening.OnAwakeningStarted -= OnAwakeningStarted;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.OnSkillsChanged -= OnSkillsChanged;
 
         relicManager = null;
         energy = null;
@@ -225,7 +225,7 @@ public class TutorialDirector : MonoBehaviour
 
     private void OnEnergyChanged()
     {
-        if (energy != null && energy.IsFull) Request(TutorialPreset.Awaken);
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(energy) && energy.IsFull) Request(TutorialPreset.Awaken);
     }
 
     private void OnAwakeningStarted()
@@ -235,9 +235,9 @@ public class TutorialDirector : MonoBehaviour
 
     private void OnSkillsChanged()
     {
-        if (playerSkill == null) return;
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) return;
 
-        for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < global::ProjectLx.PlayerRuntime.PlayerSkillComponent.SlotCount; i++)
+        for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < global::ProjectLx.PlayerRuntime.PlayerActions.HealSkillSlot; i++)
         {
             if (playerSkill.GetEquippedSkill(i) != null)
             {
