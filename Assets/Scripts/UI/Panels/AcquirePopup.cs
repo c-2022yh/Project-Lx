@@ -33,19 +33,21 @@ public class AcquirePopup : MonoBehaviour
     private static readonly Color TextDim = PearlStyle.TextBody;
 
     // 판 크기와 안쪽 여백. 여백은 창살 모서리 장식을 피할 만큼 둔다.
-    private const float PanelWidth = 1080f;    // 긴 유물 이름도 한 줄에 들어가게
-    private const float PanelHeight = 440f;
-    private const float FrameLine = 4f;         // 바깥 자개 테두리 두께
-    private const float LatticeInset = 12f;     // 창살을 자개 안쪽으로 들이는 거리
-    private const float LatticeScale = 0.85f;   // 창살 장식 크기
-    private const float Inset = 106f;
-    private const float ContentTop = 80f;
-    private const float MedallionSize = 176f;
-    private const float TextLeft = Inset + MedallionSize + 40f;
-    private const float ButtonWidth = 188f;
-    private const float ButtonHeight = 58f;
-    private const float ButtonGap = 18f;
-    private const float ButtonBottom = 55f;
+    // 12.13 단서 창처럼 작게: 판·메달·글자를 줄이고 창살 장식도 작게 해서 가장자리에 붙인다.
+    private const float PanelWidth = 820f;     // 긴 이름은 자동으로 글자가 줄어든다
+    private const float PanelHeight = 300f;
+    private const float FrameLine = 3f;         // 바깥 자개 테두리 두께
+    private const float LatticeInset = 4f;      // 창살을 자개 안쪽으로 들이는 거리
+    private const float LatticeScale = 0.38f;   // 창살 장식 크기 (예전 0.85)
+    private const float Inset = 58f;
+    private const float ContentTop = 52f;
+    private const float MedallionSize = 128f;
+    private const float TextLeft = Inset + MedallionSize + 30f;
+    private const float ButtonWidth = 150f;
+    private const float ButtonHeight = 46f;
+    private const float ButtonGap = 14f;
+    private const float ButtonBottom = 34f;
+    private const int DescriptionLines = 2;     // 설명은 두 줄까지만 (넘치면 …)
 
     private static AcquirePopup instance;
 
@@ -243,7 +245,7 @@ public class AcquirePopup : MonoBehaviour
 
         messageText.text = $"{itemName}{ObjectParticle(itemName)} 획득했습니다";
         descriptionText.text = entry.Description ?? "";
-        hintText.text = entry.IsRelic ? "제단에서 장착할 수 있어요" : "";
+        hintText.text = entry.IsRelic ? "제단에서 장착" : "";
 
         bool hasIcon = entry.Icon != null;
         iconFrame.gameObject.SetActive(hasIcon);
@@ -403,7 +405,7 @@ public class AcquirePopup : MonoBehaviour
         shadow.raycastTarget = false;
         RectTransform shadowRect = shadow.rectTransform;
         shadowRect.anchorMin = shadowRect.anchorMax = new Vector2(0.5f, 0.5f);
-        shadowRect.sizeDelta = new Vector2(PanelWidth + 300f, PanelHeight + 300f);
+        shadowRect.sizeDelta = new Vector2(PanelWidth + 220f, PanelHeight + 220f);
         shadowRect.anchoredPosition = new Vector2(0f, -10f);
 
         // 바깥 자개 테두리 (10.28 시안). 유물이면 계열 색이 살짝 섞인 자개로 바꾼다.
@@ -440,43 +442,44 @@ public class AcquirePopup : MonoBehaviour
 
         iconImage = NewImage("Icon", iconFrameImage.rectTransform, Color.white);
         iconImage.preserveAspect = true;
-        Stretch(iconImage.rectTransform, 22f);
+        Stretch(iconImage.rectTransform, 16f);
 
         // 계열 칩 + ◆
         chipLine = NewImage("Chip", panelRect, Accent);
         chipLine.sprite = PearlStyle.Outline();
         chipLine.type = Image.Type.Sliced;
         chipLine.raycastTarget = false;
-        Place(chipLine.rectTransform, TextLeft, -(ContentTop + 8f), 120f, 32f);
+        Place(chipLine.rectTransform, TextLeft, -(ContentTop + 2f), 110f, 28f);
 
-        labelText = NewText("Label", chipLine.rectTransform, font, 18f, Accent);
+        labelText = NewText("Label", chipLine.rectTransform, font, 16f, Accent);
         labelText.alignment = TextAlignmentOptions.Center;
         labelText.characterSpacing = 8f;
         Stretch(labelText.rectTransform);
 
-        diamondText = NewText("Diamond", panelRect, font, 18f, Accent);
+        diamondText = NewText("Diamond", panelRect, font, 16f, Accent);
         diamondText.text = "◆";
-        Place(diamondText.rectTransform, TextLeft + 132f, -(ContentTop + 8f), 40f, 32f);
+        Place(diamondText.rectTransform, TextLeft + 122f, -(ContentTop + 2f), 40f, 28f);
 
-        messageText = NewText("Message", panelRect, font, 38f, TextMain);
+        messageText = NewText("Message", panelRect, font, 30f, TextMain);
         messageText.fontStyle = FontStyles.Bold;
         // 그래도 넘치면 잘리지 않고 글자를 조금 줄인다.
         messageText.enableAutoSizing = true;
-        messageText.fontSizeMin = 28f;
-        messageText.fontSizeMax = 38f;
-        Place(messageText.rectTransform, TextLeft, -(ContentTop + 58f), PanelWidth - Inset - TextLeft, 52f);
+        messageText.fontSizeMin = 22f;
+        messageText.fontSizeMax = 30f;
+        Place(messageText.rectTransform, TextLeft, -(ContentTop + 40f), PanelWidth - Inset - TextLeft, 42f);
 
-        descriptionText = NewText("Description", panelRect, font, 21f, TextDim);
+        descriptionText = NewText("Description", panelRect, font, 18f, TextDim);
         descriptionText.textWrappingMode = TextWrappingModes.Normal;
         descriptionText.alignment = TextAlignmentOptions.TopLeft;
-        descriptionText.lineSpacing = 10f;
-        Place(descriptionText.rectTransform, TextLeft, -(ContentTop + 124f), PanelWidth - Inset - TextLeft, 110f);
+        descriptionText.lineSpacing = 6f;
+        descriptionText.maxVisibleLines = DescriptionLines;
+        Place(descriptionText.rectTransform, TextLeft, -(ContentTop + 92f), PanelWidth - Inset - TextLeft, 54f);
 
-        hintText = NewText("Hint", panelRect, font, 18f, TextDim);
+        hintText = NewText("Hint", panelRect, font, 16f, TextDim);
         RectTransform hintRect = hintText.rectTransform;
         hintRect.anchorMin = hintRect.anchorMax = hintRect.pivot = Vector2.zero;
-        hintRect.anchoredPosition = new Vector2(Inset, ButtonBottom + (ButtonHeight - 30f) / 2f);
-        hintRect.sizeDelta = new Vector2(280f, 30f);
+        hintRect.anchoredPosition = new Vector2(Inset, ButtonBottom + (ButtonHeight - 26f) / 2f);
+        hintRect.sizeDelta = new Vector2(200f, 26f);
 
         confirmBg = NewButton("Confirm", panelRect, font, "확인", new Vector2(-Inset, ButtonBottom),
                               out confirmLine, out confirmText, 0);
@@ -513,7 +516,7 @@ public class AcquirePopup : MonoBehaviour
             Press(index);
         });
 
-        text = NewText("Text", rect, font, 22f, PearlStyle.TextButton);
+        text = NewText("Text", rect, font, 19f, PearlStyle.TextButton);
         Stretch(text.rectTransform);
         text.alignment = TextAlignmentOptions.Center;
         text.characterSpacing = 4f;
