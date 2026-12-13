@@ -1,0 +1,233 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ProjectLx.PlayerRuntime
+{
+[Serializable]
+public sealed class ClassEnergyReward
+{
+    [Min(0f)] public float energyPerHit;
+    [Min(0f), Tooltip("Maximum actual energy gained per cast, including energy-gain bonuses. 0 disables gain.")]
+    public float energyPerCastCap;
+}
+
+public sealed class ClassSkillRule
+{
+    public readonly int Slot;
+    public readonly SkillData Skill;
+    public readonly ClassEnergyReward Reward;
+    public readonly int RewardedHits;
+    public readonly bool FullEnergyFinisher;
+    public readonly float FixedEnergyCost;
+    public readonly float CooldownReductionSeconds;
+
+    public ClassSkillRule(int slot, SkillData skill, ClassEnergyReward reward, int rewardedHits, bool fullEnergyFinisher = false,
+        float fixedEnergyCost = 0f, float cooldownReductionSeconds = 0f)
+    {
+        Slot = slot;
+        Skill = skill;
+        Reward = reward;
+        RewardedHits = rewardedHits;
+        FullEnergyFinisher = fullEnergyFinisher;
+        FixedEnergyCost = Mathf.Max(0f, fixedEnergyCost);
+        CooldownReductionSeconds = Mathf.Max(0f, cooldownReductionSeconds);
+    }
+}
+
+/// <summary>Class rules and cast bookkeeping belong to a player, never to shared skill assets.</summary>
+public sealed class PlayerClassState
+{
+    private readonly PlayerActor player;
+    private readonly Dictionary<SkillData, ClassSkillRule> rules = new();
+    private object source;
+    private ClassEnergyReward basicReward;
+    private SkillData castingSkill;
+    private ClassEnergyCast currentCast;
+    private int generation;
+    private float regenerationPerSecond;
+    private bool fillOnSelection, fillOnRetry, pendingFill;
+    public bool IsLocked => source != null;
+
+    public PlayerClassState(PlayerActor player) => this.player = player;
+
+    public bool Bind(object owner, IReadOnlyList<ClassSkillRule> entries, ClassEnergyReward basic,
+        float regenerationPerSecond = 0f, bool fillOnSelection = false, bool fillOnRetry = false)
+    {
+        if (owner == null || IsLocked || entries == null || (entries.Count != 4 && entries.Count != 5)) return false;
+        var unique = new HashSet<SkillData>();
+        var slots = new HashSet<int>();
+        foreach (ClassSkillRule entry in entries)
+            if (entry == null || entry.Skill == null || !unique.Add(entry.Skill) || !slots.Add(entry.Slot)
+                || (entry.Slot != 1 && entry.Slot != 2 && entry.Slot != 3 && entry.Slot != 4 && entry.Slot != PlayerActions.FifthSkillSlot)) return false;
+        for (int slot = 1; slot <= 4; slot++) if (!slots.Contains(slot)) return false;
+        foreach (ClassSkillRule entry in entries) rules.Add(entry.Skill, entry);
+        source = owner;
+        basicReward = basic;
+        this.regenerationPerSecond = Mathf.Max(0f, regenerationPerSecond);
+        this.fillOnSelection = fillOnSelection;
+        this.fillOnRetry = fillOnRetry;
+        generation++;
+        if (player.Health != null) player.Health.OnDied += InvalidateCasts;
+        RefillAfterSelection();
+        return true;
+    }
+
+    public void Unbind(object owner)
+    {
+        if (!ReferenceEquals(source, owner)) return;
+        if (player.Health != null) player.Health.OnDied -= InvalidateCasts;
+        InvalidateCasts();
+        rules.Clear();
+        basicReward = null;
+        source = null;
+        regenerationPerSecond = 0f;
+        fillOnSelection = fillOnRetry = pendingFill = false;
+    }
+
+    private void InvalidateCasts()
+    {
+        generation++;
+        EndSkillCast();
+    }
+
+    public bool CanUse(SkillData skill)
+    {
+        return !TryRule(skill, out ClassSkillRule rule) || !rule.FullEnergyFinisher
+            || (player.Energy != null && player.Energy.HasOrb && player.Energy.IsFull);
+    }
+
+    public bool AllowsSlot(int slot)
+    {
+        if (!IsLocked || slot == 0 || slot == PlayerActions.HealSkillSlot) return true;
+        foreach (ClassSkillRule rule in rules.Values) if (rule.Slot == slot) return true;
+        return false;
+    }
+
+    public void RefillAfterSelection()
+    {
+        if (IsLocked && fillOnSelection) { pendingFill = true; TryPendingFill(); }
+    }
+
+    public void RefillAfterRetry()
+    {
+        if (IsLocked && fillOnRetry) { pendingFill = true; TryPendingFill(); }
+    }
+
+    private void TryPendingFill()
+    {
+        if (!pendingFill || player == null || player.Health == null || player.Health.IsDead
+            || player.Energy == null || !player.Energy.HasOrb) return;
+        player.Energy.FillEnergy();
+        pendingFill = false;
+    }
+
+    public void Tick(float deltaTime)
+    {
+        if (!IsLocked || player == null || !player.isActiveAndEnabled
+            || player.Health == null || player.Health.IsDead) return;
+        TryPendingFill();
+        if (deltaTime <= 0f || Time.timeScale <= 0f || SceneFader.IsPlayerControlBlocked
+            || player.Energy == null || regenerationPerSecond <= 0f) return;
+        PlayerInput input = player.GetComponent<PlayerInput>();
+        if (input != null && (!input.enabled || input.currentActionMap == null || !input.currentActionMap.enabled)) return;
+        player.Energy.GainEnergy(regenerationPerSecond * deltaTime);
+    }
+
+    public float ResolveEnergyCost(SkillData skill, float fallback)
+    {
+        if (!TryRule(skill, out ClassSkillRule rule)) return fallback;
+        return rule.FullEnergyFinisher && player.Energy != null ? player.Energy.CurrentEnergy : rule.FixedEnergyCost;
+    }
+
+    public string GetEnergyCostLabel(SkillData skill)
+    {
+        return TryRule(skill, out ClassSkillRule rule)
+            ? rule.FullEnergyFinisher ? "전량 (만충 시)" : rule.FixedEnergyCost.ToString("0.#")
+            : skill != null ? skill.GetEnergyCostLabel() : "0";
+    }
+
+    private bool TryRule(SkillData skill, out ClassSkillRule rule)
+    {
+        rule = null;
+        return skill != null && rules.TryGetValue(skill, out rule);
+    }
+
+    public void BeginSkillCast(SkillData skill)
+    {
+        castingSkill = skill;
+        currentCast = TryRule(skill, out ClassSkillRule rule)
+            ? CreateCast(rule.Reward, rule.RewardedHits,
+                rule.CooldownReductionSeconds > 0f ? () => ReduceOtherCooldowns(rule) : null) : null;
+    }
+
+    public void EndSkillCast() { castingSkill = null; currentCast = null; }
+
+    public DamageInfo AttachSkillHit(SkillData skill, DamageInfo damage)
+    {
+        if (castingSkill == skill && currentCast != null) damage.hitContext = currentCast.CreateStrike();
+        return damage;
+    }
+
+    public ClassEnergyCast BeginBasicAttack() => CreateCast(basicReward, 1);
+
+    private void ReduceOtherCooldowns(ClassSkillRule hitRule)
+    {
+        if (player.Skill == null) return;
+        foreach (ClassSkillRule rule in rules.Values)
+            if (rule.Slot != hitRule.Slot && rule.Slot >= 1 && rule.Slot <= 4)
+                player.Skill.ReduceCooldown(rule.Slot, hitRule.CooldownReductionSeconds);
+    }
+
+    private ClassEnergyCast CreateCast(ClassEnergyReward reward, int rewardedHits, Action onFirstHit = null)
+    {
+        if (!IsLocked || ((reward == null || rewardedHits <= 0) && onFirstHit == null)) return null;
+        int castGeneration = generation;
+        return new ClassEnergyCast(player, reward != null ? reward.energyPerHit : 0f,
+            reward != null ? reward.energyPerCastCap : 0f, rewardedHits,
+            () => IsLocked && generation == castGeneration, onFirstHit);
+    }
+}
+
+public sealed class ClassEnergyCast
+{
+    private readonly PlayerActor player;
+    private readonly float perHit, cap;
+    private readonly int maxHits;
+    private readonly Func<bool> isValid;
+    private int hits;
+    private float gained;
+    private bool granting;
+    private bool firstHitConfirmed;
+    private readonly Action onFirstHit;
+
+    public ClassEnergyCast(PlayerActor player, float perHit, float cap, int maxHits, Func<bool> isValid, Action onFirstHit = null)
+    {
+        this.player = player;
+        this.perHit = Mathf.Max(0f, perHit);
+        this.cap = Mathf.Max(0f, cap);
+        this.maxHits = maxHits;
+        this.isValid = isValid;
+        this.onFirstHit = onFirstHit;
+    }
+
+    public AttackHitContext CreateStrike() => new AttackHitContext(RewardHit);
+
+    private void RewardHit()
+    {
+        if (granting || !isValid() || player == null || !player.isActiveAndEnabled
+            || player.Health == null || player.Health.IsDead) return;
+        if (!firstHitConfirmed)
+        {
+            firstHitConfirmed = true;
+            onFirstHit?.Invoke();
+        }
+        if (player.Energy == null || hits >= maxHits || gained >= cap || perHit <= 0f) return;
+        hits++;
+        granting = true;
+        try { gained += player.Energy.GainEnergyCapped(perHit, cap - gained); }
+        finally { granting = false; }
+    }
+}
+}

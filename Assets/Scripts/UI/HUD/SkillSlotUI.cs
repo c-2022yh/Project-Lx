@@ -83,7 +83,11 @@ public class SkillSlotUI : MonoBehaviour
         else
         {
             currentSkill = null;
-            if (player != null) Bind(actionIcon, 0f);
+            if (player != null)
+            {
+                Sprite playerIcon = player.GetActionIcon(slotType);
+                Bind(playerIcon != null ? playerIcon : actionIcon, 0f);
+            }
             else Clear();
         }
     }
@@ -104,5 +108,6 @@ public enum SkillSlotType
     SlotF,
     Attack,
     Jump,
-    Heal
+    Heal,
+    SlotQ
 }

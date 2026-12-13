@@ -13,6 +13,7 @@ public struct DamageInfo
 
     // Null means unparryable. Share this identity across all hitboxes of one attack.
     public AttackParryContext parryContext;
+    public AttackHitContext hitContext;
 
     // Runtime-only hit audio policy, shared by copies of one attack/cast.
     public AttackAudioContext impactAudio;
@@ -43,6 +44,7 @@ public struct DamageInfo
         this.attacker = attacker;
         this.suppressKnockback = false;
         this.parryContext = null;
+        this.hitContext = null;
         this.impactAudio = null;
     }
 

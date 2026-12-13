@@ -58,6 +58,16 @@ public class RelicData : ScriptableObject
     public int Cost => cost;
     public RelicCategory Category => category;
     public IReadOnlyList<RelicEffect> Effects => effects;
+    public bool IsClassRelic
+    {
+        get
+        {
+            if (effects == null) return false;
+            foreach (RelicEffect effect in effects)
+                if (effect != null && effect.IsClassRelic) return true;
+            return false;
+        }
+    }
 
 
 }

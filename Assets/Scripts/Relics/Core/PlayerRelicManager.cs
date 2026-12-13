@@ -116,6 +116,9 @@ public class PlayerRelicManager : MonoBehaviour
         else if (!HasRelic(relic)) reason = "보유하지 않은 유물입니다.";
         else if (IsRelicEquipped(relic)) reason = "이미 장착한 유물입니다.";
         else if (!CanChangeEquipment()) reason = "행동을 마친 뒤 유물을 변경할 수 있습니다.";
+        else if (relic.IsClassRelic && HasEquippedClassRelic()) reason = "클래스 유물은 교체할 수 없습니다.";
+        else if (relic.Category != RelicCategory.Body && GetEquippedRelic(relic.Category) != null
+            && GetEquippedRelic(relic.Category).IsClassRelic) reason = "클래스 유물은 교체할 수 없습니다.";
         else if (relic.Category == RelicCategory.Body)
         {
             if (relic.Cost < 0) reason = "유물 코스트는 음수일 수 없습니다.";
@@ -130,6 +133,13 @@ public class PlayerRelicManager : MonoBehaviour
     }
 
     //제단 조건 없이 스킬·공격·대쉬 등 현재 행동을 마쳤는지 확인
+    private bool HasEquippedClassRelic()
+    {
+        foreach (RelicData relic in equippedRelics)
+            if (relic != null && relic.IsClassRelic) return true;
+        return false;
+    }
+
     private bool CanChangeEquipment()
     {
         if (player == null) return false;
@@ -244,7 +254,7 @@ public class PlayerRelicManager : MonoBehaviour
     //보유는 유지하고 유물 효과와 지급한 스킬만 회수
     public bool UnequipRelic(RelicData relic)
     {
-        if (relic == null || isChangingRelic || isDestroying || !CanChangeEquipment()) return false;
+        if (relic == null || relic.IsClassRelic || isChangingRelic || isDestroying || !CanChangeEquipment()) return false;
         if (!runtimesByRelic.TryGetValue(relic, out List<IRelicRuntime> runtimes)) return false;
         isChangingRelic = true;
         if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)) playerSkill.BeginEquipmentChange();

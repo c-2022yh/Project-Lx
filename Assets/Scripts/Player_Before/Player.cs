@@ -97,7 +97,7 @@ public partial class Player : global::ProjectLx.PlayerRuntime.PlayerActor
 
     void Update()
     {
-
+        ClassSkills.Tick(Time.deltaTime);
     }
     void FixedUpdate()
     {
@@ -308,19 +308,12 @@ public partial class Player : global::ProjectLx.PlayerRuntime.PlayerActor
     public void OnSkill4(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Skill4); }
     public void OnHeal(InputValue value) { if (value.isPressed) global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Heal); }
 
-    //평상시 Q는 각성을 시도하고, 각성 중 Q는 폭주 유물의 초토화를 시도한다.
-    //초토화는 PlayerSkill 내부에서 별도로 실행하므로 X/A/S/D/F 슬롯을 차지하지 않는다.
-    public void OnAwaken(InputValue value)
+    // Keep old input assets and serialized UnityEvent callbacks compatible.
+    public void OnAwaken(InputValue value) => OnSkill5(value);
+    public void OnSkill5(InputValue value)
     {
-        if (SceneFader.IsPlayerControlBlocked || !value.isPressed || Awakening == null || ActionState == null) return;
-
-        if (Awakening.IsAwakened)
-        {
-            Skill?.TryUseAwakeningSkill(this);
-            return;
-        }
-
-        if (ActionState.CanAwakening()) Awakening.TryAwaken(this);
+        if (value.isPressed)
+            global::ProjectLx.PlayerRuntime.PlayerActions.UseSkill(this, global::ProjectLx.PlayerRuntime.PlayerActionId.Skill5);
     }
 
     //public void OnTransformSuper(InputValue value) { if (value.isPressed && ActionState.CanTransform()) currentState?.OnTransformSuper(); }

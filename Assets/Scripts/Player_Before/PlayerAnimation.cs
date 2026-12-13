@@ -16,12 +16,38 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
     [Header("Respawn Animation") ]
     [SerializeField] private string respawnStateName = "Base Layer.Player_Idle";
     private bool hasSkillAnimationParameters;
+    private bool hasLegacySkillAnimationParameters;
+    [Header("Shared Skill Motion")]
+    [SerializeField] private string sharedSkillStateName = "Base Layer.Player_Skill";
+    [Tooltip("A unique placeholder clip used only by the common Skill state.")]
+    [SerializeField] private AnimationClip skillMotionPlaceholder;
+    [System.NonSerialized] private global::ProjectLx.PlayerRuntime.PlayerSkillMotionPlayer skillMotionPlayer;
+    [System.NonSerialized] private SkillMotionProfile warnedMotionProfile;
     private bool hasAwakeningAnimationParameters;
     [SerializeField] private Animator animator;
 
     [Header("Walk To Run Animation")]
     [Tooltip("Seconds of continuous grounded movement in the same direction before the run animation starts.")]
     [SerializeField, Min(0f)] private float runStartDelay = 0.6f;
+    [Header("Airborne Animation")]
+    [Tooltip("Presentation-only grace period for brief ground contact gaps. Physical grounding is unchanged.")]
+    [SerializeField, Min(0f)] private float minimumAirTime = 0.08f;
+    [Tooltip("Minimum downward speed required for the fall animation.")]
+    [SerializeField, Min(0f)] private float minimumFallSpeed = 0.5f;
+    [Tooltip("Seconds of continuous descent before the fall animation can start.")]
+    [SerializeField, Min(0f)] private float fallConfirmationTime = 0.06f;
+    [System.NonSerialized]
+    private global::ProjectLx.PlayerRuntime.PlayerAirborneAnimationState airborneAnimation;
+
+    [Header("Double Jump Animation")]
+    [SerializeField] private string doubleJumpStateName = "Base Layer.Player_DoubleJump";
+    [System.NonSerialized] private bool isDoubleJumpAnimating;
+    [System.NonSerialized] private bool hasDoubleJumpParameter;
+    [System.NonSerialized] private bool warnedMissingDoubleJump;
+    [System.NonSerialized] private bool hasDoubleJumpTrigger;
+    private static readonly int DoubleJump = Animator.StringToHash("DoubleJump");
+    private static readonly int IsDoubleJumping = Animator.StringToHash("IsDoubleJumping");
+
     private float continuousMoveTime;
     private int continuousMoveDirection;
     private bool hasRunningAnimationParameter;
@@ -79,12 +105,15 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
 
     private void OnDisable()
     {
+        skillMotionPlayer?.Dispose();
+        ResetDoubleJumpAnimation();
+        airborneAnimation.Reset();
         ResetRunningAnimation();
         if (playerSkill != null) playerSkill.OnSkillUsed -= HandleSkillUsed;
         ResetAwakeningAnimation();
         if (animator != null && hasSkillAnimationParameters)
         {
-            animator.ResetTrigger(Skill);
+            if (hasLegacySkillAnimationParameters) animator.ResetTrigger(Skill);
             animator.SetBool(IsSkillActive, false);
         }
     }
@@ -116,7 +145,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         float inputX = player.moveInput.x;
         float velocityX = player.rb.linearVelocity.x;
         // Require input and actual movement: holding against a wall must not build up run time.
-        if (!player.isGrounded || !player.ActionState.isNormal || IsDeadNow ||
+        if (!airborneAnimation.IsGrounded || !player.ActionState.isNormal || IsDeadNow ||
             isDashAnimating || Mathf.Abs(inputX) <= 0.01f || Mathf.Abs(velocityX) <= 0.1f ||
             Mathf.Sign(inputX) != Mathf.Sign(velocityX))
         {
@@ -149,7 +178,8 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
             if (parameter.nameHash == Skill && parameter.type == AnimatorControllerParameterType.Trigger) hasTrigger = true;
             if (parameter.nameHash == IsSkillActive && parameter.type == AnimatorControllerParameterType.Bool) hasActive = true;
         }
-        hasSkillAnimationParameters = hasIndex && hasTrigger && hasActive;
+        hasSkillAnimationParameters = hasActive;
+        hasLegacySkillAnimationParameters = hasIndex && hasTrigger && hasActive;
     }
 
     private void CacheAwakeningAnimationParameters()
@@ -163,8 +193,6 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
             if (parameter.nameHash == IsAwakening && parameter.type == AnimatorControllerParameterType.Bool) hasActive = true;
         }
         hasAwakeningAnimationParameters = hasTrigger && hasActive;
-        if (!hasAwakeningAnimationParameters)
-            Debug.LogWarning("Add Animator parameters: Awakening (Trigger), IsAwakening (Bool).", this);
     }
 
     private void ResetAwakeningAnimation()
@@ -191,6 +219,8 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
 
     private void CancelActionAnimation()
     {
+        skillMotionPlayer?.Stop();
+        ResetDoubleJumpAnimation();
         ResetRunningAnimation();
         StopAllCoroutines();
         isDashAnimating = false;
@@ -202,7 +232,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         animator.SetBool(IsDashAnimating, false);
         if (hasSkillAnimationParameters)
         {
-            animator.ResetTrigger(Skill);
+            if (hasLegacySkillAnimationParameters) animator.ResetTrigger(Skill);
             animator.SetBool(IsSkillActive, false);
         }
     }
@@ -229,6 +259,7 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
 
     public void ResetOnRespawn()
     {
+        airborneAnimation.Reset(player != null && player.isGrounded);
         CancelActionAnimation();
         if (animator == null) return;
         foreach (AnimatorControllerParameter parameter in animator.parameters)
@@ -254,15 +285,41 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
 
     private void HandleSkillUsed(SkillData skill)
     {
-        if (skill != null) PlaySkill(skill.animationType);
+        if (skill != null) PlaySkill(skill);
+    }
+
+    public void PlaySkill(SkillData skill)
+    {
+        if (skill == null || animator == null || IsDeadNow || IsHitStunnedNow) return;
+        skillMotionPlayer?.Stop();
+        if (skill.motionProfile != null)
+        {
+            if (skillMotionPlayer == null)
+                skillMotionPlayer = new global::ProjectLx.PlayerRuntime.PlayerSkillMotionPlayer();
+            if (skillMotionPlayer.TryPlay(animator, skillMotionPlaceholder, sharedSkillStateName,
+                skill.motionProfile, out string reason))
+            {
+                ResetRunningAnimation();
+                ResetDoubleJumpAnimation();
+                if (hasLegacySkillAnimationParameters) animator.ResetTrigger(Skill);
+                warnedMotionProfile = null;
+                return;
+            }
+            if (warnedMotionProfile != skill.motionProfile)
+                Debug.LogWarning("Skill motion fallback: " + reason, this);
+            warnedMotionProfile = skill.motionProfile;
+        }
+        PlaySkill(skill.animationType);
     }
 
     public void PlaySkill(SkillAnimationType animationType)
     {
-        if (animator == null || !hasSkillAnimationParameters || IsDeadNow || IsHitStunnedNow) return;
+        if (animator == null || !hasLegacySkillAnimationParameters || IsDeadNow || IsHitStunnedNow) return;
+        skillMotionPlayer?.Stop();
         ResetRunningAnimation();
         animator.ResetTrigger(Skill);
         if (animationType == SkillAnimationType.None) return;
+        ResetDoubleJumpAnimation();
         animator.SetInteger(SkillIndex, (int)animationType);
         animator.SetBool(IsSkillActive, true);
         animator.SetTrigger(Skill);
@@ -271,6 +328,8 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
     public void PlayAwakening()
     {
         if (animator == null || !hasAwakeningAnimationParameters || IsDeadNow || IsHitStunnedNow) return;
+        skillMotionPlayer?.Stop();
+        ResetDoubleJumpAnimation();
         ResetRunningAnimation();
         animator.ResetTrigger(Awakening);
         animator.SetBool(IsAwakening, true);
@@ -280,6 +339,9 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
     private void Update()
     {
         if (animator == null || player == null || player.rb == null || player.ActionState == null) return;
+        airborneAnimation.Step(player.isGrounded, player.rb.linearVelocity.y, Time.deltaTime,
+            minimumAirTime, minimumFallSpeed, fallConfirmationTime);
+        UpdateDoubleJumpAnimation();
         UpdateRunningAnimation();
         bool blocked = IsDeadNow || IsHitStunnedNow;
         if (hasReactionAnimationParameters)
@@ -288,8 +350,8 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
             animator.SetBool(IsHitStunned, !IsDeadNow && IsHitStunnedNow);
         }
         animator.SetFloat(Speed, Mathf.Abs(player.rb.linearVelocity.x));
-        animator.SetBool(IsGrounded, player.isGrounded);
-        animator.SetFloat(VerticalVelocity, player.rb.linearVelocity.y);
+        animator.SetBool(IsGrounded, airborneAnimation.IsGrounded);
+        animator.SetFloat(VerticalVelocity, airborneAnimation.VerticalVelocity);
         animator.SetBool(IsDashing, !blocked && player.ActionState.isDashing);
         animator.SetBool(IsAttacking, !blocked && player.ActionState.isAttacking);
         if (hasAwakeningAnimationParameters)
@@ -302,7 +364,12 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
         {
             bool isSkillActive = !blocked && player.ActionState.isSkillActive;
             animator.SetBool(IsSkillActive, isSkillActive);
-            if (!isSkillActive) animator.ResetTrigger(Skill);
+            if (!isSkillActive)
+            {
+                skillMotionPlayer?.Stop();
+                if (hasLegacySkillAnimationParameters) animator.ResetTrigger(Skill);
+            }
+            else skillMotionPlayer?.Tick(Time.deltaTime);
         }
     }
 
@@ -330,9 +397,54 @@ public partial class PlayerAnimation : global::ProjectLx.PlayerRuntime.PlayerAni
     public void PlayAttack(int index)
     {
         if (animator == null || IsDeadNow || IsHitStunnedNow) return;
+        skillMotionPlayer?.Stop();
+        ResetDoubleJumpAnimation();
         ResetRunningAnimation();
         animator.SetInteger(AttackIndex, index);
         animator.SetTrigger(Attack);
+    }
+
+    public void PlayDoubleJump()
+    {
+        if (animator == null || player == null || player.ActionState == null ||
+            player.isGrounded || !player.ActionState.isNormal || IsDeadNow || IsHitStunnedNow) return;
+        hasDoubleJumpParameter = false;
+        hasDoubleJumpTrigger = false;
+        if (animator.runtimeAnimatorController != null)
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+            {
+                if (parameter.nameHash == IsDoubleJumping && parameter.type == AnimatorControllerParameterType.Bool)
+                    hasDoubleJumpParameter = true;
+                if (parameter.nameHash == DoubleJump && parameter.type == AnimatorControllerParameterType.Trigger)
+                    hasDoubleJumpTrigger = true;
+            }
+        int stateHash = Animator.StringToHash(doubleJumpStateName);
+        if (!hasDoubleJumpParameter || !hasDoubleJumpTrigger || !animator.HasState(0, stateHash))
+        {
+            if (!warnedMissingDoubleJump)
+                Debug.LogWarning("Double jump animation needs DoubleJump (Trigger), IsDoubleJumping (Bool), and state: " + doubleJumpStateName, this);
+            warnedMissingDoubleJump = true;
+            return;
+        }
+        ResetRunningAnimation();
+        isDoubleJumpAnimating = true;
+        animator.SetBool(IsDoubleJumping, true);
+        animator.ResetTrigger(DoubleJump);
+        animator.SetTrigger(DoubleJump);
+    }
+
+    private void UpdateDoubleJumpAnimation()
+    {
+        if (isDoubleJumpAnimating && (player.isGrounded || !player.ActionState.isNormal ||
+            IsDeadNow || IsHitStunnedNow || !animator.GetBool(IsDoubleJumping)))
+            ResetDoubleJumpAnimation();
+    }
+
+    private void ResetDoubleJumpAnimation()
+    {
+        isDoubleJumpAnimating = false;
+        if (animator != null && hasDoubleJumpParameter) animator.SetBool(IsDoubleJumping, false);
+        if (animator != null && hasDoubleJumpTrigger) animator.ResetTrigger(DoubleJump);
     }
     
 

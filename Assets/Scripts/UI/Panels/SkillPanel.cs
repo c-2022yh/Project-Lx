@@ -450,9 +450,9 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
     {
         int heal = ProjectLx.PlayerRuntime.PlayerActions.HealSkillSlot;
         if (skill is VitalConversionSkillData) return EquippedAt(heal) == null ? heal : -1;
-        for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < heal; i++)
+        for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < ProjectLx.PlayerRuntime.PlayerActions.SkillSlotCount; i++)
         {
-            if (EquippedAt(i) == null) return i;
+            if (i != heal && EquippedAt(i) == null) return i;
         }
 
         return -1;
@@ -475,11 +475,26 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
         if (descMeta != null)
         {
             descMeta.text = has
-                ? $"쿨타임 {skill.cooldownTime:0.#}초     소모 기력 {skill.energyCost:0.#}"
+                ? $"쿨타임 {SkillCooldownDuration(skill):0.#}초     소모 기력 {SkillEnergyCostLabel(skill)}"
                 : "";
         }
 
         if (descText != null) descText.text = has ? skill.description : "";
+    }
+
+    private float SkillCooldownDuration(SkillData skill)
+    {
+        var actor = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
+            ? playerSkill.GetPlayerService<global::ProjectLx.PlayerRuntime.PlayerActor>() : null;
+        return actor != null && !(skill is ParrySkillData) && !(skill is VitalConversionSkillData)
+            ? actor.CooldownModifiers.Apply(skill.cooldownTime) : skill.cooldownTime;
+    }
+
+    private string SkillEnergyCostLabel(SkillData skill)
+    {
+        var actor = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
+            ? playerSkill.GetPlayerService<global::ProjectLx.PlayerRuntime.PlayerActor>() : null;
+        return actor != null ? actor.ClassSkills.GetEnergyCostLabel(skill) : skill.GetEnergyCostLabel();
     }
 
     /// <summary>제단 밖이면 안내하고 false. 바꾸는 동작마다 맨 앞에서 부른다.</summary>

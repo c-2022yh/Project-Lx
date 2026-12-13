@@ -6,6 +6,13 @@ using UnityEngine.InputSystem;
 
 public partial class Player
 {
+    public override Sprite GetActionIcon(global::ProjectLx.PlayerRuntime.PlayerActionId action) => action switch
+    {
+        global::ProjectLx.PlayerRuntime.PlayerActionId.Attack => Attack?.AttackIcon,
+        global::ProjectLx.PlayerRuntime.PlayerActionId.Jump => Move?.JumpIcon,
+        _ => null
+    };
+
     protected override Rigidbody2D Read_rb_Core() => rb;
     protected override SpriteRenderer Read_sr_Core() => sr;
     protected override bool Read_isGrounded_Core() => isGrounded;

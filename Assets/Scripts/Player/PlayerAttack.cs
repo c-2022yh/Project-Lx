@@ -10,6 +10,9 @@ using System.Collections;
 public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerAttack
 {
     //공격 패턴(2단계)
+    [SerializeField] private Sprite attackIcon;
+    public Sprite AttackIcon => attackIcon;
+
     [Header("Ground Combo")]
     [SerializeField] private AttackPattern[] groundPatterns;
     [Tooltip("Seconds after attack recovery ends to continue the combo. After this window, the next attack starts at hit 1.")]
@@ -41,6 +44,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
     private Coroutine attackCoroutine;
     [System.NonSerialized]
     private bool attackEffectStarted;
+    [System.NonSerialized] private global::ProjectLx.PlayerRuntime.ClassEnergyCast classEnergyCast;
 
     [System.NonSerialized]
     private Vector3 originLocalPos;
@@ -126,6 +130,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
     private IEnumerator AttackRoutine(AttackPattern pattern, bool isAirAttack, int attackIndex)
     {
         attackEffectStarted = false;
+        classEnergyCast = player.ClassSkills.BeginBasicAttack();
         //상태 진입
         player.ActionState.EnterAttack();
 
@@ -191,6 +196,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
     {
         AttackDamageSpec spec = followUp ? pattern.followUpDamageSpec : pattern.damageSpec;
         DamageInfo damageInfo = DamageInfo.Create(playerStats.Offense, spec, gameObject);
+        if (classEnergyCast != null) damageInfo.hitContext = classEnergyCast.CreateStrike();
         damageInfo.damage *= Mathf.Max(0f, 1f + basicAttackDamageBonus);
         SoundCue impactSound = followUp ? pattern.followUpImpactSound : pattern.impactSound;
         damageInfo.impactAudio = new AttackAudioContext(impactSound, pattern.impactMode, transform, suppressOnKill: true);

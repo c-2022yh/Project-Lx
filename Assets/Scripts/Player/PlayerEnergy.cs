@@ -88,14 +88,25 @@ public partial class PlayerEnergy : global::ProjectLx.PlayerRuntime.PlayerModule
     }
 
     //획득 배율을 적용한 뒤 기력을 최대치 안에서 증가
-    public void GainEnergy(float amount)
+    public void FillEnergy()
     {
-        if (!hasOrb || IsEnergyGainBlocked || amount <= 0f) return;
-        float next = Mathf.Clamp(currentEnergy + amount * Mathf.Max(0f, energyGainMultiplier), 0f, MaxEnergy);
-        if (Mathf.Approximately(currentEnergy, next)) return;
-        currentEnergy = next;
-
+        if (!hasOrb || Mathf.Approximately(currentEnergy, MaxEnergy)) return;
+        currentEnergy = MaxEnergy;
         NotifyEnergyChanged();
+    }
+
+    public void GainEnergy(float amount) => GainEnergyCapped(amount, float.PositiveInfinity);
+
+    public float GainEnergyCapped(float amount, float cap)
+    {
+        if (!hasOrb || IsEnergyGainBlocked || amount <= 0f || cap <= 0f) return 0f;
+        float gained = Mathf.Min(amount * Mathf.Max(0f, energyGainMultiplier), cap);
+        float next = Mathf.Clamp(currentEnergy + gained, 0f, MaxEnergy);
+        if (Mathf.Approximately(currentEnergy, next)) return 0f;
+        gained = next - currentEnergy;
+        currentEnergy = next;
+        NotifyEnergyChanged();
+        return gained;
     }
 
     //유물이 장착되거나 해제될 때 획득 배율의 증감분을 반영

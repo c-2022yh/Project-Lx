@@ -16,8 +16,9 @@ Shader "ProjectLx/Dash Moonlight"
         _AfterglowIntensity ("Afterglow Intensity", Float) = 0.7
         _AlphaPower ("Core Alpha Power", Float) = 1.4
         _CoreWidthPixels ("White Cut Thickness", Float) = 8
-        _EdgeGlow ("White Edge Glow", Float) = 0.65
+        _EdgeGlow ("Edge Glow", Float) = 0.65
         _EdgePixels ("Edge Width", Float) = 2
+        [HDR] _EdgeColor ("Edge Color", Color) = (1,1,1,1)
         _FinishedAt ("Finish Time", Float) = -1
         _EndFlashTime ("End Flash Time", Float) = 0.035
         _EndFlashIntensity ("End Flash Intensity", Float) = 4
@@ -44,6 +45,7 @@ Shader "ProjectLx/Dash Moonlight"
                 float _StartX, _Direction, _Distance, _RevealDistance, _RevealSoftness;
                 float _Age, _TravelTime, _FlashTime, _AfterglowTime, _FlashIntensity, _AfterglowIntensity;
                 float _AlphaPower, _CoreWidthPixels, _EdgeGlow, _EdgePixels, _FinishedAt, _EndFlashTime, _EndFlashIntensity, _EndFadeTime, _EndHoldTime;
+                float4 _EdgeColor;
             CBUFFER_END
             struct Attributes { float3 positionOS:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; float worldX:TEXCOORD1; half4 color:COLOR; };
@@ -91,7 +93,18 @@ Shader "ProjectLx/Dash Moonlight"
                 float neighbor=max(max(SampleInk(input.uv+float2(edgeUV.x,0)),SampleInk(input.uv-float2(edgeUV.x,0))),
                     max(SampleInk(input.uv+float2(0,edgeUV.y)),SampleInk(input.uv-float2(0,edgeUV.y))));
                 float rim=max(0.0,pow(saturate(neighbor),_AlphaPower)-core);
-                return half4(intensity.xxx,(core+rim*_EdgeGlow)*reveal*fade*input.color.a);
+                float edge=rim*_EdgeGlow;
+                float coverage=core+edge;
+                // Carry the tint inside the sprite silhouette so tight meshes can display the border.
+                float2 innerStep=float2(0.0,_MainTex_TexelSize.y*_EdgePixels);
+                float insideInk=min(SampleInk(input.uv+innerStep),SampleInk(input.uv-innerStep));
+                float insideCore=pow(saturate(insideInk),_AlphaPower);
+                float innerRim=saturate((core-insideCore)/max(0.0001,core));
+                float crest=saturate(original.a*ink);
+                float innerTint=innerRim*saturate(_EdgeGlow)*(1.0-0.25*crest);
+                float edgeTint=max(edge/max(0.0001,coverage),innerTint);
+                float3 tint=lerp(float3(1.0,1.0,1.0),_EdgeColor.rgb,edgeTint);
+                return half4(intensity*tint,coverage*reveal*fade*input.color.a);
             }
             ENDHLSL
         }

@@ -295,8 +295,7 @@ public class GameSession : MonoBehaviour
             foreach (SkillData owned in skills.OwnedSkills)
             {
                 if (owned == null || owned.name != names[i]) continue;
-                skills.EquipSkill(slot, owned);
-                break;
+                if (skills.EquipSkill(slot, owned)) break;
             }
         }
 
@@ -307,8 +306,7 @@ public class GameSession : MonoBehaviour
             for (int slot = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; slot < global::ProjectLx.PlayerRuntime.PlayerSkillComponent.SlotCount; slot++)
             {
                 if (skills.GetEquippedSkill(slot) != null) continue;
-                skills.EquipSkill(slot, owned);
-                break;
+                if (skills.EquipSkill(slot, owned)) break;
             }
         }
     }

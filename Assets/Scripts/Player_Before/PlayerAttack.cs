@@ -36,6 +36,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
     private float lastAttackEndTime;
     private Coroutine attackCoroutine;
     private bool attackEffectStarted;
+    [System.NonSerialized] private global::ProjectLx.PlayerRuntime.ClassEnergyCast classEnergyCast;
 
     private Vector3 originLocalPos;
 
@@ -120,6 +121,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
     private IEnumerator AttackRoutine(AttackPattern pattern, bool isAirAttack, int attackIndex)
     {
         attackEffectStarted = false;
+        classEnergyCast = player.ClassSkills.BeginBasicAttack();
         //상태 진입
         player.ActionState.EnterAttack();
 
@@ -185,6 +187,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
     {
         AttackDamageSpec spec = followUp ? pattern.followUpDamageSpec : pattern.damageSpec;
         DamageInfo damageInfo = DamageInfo.Create(playerStats.Offense, spec, gameObject);
+        if (classEnergyCast != null) damageInfo.hitContext = classEnergyCast.CreateStrike();
         damageInfo.damage *= Mathf.Max(0f, 1f + basicAttackDamageBonus);
         SoundCue impactSound = followUp ? pattern.followUpImpactSound : pattern.impactSound;
         damageInfo.impactAudio = new AttackAudioContext(impactSound, pattern.impactMode, transform, suppressOnKill: true);

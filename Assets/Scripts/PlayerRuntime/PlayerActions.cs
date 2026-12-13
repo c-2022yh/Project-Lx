@@ -4,12 +4,13 @@ using UnityEngine.InputSystem;
 namespace ProjectLx.PlayerRuntime
 {
 // Values 0-4 preserve the serialized identities of the original X/A/S/D/F HUD.
-public enum PlayerActionId { Parry = 0, Skill1 = 1, Skill2 = 2, Skill3 = 3, Skill4 = 4, Attack = 5, Jump = 6, Heal = 7 }
+public enum PlayerActionId { Parry = 0, Skill1 = 1, Skill2 = 2, Skill3 = 3, Skill4 = 4, Attack = 5, Jump = 6, Heal = 7, Skill5 = 8 }
 
 /// <summary>Action identity is independent of both the assigned skill and the user's key.</summary>
 public static class PlayerActions
 {
-    public const int SkillSlotCount = 6;
+    public const int SkillSlotCount = 7;
+    public const int FifthSkillSlot = 6;
     public const int HealSkillSlot = 5;
 
     public static string GetName(PlayerActionId action) => action.ToString();
@@ -19,18 +20,18 @@ public static class PlayerActions
         PlayerActionId.Skill1 => "A", PlayerActionId.Skill2 => "S",
         PlayerActionId.Skill3 => "D", PlayerActionId.Skill4 => "F",
         PlayerActionId.Attack => "Z", PlayerActionId.Parry => "X",
-        PlayerActionId.Jump => "C", PlayerActionId.Heal => "V", _ => string.Empty
+        PlayerActionId.Skill5 => "Q", PlayerActionId.Jump => "C", PlayerActionId.Heal => "V", _ => string.Empty
     };
 
     public static int GetSkillSlot(PlayerActionId action) => action switch
     {
         PlayerActionId.Parry => 0, PlayerActionId.Skill1 => 1,
         PlayerActionId.Skill2 => 2, PlayerActionId.Skill3 => 3,
-        PlayerActionId.Skill4 => 4, PlayerActionId.Heal => HealSkillSlot, _ => -1
+        PlayerActionId.Skill4 => 4, PlayerActionId.Skill5 => FifthSkillSlot, PlayerActionId.Heal => HealSkillSlot, _ => -1
     };
 
     public static PlayerActionId FromSkillSlot(int slot) => slot == HealSkillSlot
-        ? PlayerActionId.Heal : (PlayerActionId)slot;
+        ? PlayerActionId.Heal : slot == FifthSkillSlot ? PlayerActionId.Skill5 : (PlayerActionId)slot;
 
     public static InputAction FindInputAction(InputActionAsset asset, PlayerActionId action)
     {
@@ -43,7 +44,7 @@ public static class PlayerActions
         {
             PlayerActionId.Parry => "SkillX", PlayerActionId.Skill1 => "SkillA",
             PlayerActionId.Skill2 => "SkillS", PlayerActionId.Skill3 => "SkillD",
-            PlayerActionId.Skill4 => "SkillF", _ => null
+            PlayerActionId.Skill4 => "SkillF", PlayerActionId.Skill5 => "Awaken", _ => null
         };
         return legacy == null ? null : asset.FindAction("Player/" + legacy, false) ?? asset.FindAction(legacy, false);
     }

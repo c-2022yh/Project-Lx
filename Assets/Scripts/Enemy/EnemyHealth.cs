@@ -168,7 +168,9 @@ public class EnemyHealth : MonoBehaviour
                 enemyStats.Defense.durability
             );
 
+        float healthBeforeHit = currentHp;
         currentHp = Mathf.Max(0f, currentHp - finalDamage);
+        if (currentHp < healthBeforeHit) damageInfo.hitContext?.ConfirmDamageApplied();
 
 
         if (finalDamage > 0f) damageInfo.impactAudio?.OnDamageApplied(transform, isLethal: currentHp <= 0f);

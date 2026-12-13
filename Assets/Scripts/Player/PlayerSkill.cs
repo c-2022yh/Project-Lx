@@ -7,7 +7,7 @@ using UnityEngine;
 [System.Serializable]
 public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule, global::ProjectLx.PlayerRuntime.IPlayerSkill
 {
-    [Header("Equipped Skills - 0:Common, 1-4:Class Skills, 5:Heal")]
+    [Header("Equipped Skills - 0:Common, 1-4:Class Skills, 5:Heal, 6:Q Skill")]
     public SkillData[] equippedSkills = new SkillData[SlotCount];
 
     [Header("Starting Skills - Test")]
@@ -47,16 +47,9 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     private bool skillsChanged;
     private readonly bool[] cooldownChanged = new bool[SlotCount];
 
-    [System.NonSerialized]
-    private ScorchedEarthSkillData awakeningSkill;
-    [System.NonSerialized]
-    private bool awakeningSkillAvailable;
-    [System.NonSerialized]
-    private Coroutine awakeningSkillRoutine;
-    [System.NonSerialized]
-    private ScorchedEarthBarrage activeBarrage;
 
     public const int SlotCount = global::ProjectLx.PlayerRuntime.PlayerActions.SkillSlotCount;
+    public const int FifthSkillSlot = global::ProjectLx.PlayerRuntime.PlayerActions.FifthSkillSlot;
     public const int HealSlot = global::ProjectLx.PlayerRuntime.PlayerActions.HealSkillSlot;
     public const int ExclusiveSlot = 0;
     public const int FirstNormalSlot = 1;
@@ -72,9 +65,9 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     }
 
     public SkillData ExclusiveSkill => exclusiveSkill;
-    public bool IsUsingSkill => activeSkill != null || awakeningSkillRoutine != null;
-    // One-use awakening entitlement, independent of temporary action/input locks.
-    public bool HasAwakeningSkillCharge => awakeningSkill != null && awakeningSkillAvailable;
+    public bool IsUsingSkill => activeSkill != null;
+    // Retained for existing HUD/relic adapters; awakening is no longer a gameplay action.
+    public bool HasAwakeningSkillCharge => false;
 
     public event Action OnSkillsChanged;
     public event Action<SkillData> OnSkillUsed;
@@ -142,7 +135,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     public SkillData GetEquippedSkill(int slotIndex)
     {
         Initialize();
-        if (!IsValidSlot(slotIndex)) return null;
+        if (!IsValidSlot(slotIndex) || (player != null && !player.ClassSkills.AllowsSlot(slotIndex))) return null;
         return slotIndex == ExclusiveSlot ? commonParrySkill : equippedSkills[slotIndex];
     }
 
@@ -199,6 +192,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     private void TryAutoEquipSkill(SkillData skill)
     {
         if (IsSkillEquipped(skill)) return;
+        if (player != null && player.ClassSkills.IsLocked && !(skill is VitalConversionSkillData)) return;
         if (skill is VitalConversionSkillData)
         {
             if (equippedSkills[HealSlot] == null)
@@ -208,8 +202,9 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
             }
             return;
         }
-        for (int i = FirstNormalSlot; i < HealSlot; i++)
+        for (int i = FirstNormalSlot; i < SlotCount; i++)
         {
+            if (i == HealSlot) continue;
             if (equippedSkills[i] != null) continue;
             equippedSkills[i] = skill;
             NotifyCooldown(i);
@@ -273,6 +268,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         reason = null;
         if (!IsValidSlot(slotIndex)) reason = "잘못된 스킬 슬롯입니다.";
         else if (slotIndex == ExclusiveSlot) reason = "공통 패링 슬롯은 변경할 수 없습니다.";
+        else if (player != null && player.ClassSkills.IsLocked && slotIndex != HealSlot) reason = "클래스 스킬은 변경할 수 없습니다.";
         else if (skill == null) reason = "스킬이 없습니다.";
         else if ((slotIndex == HealSlot) != (skill is VitalConversionSkillData))
             reason = "회복 스킬은 회복 행동 슬롯에 장착해야 합니다.";
@@ -302,6 +298,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     {
         Initialize();
         if (!IsValidSlot(slotIndex) || slotIndex == ExclusiveSlot) return false;
+        if (player != null && player.ClassSkills.IsLocked && slotIndex != HealSlot) return false;
         if (isChangingEquipment || IsUsingSkill || equippedSkills[slotIndex] == null) return false;
         ClearSlot(slotIndex);
         NotifySkillsChanged();
@@ -365,6 +362,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         if (snapshot == null || snapshot.Length < HealSlot || snapshot.Length > SlotCount) return;
         for (int i = FirstNormalSlot; i < SlotCount; i++)
         {
+            if (player != null && player.ClassSkills.IsLocked && i != HealSlot) continue;
             equippedSkills[i] = i < snapshot.Length && snapshot[i] != null && ownedSkills.Contains(snapshot[i]) ? snapshot[i] : null;
         }
         MoveHealToRecoverySlot();
@@ -397,7 +395,14 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     public float GetCooldownDuration(SkillData skill)
     {
         if (skill == null) return 0f;
-        return cooldownDurations.TryGetValue(skill, out float duration) ? duration : skill.cooldownTime;
+        return cooldownDurations.TryGetValue(skill, out float duration) ? duration : GetModifiedCooldown(skill, skill.cooldownTime);
+    }
+
+    private float GetModifiedCooldown(SkillData skill, float duration)
+    {
+        int slot = GetEquippedSlot(skill);
+        return player != null && slot >= FirstNormalSlot && slot != HealSlot
+            ? player.CooldownModifiers.Apply(duration) : Mathf.Max(0f, duration);
     }
 
     //해당 슬롯 스킬의 쿨타임이 남아 있는지 확인
@@ -417,6 +422,15 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
     }
 
     //현재 슬롯 스킬의 쿨타임을 명시적으로 초기화
+    public void ReduceCooldown(int slotIndex, float seconds)
+    {
+        if (seconds <= 0f) return;
+        SkillData skill = GetEquippedSkill(slotIndex);
+        if (skill == null || !cooldownEnds.TryGetValue(skill, out float end) || end <= Time.time) return;
+        cooldownEnds[skill] = Mathf.Max(Time.time, end - seconds);
+        NotifyCooldown(slotIndex);
+    }
+
     public void ResetCooldown(int slotIndex)
     {
         SkillData skill = GetEquippedSkill(slotIndex);
@@ -444,6 +458,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         if (p == null || p != player || !IsValidSlot(slotIndex) || IsUsingSkill) return;
         if (!p.isActiveAndEnabled || p.Health == null || p.Health.IsDead
             || SceneFader.IsPlayerControlBlocked || Time.timeScale <= 0f) return;
+        if (!p.ClassSkills.AllowsSlot(slotIndex)) return;
         if (isChangingEquipment || !p.ActionState.CanSkill() || IsOnCooldown(slotIndex)) return;
         SkillData skill = GetEquippedSkill(slotIndex);
         if (!HasSkill(skill) || !skill.CanUse(p)) return;
@@ -461,6 +476,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         skill.ApplyStartMovement(p);
         try
         {
+            p.ClassSkills.BeginSkillCast(skill);
             if (skill is ParrySkillData)
             {
                 p.Parry.Begin(skill.activeTime);
@@ -484,21 +500,20 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
 
     private void ClearRunningSkill()
     {
+        if (player != null) player.ClassSkills.EndSkillCast();
         if (activeSkill is ParrySkillData && player != null) player.Parry.End();
         activeAudio?.Finish(false);
         activeAudio = null;
         activeSkill = null;
         skillCoroutine = null;
-        awakeningSkillRoutine = null;
         activeSlotIndex = -1;
-        activeBarrage = null;
     }
 
     private void FinishSkill(Player p, SkillData skill, int slotIndex)
     {
         if (p != null && p.ActionState.isSkillActive) p.ActionState.EnterNormal();
-        if (skill is ParrySkillData || slotIndex < 0) return; // Awakening Q retains its existing once-per-awakening rule.
-        float duration = Mathf.Max(0f, skill.GetCooldownAfterCast(p));
+        if (skill is ParrySkillData || slotIndex < 0) return; // Parry starts its cooldown on input.
+        float duration = GetModifiedCooldown(skill, skill.GetCooldownAfterCast(p));
         cooldownDurations[skill] = duration;
         cooldownEnds[skill] = Time.time + duration;
         NotifyCooldown(slotIndex);
@@ -510,85 +525,19 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerModule,
         SkillData skill = activeSkill;
         int slotIndex = activeSlotIndex;
         Coroutine normalRoutine = skillCoroutine;
-        Coroutine awakeningRoutine = awakeningSkillRoutine;
-        ScorchedEarthBarrage barrage = activeBarrage;
         activeAudio?.Finish(true);
         // Detach first: coroutine finalizers must not finish this cast a second time.
         ClearRunningSkill();
         if (normalRoutine != null) StopCoroutine(normalRoutine);
-        if (awakeningRoutine != null) StopCoroutine(awakeningRoutine);
-        if (barrage != null) barrage.Cancel();
         skill.OnCastCancelled(player);
         FinishSkill(player, skill, slotIndex);
     }
 
-    //폭주의 Q 스킬을 일반 슬롯과 별도로 등록
-    public bool RegisterAwakeningSkill(ScorchedEarthSkillData skill)
-    {
-        if (skill == null || (awakeningSkill != null && awakeningSkill != skill))
-        {
-            return false;
-        }
-        awakeningSkill = skill;
-        awakeningSkillAvailable = false;
-        return true;
-    }
-
-    //등록된 Q 스킬을 해제하고 진행 중인 Q 판정 정리
-    public void UnregisterAwakeningSkill(ScorchedEarthSkillData expectedSkill)
-    {
-        if (awakeningSkill != expectedSkill) return;
-        awakeningSkillAvailable = false;
-        awakeningSkill = null;
-        if (awakeningSkillRoutine != null) CancelCurrentSkill();
-    }
-
-    //각성 시작·종료에 따라 Q 스킬의 1회 사용권 설정
-    public void SetAwakeningSkillAvailable(bool available)
-    {
-        awakeningSkillAvailable = awakeningSkill != null && available;
-    }
-
-    //Q 스킬의 피해를 확정해 실행한다. 각성은 전탄 명중·소멸 또는 취소 시 종료한다.
-    public bool TryUseAwakeningSkill(Player p)
-    {
-        Initialize();
-        if (p == null || p != player || isChangingEquipment || activeSkill != null || awakeningSkill == null || !awakeningSkillAvailable) return false;
-        if (awakeningSkillRoutine != null || !awakeningSkill.CanUse(p)) return false;
-
-        ScorchedEarthSkillData skill = awakeningSkill;
-        ScorchedEarthSkillData.PreparedDamage damageInfo = skill.PrepareDamage(p);
-        if (!skill.TryPayCost(p)) return false;
-        awakeningSkillAvailable = false;
-        awakeningSkillRoutine = StartCoroutine(AwakeningSkillRoutine(p, skill, damageInfo));
-
-        return true;
-    }
-
-    //Q 스킬을 실행하고 행동 상태 복구
-    private IEnumerator AwakeningSkillRoutine(Player p, ScorchedEarthSkillData skill, ScorchedEarthSkillData.PreparedDamage damageInfo)
-    {
-        activeSkill = skill;
-        activeAudio = new SkillAudioSession(skill.audio, p.transform);
-        activeSlotIndex = -1;
-        p.ActionState.EnterSkill(true);
-        p.Awakening.BeginFinisher();
-        try
-        {
-            OnSkillUsed?.Invoke(skill);
-            activeBarrage = skill.CreateBarrage(p, damageInfo);
-            yield return skill.ExecuteWithTiming(p, activeBarrage.Process());
-        }
-        finally
-        {
-            if (activeSkill == skill)
-            {
-                if (activeBarrage != null) activeBarrage.Cancel();
-                ClearRunningSkill();
-                FinishSkill(p, skill, -1);
-            }
-        }
-    }
+    // Compatibility surface for existing relic/HUD references. No awakening cast can start.
+    public bool RegisterAwakeningSkill(ScorchedEarthSkillData skill) => false;
+    public void UnregisterAwakeningSkill(ScorchedEarthSkillData expectedSkill) { }
+    public void SetAwakeningSkillAvailable(bool available) { }
+    public bool TryUseAwakeningSkill(Player p) => false;
 
     internal override void ModuleOnDisable() { CancelCurrentSkill(); }
 

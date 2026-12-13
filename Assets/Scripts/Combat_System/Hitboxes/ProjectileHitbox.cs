@@ -4,6 +4,10 @@ using UnityEngine;
 //투사체에 들어갈 스크립트
 public class ProjectileHitbox : MonoBehaviour
 {
+    [Header("Enemy Hit Effects")]
+    [SerializeField] private GameObject hitEffectPrefab;
+    [SerializeField] private GameObject criticalHitEffectPrefab;
+
     private float dir;              //방향
     private float speed;            //속도   
     private float maxDistance;      //사거리
@@ -126,11 +130,16 @@ public class ProjectileHitbox : MonoBehaviour
         //같은 대상은 이 히트박스에 한 번만 피격
         if (!hitTargets.Add(target)) return;
 
+        GameObject effect = damageInfo.isCritical && criticalHitEffectPrefab != null
+            ? criticalHitEffectPrefab : hitEffectPrefab;
+        Vector2 impactPosition = effect != null ? other.ClosestPoint(transform.position) : default;
+
         //피해 정보 전달
         target.TakeDamage(damageInfo, new Vector2(dir, 0f));
 
         //히트스탑·카메라 흔들림
         CombatFeedback.OnPlayerHit(target, dir, damageInfo.isCritical);
+        if (effect != null) Instantiate(effect, impactPosition, Quaternion.identity);
 
 
         //맞으면 삭제

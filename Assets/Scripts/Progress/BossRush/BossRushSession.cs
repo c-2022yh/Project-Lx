@@ -135,7 +135,7 @@ public sealed class BossRushSession : MonoBehaviour
 
     public bool SelectClass(RelicData relic, PlayerActor player)
     {
-        if (changing || loadout == null || Progress.Phase != BossRushPhase.ChoosingClass
+        if (SelectedClass != null || changing || loadout == null || Progress.Phase != BossRushPhase.ChoosingClass
             || player != Player || !CanChangeLoadout() || relic == null
             || Array.IndexOf(classes ?? Array.Empty<RelicData>(), relic) < 0) return false;
         changing = true;
@@ -144,6 +144,7 @@ public sealed class BossRushSession : MonoBehaviour
             if (!loadout.Apply(relic, Player)) return false;
             SelectedClass = relic;
             if (Player.Energy != null && !Player.Energy.HasOrb) Player.Energy.AcquireOrb();
+            Player.ClassSkills.RefillAfterSelection();
             Progress.ConfirmClass();
             OnChanged?.Invoke();
             return true;
@@ -274,6 +275,7 @@ public sealed class BossRushSession : MonoBehaviour
         if (Player == null) yield break;
         PlacePlayer();
         Player.Health.RestoreHealthOnRespawn();
+        Player.ClassSkills.RefillAfterRetry();
         ResetSkillCooldowns();
         if (Player.ActionState != null) Player.ActionState.RespawnToNormal();
         if (Player.Animation != null) Player.Animation.ResetOnRespawn();

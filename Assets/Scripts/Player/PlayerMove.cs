@@ -24,6 +24,8 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
 
     //점프 세팅
     [Header("Jump Settings")]
+    [SerializeField] private Sprite jumpIcon;
+    public Sprite JumpIcon => jumpIcon;
     public float jumpForce = 15f;
     public float jumpCooldown = 0.4f;
     [System.NonSerialized]
@@ -354,6 +356,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
         //(지상:코요태 vs 공중)
         bool isCoyoteValid = (Time.time - lastGroundedTime <= coyoteTime);
         bool shouldJump = false;
+        bool isAirJump = false;
 
         //지상 점프 or 코요태 타임 중
         if ((player.isGrounded || isCoyoteValid) && Time.time >= lastJumpTime + jumpCooldown)
@@ -366,6 +369,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
         {
             remainingAirJumps--;
             shouldJump = true;
+            isAirJump = true;
         }
 
 
@@ -377,6 +381,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
 
             player.rb.linearVelocity = new Vector2(player.rb.linearVelocity.x, jumpForce );
             player.NotifyJumpStarted();
+            if (isAirJump) player.Animation?.PlayDoubleJump();
             PlayMovementSound(jumpSound);
         }
     }

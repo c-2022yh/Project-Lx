@@ -68,7 +68,8 @@ public sealed class PlayerActionBindings : MonoBehaviour
         if (action == null) return "—";
         int index = FindBinding(action, false);
         if (index < 0 || string.IsNullOrEmpty(action.bindings[index].effectivePath)) return "—";
-        return action.GetBindingDisplayString(index).ToUpperInvariant();
+        return action.GetBindingDisplayString(index, InputBinding.DisplayStringOptions.DontIncludeInteractions)
+            .ToUpperInvariant();
     }
 
     private int FindBinding(InputAction action, bool keyboardOnly)
@@ -94,7 +95,7 @@ public sealed class PlayerActionBindings : MonoBehaviour
         return fallback;
     }
 
-    /// <summary>Settings UI can call this for any of the eight actions. Conflicts are rejected.</summary>
+    /// <summary>Settings UI can call this for any gameplay action. Conflicts are rejected.</summary>
     public bool TryRebind(PlayerActionId id, string keyboardPath, out string reason)
     {
         RefreshAsset();

@@ -94,7 +94,9 @@ public interface IPlayerEnergy : IPlayerService
     EnergyOrb CurrentOrb { get; }
     bool IsEnergyGainBlocked { get; }
     void AcquireOrb();
+    void FillEnergy();
     void GainEnergy(float amount);
+    float GainEnergyCapped(float amount, float cap);
     void ModifyEnergyGainMultiplier(float bonus);
     bool HasEnergy(float requiredEnergy);
     void SetMaxEnergy(float newMaxEnergy);
@@ -210,6 +212,7 @@ public interface IPlayerSkill : IPlayerService
     float GetCooldownDuration(SkillData skill);
     bool IsOnCooldown(int slotIndex);
     void ResetCooldown(int slotIndex);
+    void ReduceCooldown(int slotIndex, float seconds);
     void ExecuteSkillX(global::ProjectLx.PlayerRuntime.PlayerActor p);
     void ExecuteSkillA(global::ProjectLx.PlayerRuntime.PlayerActor p);
     void ExecuteSkillS(global::ProjectLx.PlayerRuntime.PlayerActor p);

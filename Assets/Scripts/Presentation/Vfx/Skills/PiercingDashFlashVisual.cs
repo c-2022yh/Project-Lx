@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>White flash presentation; never moves the player or changes the attack hitbox.</summary>
+/// <summary>Dash flash and trail presentation.</summary>
 public sealed class PiercingDashFlashVisual : MonoBehaviour
 {
     [Header("Materials")]
@@ -18,6 +18,12 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
     [SerializeField, Min(0.01f)] private float rayLength = 0.8f;
     [SerializeField, Min(0.005f)] private float rayWidth = 0.055f;
 
+    [Header("Departure Afterimage")]
+    [SerializeField] private bool enableDepartureAfterimage;
+    [SerializeField, Min(0.01f)] private float departureAfterimageDuration = 0.30f;
+    [SerializeField, Range(0f, 1f)] private float departureAfterimageOpacity = 0.75f;
+    [SerializeField, ColorUsage(false, true)] private Color departureAfterimageColor = new(2f, 0.16f, 0.26f, 1f);
+
     [Header("Original Trail Flash")]
     [Tooltip("Optional original sprite frames for the bright and fading phases.")]
     [SerializeField] private Sprite openingTrailSprite;
@@ -32,15 +38,22 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
     [SerializeField, Min(0f)] private float trailCoreWidthPixels = 8f;
     [SerializeField, Min(0f)] private float trailEdgeGlow = 0.65f;
     [SerializeField, Min(0.5f)] private float trailEdgePixels = 2f;
+    [SerializeField, ColorUsage(false, true)] private Color trailEdgeColor = Color.white;
     [SerializeField, Min(0.01f)] private float finishFlashDuration = 0.035f;
     [SerializeField, Min(0f)] private float finishFlashIntensity = 4f;
     [SerializeField, Min(0f)] private float finishHoldDuration = 0.04f;
     [SerializeField, Min(0.01f)] private float slashFadeDuration = 0.11f;
+    [Tooltip("Keep a visual-only copy so the trail can fade after its source prefab is destroyed.")]
+    [SerializeField] private bool retainTrailAfterDash;
 
     [Header("One Shot Light Shards")]
     [Tooltip("Maximum shards for a full-length dash; shorter paths emit proportionally fewer.")]
     [SerializeField, Range(0, 64)] private int shardCount = 24;
     [SerializeField, Min(0.01f)] private float shardSize = 0.09f;
+    [SerializeField] private bool useShardSizeRange;
+    [SerializeField] private Vector2 shardSizeRange = new(0.16f, 0.30f);
+    [SerializeField, ColorUsage(false, true)] private Color shardColor = Color.white;
+    [SerializeField] private bool emitShardsAlongTravel;
     [SerializeField, Min(0f)] private float shardSpreadHeight = 0.3f;
     [Tooltip("Total upward rise of the diagonal slash, in world units. Match the main sprite.")]
     [SerializeField] private float shardPathRise = 1.1f;
@@ -52,6 +65,8 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
     private global::ProjectLx.PlayerRuntime.PlayerActor owner;
     private SpriteRenderer trail;
     private SpriteRenderer outline;
+    private SpriteRenderer departureAfterimage;
+    private SpriteRenderer retainedTrail;
     private LineRenderer[] rays;
     private ParticleSystem shards;
     private MaterialPropertyBlock properties;
@@ -106,6 +121,8 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
         }
         if (owner.sr != null)
         {
+            if (enableDepartureAfterimage && owner.sr.enabled && owner.sr.sprite != null)
+                CaptureDepartureAfterimage(owner.sr);
             var child = new GameObject("Dash Pure White Player Outline");
             child.layer = owner.sr.gameObject.layer;
             child.transform.SetParent(owner.sr.transform, false);
@@ -138,20 +155,72 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
         travelling = false;
         completed = true;
         finishedAt = age;
-        EmitFinishShards();
-        lifetime = age + Mathf.Max(shardLifetime, finishHoldDuration + slashFadeDuration) + 0.03f;
+        if (retainTrailAfterDash && trail != null && trail.sprite != null && RevealedDistance > 0f)
+        {
+            retainedTrail = CaptureSprite(trail, "Dash Lingering Slash");
+            trail.enabled = false;
+            trail = retainedTrail;
+        }
+        EmitRevealedShards();
+        SetRemainingLifetime(Mathf.Max(shardLifetime, finishHoldDuration + slashFadeDuration));
         Draw();
     }
 
     public void CancelTravel()
     {
         if (!travelling) return;
-        // A cancelled dash fades only its committed cut; completion shards must not fire.
+        // Fade the committed cut and let any already emitted shards finish.
         AdvanceReveal();
         travelling = false;
         finishedAt = age;
-        lifetime = age + slashFadeDuration + 0.03f;
+        SetRemainingLifetime(emittedShards > 0 ? Mathf.Max(slashFadeDuration, shardLifetime) : slashFadeDuration);
         Draw();
+    }
+
+    private void SetRemainingLifetime(float effectDuration)
+    {
+        lifetime = age + effectDuration + 0.03f;
+        if (departureAfterimage != null) lifetime = Mathf.Max(lifetime, departureAfterimageDuration);
+    }
+
+    private void CaptureDepartureAfterimage(SpriteRenderer source)
+    {
+        departureAfterimage = CaptureSprite(source, "Dash Departure Afterimage");
+        Vector3 scale = departureAfterimage.transform.localScale;
+        if (source.flipX) scale.x = -scale.x;
+        if (source.flipY) scale.y = -scale.y;
+        departureAfterimage.transform.localScale = scale;
+        departureAfterimage.flipX = false;
+        departureAfterimage.flipY = false;
+        departureAfterimage.sharedMaterial = starlightMaterial;
+        departureAfterimage.sortingOrder = source.sortingOrder - 1;
+        lifetime = Mathf.Max(lifetime, departureAfterimageDuration);
+
+        Texture2D texture = source.sprite.texture;
+        departureAfterimage.GetPropertyBlock(properties);
+        properties.SetTexture("_MainTex", texture);
+        properties.SetVector("_MainTex_TexelSize", new Vector4(1f / texture.width, 1f / texture.height, texture.width, texture.height));
+        properties.SetFloat("_EdgePixels", outlinePixels);
+        departureAfterimage.SetPropertyBlock(properties);
+    }
+
+    private static SpriteRenderer CaptureSprite(SpriteRenderer source, string objectName)
+    {
+        var snapshot = new GameObject(objectName) { layer = source.gameObject.layer };
+        snapshot.transform.SetPositionAndRotation(source.transform.position, source.transform.rotation);
+        snapshot.transform.localScale = source.transform.lossyScale;
+        var renderer = snapshot.AddComponent<SpriteRenderer>();
+        renderer.sprite = source.sprite;
+        renderer.color = source.color;
+        renderer.flipX = source.flipX;
+        renderer.flipY = source.flipY;
+        renderer.drawMode = source.drawMode;
+        renderer.size = source.size;
+        renderer.maskInteraction = source.maskInteraction;
+        renderer.sortingLayerID = source.sortingLayerID;
+        renderer.sortingOrder = source.sortingOrder;
+        renderer.sharedMaterial = source.sharedMaterial;
+        return renderer;
     }
 
     private void AdvanceReveal()
@@ -160,20 +229,24 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
         RevealedDistance = Mathf.Max(RevealedDistance, Mathf.Clamp((owner.transform.position.x - playerStartX) * direction, 0f, distance));
     }
 
-    private void EmitFinishShards()
+    private void EmitRevealedShards()
     {
         int count = distance > 0.001f ? Mathf.FloorToInt(shardBudget * RevealedDistance / distance) : 0;
-        for (int i = 0; i < count; i++)
+        int spacingCount = emitShardsAlongTravel ? shardBudget : count;
+        float spacingDistance = emitShardsAlongTravel ? distance : RevealedDistance;
+        for (int i = emittedShards; i < count; i++)
         {
-            float along = RevealedDistance * (i + 0.5f) / Mathf.Max(1, count);
-            float angle = (i + Random.value * 0.6f) * Mathf.PI * 2f / Mathf.Max(1, count);
+            float along = spacingDistance * (i + 0.5f) / spacingCount;
+            float angle = (i + Random.value * 0.6f) * Mathf.PI * 2f / spacingCount;
             Vector3 velocity = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * shardSpeed * Random.Range(0.65f, 1.2f);
             var emit = new ParticleSystem.EmitParams
             {
                 position = start + new Vector3(direction * along, shardPathRise * (along / distance - 0.5f) + Random.Range(-shardSpreadHeight, shardSpreadHeight), 0f),
                 velocity = velocity,
                 rotation = Random.Range(-180f, 180f),
-                startSize = shardSize * Random.Range(0.65f, 1.2f)
+                startSize = useShardSizeRange
+                    ? Random.Range(shardSizeRange.x, shardSizeRange.y)
+                    : shardSize * Random.Range(0.65f, 1.2f)
             };
             shards.Emit(emit, 1);
             emittedShards++;
@@ -182,7 +255,7 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
 
     private ParticleSystem CreateShards()
     {
-        var child = new GameObject("Dash White Shards (One Shot)");
+        var child = new GameObject("Dash Trail Shards");
         child.layer = gameObject.layer;
         child.transform.SetParent(transform, false);
         var ps = child.AddComponent<ParticleSystem>();
@@ -199,7 +272,7 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
         var shape = ps.shape; shape.enabled = false;
         var color = ps.colorOverLifetime; color.enabled = true;
         var gradient = new Gradient();
-        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+        gradient.SetKeys(new[] { new GradientColorKey(shardColor, 0f), new GradientColorKey(shardColor, 1f) },
             new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.8f, 0.3f), new GradientAlphaKey(0f, 1f) });
         color.color = gradient;
         var size = ps.sizeOverLifetime; size.enabled = true;
@@ -229,12 +302,18 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
         if (properties == null) return;
         transform.position = start;
         AdvanceReveal();
+        if (travelling && emitShardsAlongTravel) EmitRevealedShards();
         Draw();
     }
 
     private void Draw()
     {
         float flash = Mathf.Pow(Mathf.Clamp01(1f - age / flashDuration), 1.5f);
+        if (departureAfterimage != null)
+        {
+            float remaining = Mathf.Clamp01(1f - age / departureAfterimageDuration);
+            SetLight(departureAfterimage, 3, departureAfterimageOpacity * remaining, departureAfterimageColor);
+        }
         if (outline != null && owner != null && owner.sr != null)
         {
             SpriteRenderer source = owner.sr;
@@ -293,6 +372,7 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
         properties.SetFloat("_CoreWidthPixels", trailCoreWidthPixels);
         properties.SetFloat("_EdgeGlow", trailEdgeGlow);
         properties.SetFloat("_EdgePixels", trailEdgePixels);
+        properties.SetColor("_EdgeColor", trailEdgeColor);
         properties.SetFloat("_FinishedAt", finishedAt);
         properties.SetFloat("_EndFlashTime", finishFlashDuration);
         properties.SetFloat("_EndFlashIntensity", completed ? finishFlashIntensity : 0f);
@@ -301,11 +381,11 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
         trail.SetPropertyBlock(properties);
     }
 
-    private void SetLight(Renderer renderer, int shape, float opacity)
+    private void SetLight(Renderer renderer, int shape, float opacity, Color? tint = null)
     {
         renderer.GetPropertyBlock(properties);
         properties.SetFloat("_Shape", shape);
-        properties.SetColor("_Tint", new Color(2f, 2f, 2f, 1f));
+        properties.SetColor("_Tint", tint ?? new Color(2f, 2f, 2f, 1f));
         properties.SetFloat("_Opacity", opacity);
         renderer.SetPropertyBlock(properties);
     }
@@ -313,5 +393,7 @@ public sealed class PiercingDashFlashVisual : MonoBehaviour
     private void OnDestroy()
     {
         if (outline != null) Destroy(outline.gameObject);
+        if (departureAfterimage != null) Destroy(departureAfterimage.gameObject);
+        if (retainedTrail != null) Destroy(retainedTrail.gameObject);
     }
 }

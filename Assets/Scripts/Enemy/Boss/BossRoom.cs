@@ -439,7 +439,8 @@ public class BossRoom : MonoBehaviour
             BossScreenFx.Flash(new Color(1f, 1f, 1f, 0.9f), 0.35f);
             BossScreenFx.Letterbox(true, 0.4f);
         }
-        yield return new WaitForSecondsRealtime(clearHitStop);
+        if (HitStop.StopsEnabled)
+            yield return new WaitForSecondsRealtime(clearHitStop);
         HitStop.Cancel();   // 멈춤이 남아 있으면 슬로모션이 멈춤에 묻히므로 먼저 끝낸다
         HitStop.Slow(clearSlowScale, clearSlowSeconds);
 

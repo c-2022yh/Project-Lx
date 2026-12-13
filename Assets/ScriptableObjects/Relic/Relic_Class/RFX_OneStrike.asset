@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9869c1ab73ac4438bf916f30b2d64031, type: 3}
+  m_Name: RFX_OneStrike
+  m_EditorClassIdentifier: Assembly-CSharp::OneStrikeRelicEffect
+  basicAttack:
+    energyPerHit: 2
+    energyPerCastCap: 3
+  tripleSlash:
+    skill: {fileID: 11400000, guid: 8e9c35bde52f6b94c9bb6524bfbd4098, type: 2}
+    energy:
+      energyPerHit: 8
+      energyPerCastCap: 12
+  diagonalSlash:
+    skill: {fileID: 11400000, guid: 00eec594ecf0bd343863225ab67c653d, type: 2}
+    energy:
+      energyPerHit: 8
+      energyPerCastCap: 12
+  dashSlash:
+    skill: {fileID: 11400000, guid: 5677e1db1e7d7f342addbf1d9d00d318, type: 2}
+    energy:
+      energyPerHit: 8
+      energyPerCastCap: 12
+  projectile:
+    skill: {fileID: 11400000, guid: 6dfd43f9b672f104b9a4248896365272, type: 2}
+    energy:
+      energyPerHit: 8
+      energyPerCastCap: 12
+  finishingSlash: {fileID: 11400000, guid: be9906743b4499c4aad9d914a99a2fe1, type: 2}

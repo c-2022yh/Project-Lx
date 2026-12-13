@@ -15,10 +15,11 @@ public sealed class SkillIconMaskGraphic : MaskableGraphic
         new(0.91f, 0.125f),
         new(0.91f, 0.875f),
         new(0.885f, 0.90f),
-        new(0.30f, 0.90f),
-        new(0.30f, 0.755f),
-        new(0.265f, 0.72f),
-        new(0.12f, 0.72f),
+        // Tuck the notch edges under the key tab rim to cover the gaps beside it.
+        new(0.242f, 0.90f),
+        new(0.242f, 0.796f),
+        new(0.207f, 0.762f),
+        new(0.12f, 0.762f),
         new(0.12f, 0.125f)
     };
 

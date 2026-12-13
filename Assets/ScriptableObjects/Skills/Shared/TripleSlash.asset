@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26eb4b473df0f374ebff29daff78dab5, type: 3}
+  m_Name: TripleSlash
+  m_EditorClassIdentifier: Assembly-CSharp::SkillS_Slash
+  skillName: Slash
+  icon: {fileID: -6359371266847946882, guid: f5dc3cd1453a21f4ea3f3168643454a5, type: 3}
+  description: "\uB3CC\uB3CC"
+  animationType: 2
+  motionProfile: {fileID: 11400000, guid: 51adac5b7512bfe4fbc661d7d0c58057, type: 2}
+  audio:
+    castSound:
+      channel: 0
+      clip: {fileID: 8300000, guid: cbd1a1acf492af147b9723cb628bf462, type: 3}
+      clips:
+      - {fileID: 0}
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    releaseSound:
+      channel: 0
+      clip: {fileID: 8300000, guid: cbd1a1acf492af147b9723cb628bf462, type: 3}
+      clips:
+      - {fileID: 0}
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    impactSound:
+      channel: 0
+      clip: {fileID: 0}
+      clips:
+      - {fileID: 8300000, guid: 4c4a9c6854d7c43449eb69e03189f7ac, type: 3}
+      - {fileID: 8300000, guid: 64f518349f5641d468307cf694f4f37e, type: 3}
+      - {fileID: 8300000, guid: 0ba96c2f0e4b9c2448d552acebe037b5, type: 3}
+      - {fileID: 8300000, guid: 7adf4a8a07b4a2f4d862c3272eb2b813, type: 3}
+      - {fileID: 8300000, guid: 430af4ecde1fa5e4c959e5267c8391bc, type: 3}
+      volume: 1
+      minimumInterval: 0
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    impactMode: 0
+    activeLoop:
+      channel: 0
+      clip: {fileID: 0}
+      clips:
+      - {fileID: 0}
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    completeSound:
+      channel: 0
+      clip: {fileID: 0}
+      clips:
+      - {fileID: 0}
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+    cancelSound:
+      channel: 0
+      clip: {fileID: 0}
+      clips:
+      - {fileID: 0}
+      volume: 1
+      minimumInterval: 0.05
+      pitchRange: {x: 1, y: 1}
+      maxSimultaneous: 4
+      limitScope: 0
+      spatialBlend: 0
+      minDistance: 1
+      maxDistance: 15
+      useFallback: 0
+      fallbackSound: 5
+  cooldownTime: 2
+  energyCost: 0
+  allowUseInAir: 1
+  stopHorizontalMovementOnStart: 1
+  windupTime: 0
+  activeTime: 0.2
+  recoveryTime: 0.05
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 256
+  damageSpec:
+    damageType: 0
+    canBeParried: 0
+    damageMultiplier: 1
+    flatDamage: 0
+    canCritical: 1
+    bonusPenetration: 0
+    bonusDamageAmplification: 0
+  knockbackDirection: {x: 1, y: 0}
+  slashEffectPrefab: {fileID: 3545481630792328146, guid: ede8dcf63f48424680405390ef7d2ffc, type: 3}
+  effectOffset: {x: 2, y: 0}
+  effectScale: {x: 1.5, y: 1.5, z: 1}
+  effectLifeTime: 0.3
+  slashRotations:
+  - -30
+  - 40
+  - 0
+  slashInterval: 0.1
+  starlightPrefab: {fileID: 710320003, guid: d05b4310e4704d90ae6920bf68f03d7b, type: 3}

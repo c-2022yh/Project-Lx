@@ -39,6 +39,7 @@ public partial class PlayerSkill
     protected override float Invoke_GetCooldownDuration_27_Core(SkillData skill) => GetCooldownDuration(skill);
     protected override bool Invoke_IsOnCooldown_28_Core(int slotIndex) => IsOnCooldown(slotIndex);
     protected override void Invoke_ResetCooldown_29_Core(int slotIndex) => ResetCooldown(slotIndex);
+    protected override void Invoke_ReduceCooldown_Core(int slotIndex, float seconds) => ReduceCooldown(slotIndex, seconds);
     protected override void Invoke_ExecuteSkillX_30_Core(global::ProjectLx.PlayerRuntime.PlayerActor p) => ExecuteSkillX((Player)p);
     protected override void Invoke_ExecuteSkillA_31_Core(global::ProjectLx.PlayerRuntime.PlayerActor p) => ExecuteSkillA((Player)p);
     protected override void Invoke_ExecuteSkillS_32_Core(global::ProjectLx.PlayerRuntime.PlayerActor p) => ExecuteSkillS((Player)p);

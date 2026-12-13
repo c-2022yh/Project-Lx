@@ -53,7 +53,7 @@ public class ControlGuideView : MonoBehaviour
             new Row { caps = new[] { "Z" }, label = "공격", keys = new[] { "Z" } },
             new Row { caps = new[] { "X" }, label = "유물 공격", keys = new[] { "X" } },
             new Row { caps = new[] { "A", "S", "D", "F" }, label = "스킬", note = "스킬창에서 칸에 넣은 것", keys = new[] { "A", "S", "D", "F" } },
-            new Row { caps = new[] { "Q" }, label = "각성", note = "기력이 가득 찼을 때", keys = new[] { "Q" } },
+            new Row { caps = new[] { "Q" }, label = "스킬 5", note = "클래스 고유 스킬", keys = new[] { "Q" } },
         }},
         new Group { title = "창", cat = 2, rows = new[]
         {

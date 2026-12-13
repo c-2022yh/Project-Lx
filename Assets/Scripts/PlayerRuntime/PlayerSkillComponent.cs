@@ -67,6 +67,8 @@ public abstract class PlayerSkillComponent : MonoBehaviour, IPlayerSkill
     protected abstract float Invoke_GetCooldownDuration_27_Core(SkillData skill);
     public bool IsOnCooldown(int slotIndex) => Invoke_IsOnCooldown_28_Core(slotIndex);
     protected abstract bool Invoke_IsOnCooldown_28_Core(int slotIndex);
+    public void ReduceCooldown(int slotIndex, float seconds) => Invoke_ReduceCooldown_Core(slotIndex, seconds);
+    protected abstract void Invoke_ReduceCooldown_Core(int slotIndex, float seconds);
     public void ResetCooldown(int slotIndex) => Invoke_ResetCooldown_29_Core(slotIndex);
     protected abstract void Invoke_ResetCooldown_29_Core(int slotIndex);
     public void ExecuteSkillX(global::ProjectLx.PlayerRuntime.PlayerActor p) => Invoke_ExecuteSkillX_30_Core(p);
