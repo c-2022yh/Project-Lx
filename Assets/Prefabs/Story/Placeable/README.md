@@ -28,6 +28,7 @@
 |---|---|---|---|
 | `Story_ArenaGate` | 아레나에 들어오면 문이 닫히고, 정예(보스)를 잡으면 열린다 | 뿌리의 트리거(40×18) = 아레나 방. 자식 `문 기둥`·`막는 벽`을 출구에 옮긴다 | **`boss`에 씬의 정예 몬스터(EnemyHealth)를 끌어다 넣는다.** 비워 두면 `openAfterSeconds`초 뒤 열림(0이면 안 열림) |
 | `Story_ArenaCameraLock` | 구역 안에서 카메라 고정 (아레나, WT_03 광장 같은 닫힌 방) | 아무 데나 | `area`(아레나 사각형), `center`, `orthoSize`, `followPlayerX` |
+| (스크립트) `StoryWarpPortal` | 같은 씬 안의 떨어진 방으로 옮겨 주는 포탈 (화면이 잠깐 어두워짐, 카메라는 끊어서 붙음). WT_03 광장이 이 방식 | 빈 물체에 BoxCollider2D(Is Trigger) + `StoryWarpPortal`. 도착 자리용 빈 물체를 따로 만들어 `arrival`에 넣는다 | 도착 자리는 다른 포탈 트리거 밖에 둔다. `fadeOutSeconds`, `fadeInSeconds` |
 | `Story_AreaTitleZone` | 들어가면 지역 이름이 뜬다 | 구역 입구 | `id`, `title`, `subtitle`, 트리거 크기 |
 
 ## 꾸밈 (충돌 없음)

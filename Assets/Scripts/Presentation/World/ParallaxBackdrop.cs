@@ -32,6 +32,9 @@ public class ParallaxBackdrop : MonoBehaviour
     [Tooltip("그림 비율을 무시하고 cover 크기에 딱 맞게 늘인다 (가로·세로 따로). 그림 전체를 화면 크기에 정확히 맞출 때")]
     public bool stretch;
 
+    [Tooltip("그림 한 장 전체가 한 화면에 딱 들어오게: 크기를 카메라 화면에 맞추고 카메라에 붙어 다닌다 (아주 먼 배경용). 켜면 cover·follow·range는 쓰지 않는다")]
+    public bool fitView;
+
     private SpriteRenderer sr;
     private Camera cam;
 
@@ -79,6 +82,17 @@ public class ParallaxBackdrop : MonoBehaviour
         Vector2 size = sr.sprite.bounds.size;
         if (size.x <= 0.001f || size.y <= 0.001f) return;
         if (sr.size != size) sr.size = size;
+        if (fitView)
+        {
+            // 화면을 빈틈없이 덮는 가장 작은 크기 (비율 유지) → 그림이 거의 다 보인다
+            float viewH = cam.orthographicSize * 2f, viewW = viewH * cam.aspect;
+            float f = Mathf.Max(viewW / size.x, viewH / size.y) * 1.01f;
+            var fs = new Vector3(f, f, 1f);
+            if (transform.localScale != fs) transform.localScale = fs;
+            Vector3 cp = cam.transform.position;
+            transform.position = new Vector3(cp.x, cp.y, transform.position.z);
+            return;
+        }
         if (cover.x > 0f && cover.y > 0f)
         {
             float k = Mathf.Max(cover.x / size.x, cover.y / size.y);

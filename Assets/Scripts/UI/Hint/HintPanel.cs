@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,10 +12,16 @@ public class HintPanel : MonoBehaviour
 {
     private static Canvas sharedCanvas;
 
+    /// <summary>키 옆 설명 글자("이동", "점프" 같은 것)를 보일지. 지금은 끔 (키만 보임).</summary>
+    public static bool ShowLabels = false;
+
     private RectTransform root;
     private RectTransform row;
     private PopFold pop;
     private bool small;
+    private HorizontalLayoutGroup layout;
+    private readonly List<GameObject> frameParts = new List<GameObject>();   // 바탕·창살·테두리
+    private bool keyOnly;
     private string lastKeys, lastLabel;
 
     /// <summary>따라갈 대상. 비우면 worldPoint를 쓴다.</summary>
@@ -55,8 +61,11 @@ public class HintPanel : MonoBehaviour
         group.interactable = false;
         group.blocksRaycasts = false;
 
+        foreach (Transform c in r) frameParts.Add(c.gameObject);   // 여기까지가 틀
+
         row = HintStyle.Rect("Row", r);
         var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout = h;
         h.childAlignment = TextAnchor.MiddleCenter;
         h.spacing = small ? 12f : 20f;
         h.childControlWidth = h.childControlHeight = true;
@@ -87,8 +96,17 @@ public class HintPanel : MonoBehaviour
             Destroy(c.gameObject);
         }
 
-        float keySize = small ? 34f : 50f;
-        foreach (string token in Split(keys))
+        // 12.12 글자 없이 키 하나만이면 틀 없이 키 타원만 크게 (Tab 같은 것)
+        bool hasKeys = !string.IsNullOrEmpty(keys);
+        bool showLabel = !string.IsNullOrEmpty(label) && (ShowLabels || !hasKeys);
+        var tokens = new List<string>(Split(keys));
+        keyOnly = !showLabel && tokens.Count == 1;
+        foreach (GameObject part in frameParts) if (part != null) part.SetActive(!keyOnly);
+        layout.padding = keyOnly ? new RectOffset(0, 0, 0, 0)
+            : small ? new RectOffset(18, 22, 8, 8) : new RectOffset(44, 48, 16, 16);
+
+        float keySize = keyOnly ? (small ? 46f : 66f) : (small ? 34f : 50f);
+        foreach (string token in tokens)
         {
             if (token == "+")
             {
@@ -97,7 +115,8 @@ public class HintPanel : MonoBehaviour
             }
             else HintStyle.KeyCap(row, token, keySize);
         }
-        if (!string.IsNullOrEmpty(label))
+        // 12.12 키만 보여 준다 (설명 글자는 끔). 키가 없는 안내만 글자를 남긴다.
+        if (showLabel)
         {
             TextMeshProUGUI t = HintStyle.Text("Text", row, label, small ? 22f : 30f, HintStyle.TextMain);
             t.alignment = TextAlignmentOptions.MidlineLeft;

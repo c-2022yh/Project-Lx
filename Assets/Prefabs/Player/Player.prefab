@@ -176,6 +176,7 @@ GameObject:
   - component: {fileID: 327711697826805450}
   - component: {fileID: 748219306312450001}
   - component: {fileID: 748219306312450002}
+  - component: {fileID: 5954728665389805027}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -1140,6 +1141,44 @@ MonoBehaviour:
   orbBrightnessBoost: 1.5
   flashLightIntensity: 1.5
   flashLightRadius: 1.2
+--- !u!114 &5954728665389805027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3993503971577391545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 031215cdd4ac43b448929166c18f1333, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkillFinisherDirector
+  palette: {fileID: 11400000, guid: e135af222d008c9458ae92174941390e, type: 2}
+  sortingLayer: Effects
+  sortingOrder: 600
+  ringCloseTime: 0.06
+  ringStartSize: 3.2
+  ringClosedSize: 0.55
+  hitStopHit: 0.09
+  hitStopKill: 0.12
+  enemyPullDistance: 0.22
+  vignetteTime: 0.15
+  vignetteIntensity: 0.42
+  vignetteIntensityKill: 0.52
+  zoomMiss: 0.03
+  zoomHit: 0.04
+  zoomKill: 0.05
+  crossSize: 2.6
+  crossTime: 0.12
+  lineThickness: 0.05
+  lineTime: 0.22
+  ringOutTime: 0.25
+  ringOutSize: 3.6
+  shakeHit: 0.18
+  shakeKill: 0.3
+  smokeLife: {x: 0.3, y: 0.5}
+  smokeCount: 7
+  sparkCount: 12
 --- !u!1 &4178418756845537253
 GameObject:
   m_ObjectHideFlags: 0

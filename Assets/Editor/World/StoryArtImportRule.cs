@@ -49,6 +49,12 @@ public class StoryArtImportRule : AssetPostprocessor
         { "UI_Key_Up",        new Rule(200, SpriteAlignment.Center) },
         { "FX_Glint",         new Rule(100, SpriteAlignment.Center) },
         { "Orb_Dim",          new Rule(200, SpriteAlignment.Center) },
+        // 맵3 지붕 덮개: 가로(기와)·가로세로(벽)로 반복해서 깐다
+        { "Obj_Feast_RoofTop_A",  new Rule(200, SpriteAlignment.BottomCenter, true) },
+        { "Obj_Feast_RoofWall_A", new Rule(200, SpriteAlignment.BottomCenter, true) },
+        // 맵3 지붕 위 집: 기단·처마 그림자는 가로로 반복 (창·현판은 한 장)
+        { "Obj_Feast_StoneBase_A",  new Rule(200, SpriteAlignment.BottomCenter, true) },
+        { "Obj_Feast_EaveShadow_A", new Rule(200, SpriteAlignment.BottomCenter, true) },
     };
 
     private void OnPreprocessTexture()
