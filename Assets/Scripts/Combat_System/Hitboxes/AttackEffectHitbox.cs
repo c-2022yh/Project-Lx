@@ -28,6 +28,7 @@ public class AttackEffectHitbox : MonoBehaviour
     //이 공격이 적중했을 때 실행할 선택적 콜백
     //기본공격이나 포식 X 스킬에서 사용
     private Action<IDamageable, DamageInfo> onHitConfirmed;
+    private Action<Vector2, Vector2, bool> onDamageApplied;
 
     private void Awake()
     {
@@ -36,7 +37,8 @@ public class AttackEffectHitbox : MonoBehaviour
     }
 
     //공격 정보 설정
-    public void SetAttackInfo(DamageInfo damageInfo, float direction, Action<IDamageable, DamageInfo> onHitConfirmed = null)
+    public void SetAttackInfo(DamageInfo damageInfo, float direction, Action<IDamageable, DamageInfo> onHitConfirmed = null,
+        Action<Vector2, Vector2, bool> onDamageApplied = null)
     {
         this.damageInfo = damageInfo;
         hitTargets.Clear();
@@ -44,6 +46,7 @@ public class AttackEffectHitbox : MonoBehaviour
         followUpRunner = null;
         attackDirection = direction >= 0f ? 1f : -1f;
         this.onHitConfirmed = onHitConfirmed;
+        this.onDamageApplied = onDamageApplied;
     }
 
     public void SetFollowUpHit(DamageInfo damage, float delay, MonoBehaviour runner)
@@ -92,19 +95,21 @@ public class AttackEffectHitbox : MonoBehaviour
 
         //피격 위치 계산
         Vector2 hitPoint = other.bounds.center;
+        Vector2 visualDirection = transform.right * attackDirection;
 
         //피해 정보 전달
         ApplyHit(target, damageInfo, attackDirection, hitPoint,
-            hitEffectPrefab, criticalHitEffectPrefab, onHitConfirmed);
+            hitEffectPrefab, criticalHitEffectPrefab, onHitConfirmed, onDamageApplied, visualDirection);
 
         if (hasFollowUp && followUpRunner != null)
             followUpRunner.StartCoroutine(FollowUpRoutine(target, followUpDamage, attackDirection,
-                followUpDelay, hitEffectPrefab, criticalHitEffectPrefab, onHitConfirmed));
+                followUpDelay, hitEffectPrefab, criticalHitEffectPrefab, onHitConfirmed, onDamageApplied, visualDirection));
     }
 
     // Runs on the attacker so an already-confirmed hit survives the trail's short lifetime.
     private static IEnumerator FollowUpRoutine(IDamageable target, DamageInfo damage, float direction,
-        float delay, GameObject normalEffect, GameObject criticalEffect, Action<IDamageable, DamageInfo> callback)
+        float delay, GameObject normalEffect, GameObject criticalEffect, Action<IDamageable, DamageInfo> callback,
+        Action<Vector2, Vector2, bool> damageApplied, Vector2 visualDirection)
     {
         if (delay > 0f) yield return new WaitForSeconds(delay);
 
@@ -114,13 +119,19 @@ public class AttackEffectHitbox : MonoBehaviour
         if (target is EnemyHealth health && health.IsDead) yield break;
 
         ApplyHit(target, damage, direction, component.transform.position,
-            normalEffect, criticalEffect, callback);
+            normalEffect, criticalEffect, callback, damageApplied, visualDirection);
     }
 
     private static void ApplyHit(IDamageable target, DamageInfo damage, float direction, Vector2 hitPoint,
-        GameObject normalEffect, GameObject criticalEffect, Action<IDamageable, DamageInfo> callback)
+        GameObject normalEffect, GameObject criticalEffect, Action<IDamageable, DamageInfo> callback,
+        Action<Vector2, Vector2, bool> damageApplied, Vector2 visualDirection)
     {
+        EnemyHealth enemyHealth = null;
+        if (damageApplied != null) enemyHealth = target is Enemy enemy ? enemy.Health : target as EnemyHealth;
+        float previousHp = enemyHealth != null ? enemyHealth.CurrentHp : 0f;
         target.TakeDamage(damage, new Vector2(direction, 0f));
+        if (enemyHealth != null && enemyHealth.CurrentHp < previousHp)
+            damageApplied?.Invoke(hitPoint, visualDirection, damage.isCritical);
         CombatFeedback.OnPlayerHit(target, direction, damage.isCritical);
         GameObject effect = damage.isCritical ? criticalEffect : normalEffect;
         if (effect != null) Instantiate(effect, hitPoint, Quaternion.identity);

@@ -42,8 +42,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _EnableExternalAlpha: 0
-    - _GlowStrength: 0.45
+    - _GlowStrength: 1
     - _KeepBodyOpacity: 0
+    - _SparkleSize: 1
+    - _SparkleSpeed: 2.4
+    - _SparkleStrength: 1
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}

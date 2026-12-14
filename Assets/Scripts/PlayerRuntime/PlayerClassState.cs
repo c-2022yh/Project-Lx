@@ -236,6 +236,7 @@ public sealed class MirageStackBuff
     public int MaxStacks => 6;
     public float RemainingTime { get; private set; }
     public float Duration => 5f;
+    internal uint HitVersion { get; private set; }
     public event Action Changed;
 
     internal MirageStackBuff(PlayerActor player) => this.player = player;
@@ -248,8 +249,10 @@ public sealed class MirageStackBuff
 
     internal void ConfirmHit()
     {
+        bool reachesFullStacks = Stacks == MaxStacks - 1;
         Stacks = Mathf.Min(MaxStacks, Stacks + 1);
         RemainingTime = Duration;
+        HitVersion++;
         OffensiveStats offense = player.Stats?.Offense;
         if (!ReferenceEquals(modifiedStats, offense)) modifiedStats?.RemoveAttackModifier(this);
         modifiedStats = offense;
@@ -257,7 +260,11 @@ public sealed class MirageStackBuff
         if (Stacks == MaxStacks)
         {
             if (visual == null) visual = player.GetComponentInChildren<PlayerAwakeningVisual>(true);
-            if (visual != null) visual.SetGlowRequest(this, true);
+            if (visual != null)
+            {
+                visual.SetGlowRequest(this, true);
+                if (reachesFullStacks) visual.PulseGlowRequest(this);
+            }
         }
         Changed?.Invoke();
     }

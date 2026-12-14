@@ -167,6 +167,7 @@ GameObject:
   - component: {fileID: 870000000000000002}
   - component: {fileID: 870000000000000003}
   - component: {fileID: 870000000000000004}
+  - component: {fileID: 6204041153303977387}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -1058,6 +1059,73 @@ MonoBehaviour:
   weapon:
     animator: {fileID: 0}
     drawnKeepTime: 1.2
+--- !u!114 &6204041153303977387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3993503971577391545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c071accd68b4e709068057eae49ea58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMotionAfterimage
+  source: {fileID: 0}
+  includeSkills: 1
+  enableFrontSweep: 1
+  sweepTint: {r: 0.7971698, g: 0.91769207, b: 1, a: 0.627451}
+  sweepDuration: 0.2
+  sweepSortingOffset: 1
+  enableAttackSparks: 1
+  sparkTint: {r: 0.9411765, g: 0.9411765, b: 1, a: 0.9019608}
+  sparkCount: 28
+  sparkSize: 0.4
+  sparkLifetime: 0.5
+  sparkSpeed: 7
+  sparkAngle: 10
+  sparkSpread: 30
+  firstGroundAttack:
+    overrideSharedSettings: 0
+    tint: {r: 0.64, g: 0.85, b: 1, a: 1}
+    count: 28
+    size: 0.24
+    lifetime: 0.23
+    speed: 5.5
+    angle: 30
+    spread: 10
+  secondGroundAttack:
+    overrideSharedSettings: 0
+    tint: {r: 0.64, g: 0.85, b: 1, a: 1}
+    count: 28
+    size: 0.24
+    lifetime: 0.23
+    speed: 5.5
+    angle: 0
+    spread: 50
+  airAttack:
+    overrideSharedSettings: 0
+    tint: {r: 0.64, g: 0.85, b: 1, a: 1}
+    count: 28
+    size: 0.24
+    lifetime: 0.23
+    speed: 5.5
+    angle: 0
+    spread: 50
+  enableJumpRing: 1
+  jumpRingTint: {r: 0.62, g: 0.87, b: 1, a: 0.9}
+  jumpRingCount: 32
+  jumpRingRadius: 0.3
+  jumpRingSpeed: 5
+  jumpRingSize: 0.18
+  jumpRingLifetime: 0.25
+  enableAfterimages: 1
+  blurShader: {fileID: 4800000, guid: 54ad527171a94e46b3375731f4908a95, type: 3}
+  tint: {r: 0.6179246, g: 0.7883096, b: 1, a: 0.39215687}
+  interval: 0.04
+  lifetime: 0.12
+  blurPixels: 4
+  minimumGroundSpeed: 0.12
 --- !u!1 &4178418756845537253
 GameObject:
   m_ObjectHideFlags: 0

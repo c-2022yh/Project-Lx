@@ -21,6 +21,8 @@ public class ProjectileHitbox : MonoBehaviour
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
 
+    internal event System.Action<Vector2> OnEnemyHit;
+
     private bool initialized;
     private bool consumed;
     private SoundCue terrainImpactSound, expireSound;
@@ -132,7 +134,7 @@ public class ProjectileHitbox : MonoBehaviour
 
         GameObject effect = damageInfo.isCritical && criticalHitEffectPrefab != null
             ? criticalHitEffectPrefab : hitEffectPrefab;
-        Vector2 impactPosition = effect != null ? other.ClosestPoint(transform.position) : default;
+        Vector2 impactPosition = effect != null || OnEnemyHit != null ? other.ClosestPoint(transform.position) : default;
 
         //피해 정보 전달
         target.TakeDamage(damageInfo, new Vector2(dir, 0f));
@@ -140,6 +142,7 @@ public class ProjectileHitbox : MonoBehaviour
         //히트스탑·카메라 흔들림
         CombatFeedback.OnPlayerHit(target, dir, damageInfo.isCritical);
         if (effect != null) Instantiate(effect, impactPosition, Quaternion.identity);
+        OnEnemyHit?.Invoke(impactPosition);
 
 
         //맞으면 삭제

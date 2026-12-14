@@ -36,6 +36,28 @@ public class ProjectileShotSkillData : AttackSkillData
     public LayerMask terrainLayers;
 
 
+    protected override IEnumerator WaitForWindup(global::ProjectLx.PlayerRuntime.PlayerActor p)
+    {
+        GameObject charge = null;
+        if (name == MirageProjectileReleaseVfx.MysticShotName && p != null && projectilePrefab != null && windupTime > 0f)
+            charge = MirageProjectileReleaseVfx.BeginMysticCharge(p, GetSpawnOffset(0), windupTime);
+        try
+        {
+            yield return base.WaitForWindup(p);
+        }
+        finally
+        {
+            MirageProjectileReleaseVfx.HideMysticCharge(charge);
+        }
+    }
+
+    public override void OnCastCancelled(global::ProjectLx.PlayerRuntime.PlayerActor p)
+    {
+        if (name == MirageProjectileReleaseVfx.MysticShotName && p != null)
+            MirageProjectileReleaseVfx.CancelMysticCharge(p);
+        base.OnCastCancelled(p);
+    }
+
     public override IEnumerator ProcessSkill(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
         if (p == null || projectilePrefab == null) yield break;
@@ -76,6 +98,9 @@ public class ProjectileShotSkillData : AttackSkillData
 
         projectile.Init(dir, projectileSpeed, maxDistance, rotationSpeed, damageInfo, enemyLayer,
             destroyOnEnemyHit, flightLoop, terrainImpactSound, expireSound, terrainLayers);
+        bool isMysticShot = name == MirageProjectileReleaseVfx.MysticShotName;
+        if (isMysticShot || name == MirageProjectileReleaseVfx.TripleShotName)
+            MirageProjectileFlightVfx.Attach(projectile, isMysticShot, dir);
         PlayReleaseSound(p, spawnPos);
         MirageProjectileReleaseVfx.Play(this, p, spawnPos, dir, shotIndex);
         return true;

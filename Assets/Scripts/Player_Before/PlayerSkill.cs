@@ -476,9 +476,9 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         try
         {
             p.ClassSkills.BeginSkillCast(skill);
-            bool isParry = skill is ParrySkillData;
-            if (isParry) p.Parry.Begin(skill.activeTime);
-            if (isParry || p.ClassSkills.StartsCooldownOnCast(skill))
+            var parry = skill as ParrySkillData;
+            if (parry != null) parry.BeginParry(p);
+            if (parry != null || p.ClassSkills.StartsCooldownOnCast(skill))
             {
                 activeCooldownStarted = true;
                 StartCooldown(p, skill, slotIndex);

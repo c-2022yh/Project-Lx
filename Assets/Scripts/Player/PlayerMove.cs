@@ -110,6 +110,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
     [SerializeField, Min(0.05f)] private float footstepDistance = 2f;
     [SerializeField, Min(0f)] private float minimumFootstepInterval = 0.12f;
     [SerializeField, Min(0f)] private float minimumLandingAirTime = 0.08f;
+    private float landingFallSpeed;
     [Tooltip("Probe visible Grass tiles just above the actual supporting contact.")]
     [SerializeField, Min(0f)] private float surfaceProbeHeight = 0.12f;
     [SerializeField, Min(0f)] private float surfaceProbeHalfWidth = 0.12f;
@@ -184,6 +185,8 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
         movementAudioState.Tick(grounded, canStep, Mathf.Abs(distance), Time.time,
             footstepDistance, minimumFootstepInterval, minimumLandingAirTime,
             out bool step, out bool land);
+        if (land) player.ReportLanding(surfacePoint, landingFallSpeed);
+        landingFallSpeed = grounded ? 0f : Mathf.Max(landingFallSpeed, -rb.linearVelocity.y);
         if (step || land)
         {
             MovementSurfaceSounds surface = ResolveMovementSurface(support, surfacePoint);
@@ -202,6 +205,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
     public void ResetMovementAudio()
     {
         movementAudioState.Reset();
+        landingFallSpeed = 0f;
         hasAudioPosition = false;
         lastAudioSupport = null;
     }
@@ -383,6 +387,7 @@ public partial class PlayerMove : global::ProjectLx.PlayerRuntime.PlayerModule, 
             player.NotifyJumpStarted();
             if (isAirJump) player.Animation?.PlayDoubleJump();
             PlayMovementSound(jumpSound);
+            player.ReportJumpStarted(isAirJump);
         }
     }
 

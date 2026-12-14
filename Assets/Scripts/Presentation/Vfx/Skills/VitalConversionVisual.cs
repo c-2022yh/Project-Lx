@@ -92,6 +92,8 @@ public sealed class VitalConversionVisual : MonoBehaviour
     private float opacity = 1f;
     private float footOffset;
     private float preparationDuration;
+    private bool chestGather;
+    private Vector3 gatherFocus;
     private const int Segments = 48;
 
     private void Awake()
@@ -116,10 +118,30 @@ public sealed class VitalConversionVisual : MonoBehaviour
             ? owner.sr.bounds.min.y - owner.transform.position.y : 0f;
         preparationDuration = Mathf.Max(0.01f, skill.windupTime + skill.activeTime);
         FollowOwner();
+        chestGather = skill.GatherAtChest;
+        gatherFocus = Vector3.up * height * focusHeight;
+        if (chestGather && owner.sr != null && owner.sr.sprite != null)
+        {
+            Bounds body = owner.sr.bounds;
+            Vector3 chest = body.center + Vector3.up * (body.extents.y * 0.26f);
+            gatherFocus = transform.InverseTransformPoint(chest);
+        }
+        if (chestGather)
+        {
+            energyColor = skill.GatherColor;
+            healColor = skill.GatherFlashColor;
+        }
         health = owner.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
         if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied += Cancel;
-        ribbons = new LineRenderer[Mathf.Clamp(ribbonCount, 1, 4)];
-        for (int i = 0; i < ribbons.Length; i++) ribbons[i] = CreateLine("Rising Ribbon " + i, ribbonWidth);
+        ribbons = new LineRenderer[chestGather ? 4 : Mathf.Clamp(ribbonCount, 1, 4)];
+        for (int i = 0; i < ribbons.Length; i++)
+        {
+            ribbons[i] = CreateLine("Rising Ribbon " + i, chestGather ? skill.GatherWidth : ribbonWidth);
+            if (!chestGather || i % 2 != 0) continue;
+            ribbons[i].GetPropertyBlock(properties);
+            properties.SetColor("_Tint", healColor);
+            ribbons[i].SetPropertyBlock(properties);
+        }
         foreach (var ribbon in ribbons)
             ribbon.widthCurve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.35f, 1f), new Keyframe(1f, 0f));
         footRing = CreateLine("Foot Ring", footRingWidth);
@@ -129,11 +151,15 @@ public sealed class VitalConversionVisual : MonoBehaviour
         leaves = CreateParticles("Rising Leaves", 2, leafSize, leavesPerSecond, riseSpeed * 0.8f, energyColor);
         plus = CreateParticles("Completion Cross Sparkles", 5, plusSize, 0f, plusRiseSpeed, healColor);
         burst = CreateParticles("Healing Sparkles", 1, lightSize, 0f, riseSpeed * 0.5f, healColor);
-        plus.transform.localPosition = Vector3.up * height * focusHeight;
-        burst.transform.localPosition = Vector3.up * height * focusHeight;
-        if (enableHandParticles)
+        plus.transform.localPosition = gatherFocus;
+        burst.transform.localPosition = gatherFocus;
+        if (chestGather ? skill.RadialParticleCount > 0 : enableHandParticles)
         {
-            handParticles = CreateParticles("Hand Gather And Release", 1, handParticleSize, 0f, 0f, healColor);
+            handParticles = CreateParticles(chestGather ? "Radial Chest Gather" : "Hand Gather And Release",
+                1, chestGather ? skill.RadialParticleSize : handParticleSize, 0f, 0f,
+                chestGather ? skill.RadialParticleColor : healColor);
+            if (chestGather)
+                handParticles.GetComponent<ParticleSystemRenderer>().sortingOrder = Mathf.Min(short.MaxValue, sortingOrder + 1);
             var velocity = handParticles.velocityOverLifetime;
             velocity.enabled = false;
             var colorOverLife = handParticles.colorOverLifetime;
@@ -175,7 +201,7 @@ public sealed class VitalConversionVisual : MonoBehaviour
         }
         burst.Play();
         burst.Emit(6);
-        healPulse.enabled = true;
+        healPulse.enabled = !chestGather;
         DrawEnergy();
     }
 
@@ -316,6 +342,7 @@ public sealed class VitalConversionVisual : MonoBehaviour
 
     private Vector3 GetHandPosition()
     {
+        if (chestGather) return gatherFocus;
         if (owner.sr == null || owner.sr.sprite == null)
             return new Vector3(radius, height * focusHeight, 0f);
         Sprite sprite = owner.sr.sprite;
@@ -330,17 +357,21 @@ public sealed class VitalConversionVisual : MonoBehaviour
         if (handParticles == null || handParticlesEmitted) return;
         handParticlesEmitted = true;
         Vector3 target = GetHandPosition();
-        for (int i = 0; i < handParticleCount; i++)
+        int particleCount = chestGather ? Skill.RadialParticleCount : handParticleCount;
+        float startRadius = chestGather ? Skill.RadialParticleRadius : handGatherRadius;
+        float particleSize = chestGather ? Skill.RadialParticleSize : handParticleSize;
+        float phase = chestGather ? Random.value * 2f * Mathf.PI : 0f;
+        for (int i = 0; i < particleCount; i++)
         {
-            float angle = (i + Random.value * 0.6f) * Mathf.PI * 2f / handParticleCount;
-            float distance = handGatherRadius * Random.Range(0.65f, 1f);
+            float angle = phase + (i + Random.value * 0.6f) * Mathf.PI * 2f / particleCount;
+            float distance = startRadius * Random.Range(0.65f, 1f);
             float lifetime = Mathf.Max(0.05f, preparationDuration - age) + Mathf.Min(handReleaseLifetime, finishDuration);
             var emit = new ParticleSystem.EmitParams
             {
                 position = target + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * distance,
                 velocity = Vector3.zero,
                 startLifetime = lifetime,
-                startSize = handParticleSize * Random.Range(0.7f, 1.2f)
+                startSize = particleSize * Random.Range(0.7f, 1.2f)
             };
             handParticles.Emit(emit, 1);
         }
@@ -348,16 +379,20 @@ public sealed class VitalConversionVisual : MonoBehaviour
 
     private void UpdateHandGather()
     {
-        if (handParticles == null || age < preparationDuration * handGatherStart) return;
+        if (handParticles == null) return;
+        float gatherStart = preparationDuration * (chestGather ? Skill.RadialGatherStart : handGatherStart);
+        if (age < gatherStart) return;
         EmitHandParticles();
         Vector3 target = GetHandPosition();
         int count = handParticles.GetParticles(gatheringParticles);
         float remaining = Mathf.Max(0.025f, preparationDuration - age);
-        float fadeIn = Mathf.Clamp01((age - preparationDuration * handGatherStart) / 0.06f);
+        float fadeIn = Mathf.Clamp01((age - gatherStart) / 0.06f);
         for (int i = 0; i < count; i++)
         {
             var particle = gatheringParticles[i];
-            particle.velocity = (target - particle.position) / remaining;
+            Vector3 inward = (target - particle.position) / remaining;
+            Vector3 swirl = chestGather ? Vector3.Cross(Vector3.forward, inward) * 0.42f : Vector3.zero;
+            particle.velocity = inward + swirl;
             particle.startColor = new Color(1f, 1f, 1f, fadeIn);
             gatheringParticles[i] = particle;
         }
@@ -369,16 +404,20 @@ public sealed class VitalConversionVisual : MonoBehaviour
         if (handParticles == null) return;
         EmitHandParticles();
         Vector3 target = GetHandPosition();
+        float particleSize = chestGather ? Skill.RadialParticleSize : handParticleSize;
         int count = handParticles.GetParticles(gatheringParticles);
         for (int i = 0; i < count; i++)
         {
             float angle = (i + Random.value * 0.4f) * Mathf.PI * 2f / Mathf.Max(1, count);
             Vector3 direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
             var particle = gatheringParticles[i];
-            particle.position = target + direction * handParticleSize * 0.4f;
-            particle.velocity = direction * handReleaseSpeed * Random.Range(0.65f, 1f);
+            particle.position = target + direction * particleSize * 0.4f;
+            particle.velocity = chestGather
+                ? new Vector3(direction.x * 0.28f, Random.Range(0.45f, 0.85f), 0f) * handReleaseSpeed
+                : direction * handReleaseSpeed * Random.Range(0.65f, 1f);
             particle.startLifetime = particle.remainingLifetime = Mathf.Min(handReleaseLifetime, finishDuration);
             particle.startColor = Color.white;
+            if (chestGather && i >= 6) particle.remainingLifetime = -1f;
             gatheringParticles[i] = particle;
         }
         handParticles.SetParticles(gatheringParticles, count);
@@ -387,7 +426,7 @@ public sealed class VitalConversionVisual : MonoBehaviour
     private void GatherParticles(ParticleSystem particles)
     {
         int count = particles.GetParticles(gatheringParticles);
-        Vector3 target = Vector3.up * height * focusHeight;
+        Vector3 target = gatherFocus;
         for (int i = 0; i < count; i++)
         {
             var particle = gatheringParticles[i];
@@ -413,6 +452,11 @@ public sealed class VitalConversionVisual : MonoBehaviour
         float ribbonFade = IsFinishing ? Mathf.Clamp01(1f - endAge / 0.16f) : fadeIn;
         for (int r = 0; r < ribbons.Length; r++)
         {
+            if (chestGather)
+            {
+                DrawGatherRibbon(r, charge, ribbonFade);
+                continue;
+            }
             ribbons[r].widthMultiplier = ribbonWidth * ribbonFade;
             for (int i = 0; i <= Segments; i++)
             {
@@ -428,17 +472,38 @@ public sealed class VitalConversionVisual : MonoBehaviour
         float coreScale = IsFinishing
             ? (completed ? Mathf.Lerp(completionFlashScale, 1f, 1f - flash) : 1f)
             : Mathf.Lerp(0.55f, 1f, charge) * (1f + Mathf.Sin(age * 8f) * 0.035f);
-        core.transform.localPosition = Vector3.up * height * focusHeight;
-        core.transform.localScale = Vector3.one * coreSize * coreScale;
+        core.transform.localPosition = gatherFocus;
+        float focusBoost = chestGather ? Mathf.Lerp(1.2f, 2.2f, IsFinishing ? 1f : charge) : 1f;
+        core.transform.localScale = Vector3.one * coreSize * coreScale * focusBoost;
         core.GetPropertyBlock(properties);
         properties.SetFloat("_Opacity", opacity * coreOpacity * (IsFinishing ? (completed ? flash : 1f) : fadeIn));
         core.SetPropertyBlock(properties);
-        if (completed)
+        if (completed && !chestGather)
         {
             float t = Mathf.Clamp01(endAge / Mathf.Max(0.01f, completionFlashDuration * 1.8f));
             float size = Mathf.Lerp(radius * 0.5f, pulseRadius, t);
             healPulse.widthMultiplier = pulseWidth * (1f - t);
             DrawRing(healPulse, size, size * 0.75f, height * focusHeight);
+        }
+    }
+
+    private void DrawGatherRibbon(int index, float charge, float fade)
+    {
+        LineRenderer ribbon = ribbons[index];
+        float side = index % 2 == 0 ? -1f : 1f;
+        float tier = index < 2 ? 0f : 1f;
+        float spread = Skill.GatherRadius * (1f - tier * 0.22f);
+        Vector3 start = gatherFocus + new Vector3(side * spread, -gatherFocus.y * (0.90f - tier * 0.52f), 0f);
+        Vector3 bend = gatherFocus + new Vector3(side * spread * 1.15f, spread * (0.38f + tier * 0.27f), 0f);
+        float tail = Mathf.Lerp(0f, 0.84f, charge * charge);
+        float head = Mathf.Lerp(0.52f + tier * 0.14f, 1f, charge);
+        ribbon.widthMultiplier = Skill.GatherWidth * fade * Mathf.Lerp(0.8f, 1.3f, charge) * (tier > 0f ? 0.73f : 1f);
+        for (int i = 0; i <= Segments; i++)
+        {
+            float t = Mathf.Lerp(tail, head, (float)i / Segments);
+            Vector3 point = Vector3.Lerp(Vector3.Lerp(start, bend, t), Vector3.Lerp(bend, gatherFocus, t), t);
+            point.x += Mathf.Sin(t * Mathf.PI * 2f + age * 11f + index) * spread * 0.18f * (1f - t);
+            ribbon.SetPosition(i, point);
         }
     }
 
