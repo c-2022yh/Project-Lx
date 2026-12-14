@@ -30,9 +30,14 @@ public class SlashSkillData : AttackSkillData
 
     protected override IEnumerator WaitForWindup(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
+        BeginStarlightPreparation(p);
+        yield return base.WaitForWindup(p);
+    }
+
+    protected void BeginStarlightPreparation(global::ProjectLx.PlayerRuntime.PlayerActor p)
+    {
         if (p != null && ShowStarlightPreparation && starlightPrefab != null && starlightPrefab.IsConfigured)
             Instantiate(starlightPrefab).BeginPreparation(p, this);
-        yield return base.WaitForWindup(p);
     }
 
     public override void OnCastCancelled(global::ProjectLx.PlayerRuntime.PlayerActor p)
@@ -91,7 +96,8 @@ public class SlashSkillData : AttackSkillData
             if (sparkBurst != null) sparkBurst.Play(effectObj.transform, dir, isFinisher);
 
             FinishingSlashVisual finishingVisual = effectObj.GetComponentInChildren<FinishingSlashVisual>();
-            if (finishingVisual != null) finishingVisual.Play(effectObj.transform, dir, windupTime, this as FinishingSlashSkillData);
+            if (finishingVisual != null)
+                finishingVisual.Play(effectObj.transform, dir, windupTime, this as FinishingSlashSkillData, p);
         }
         else
         {

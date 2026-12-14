@@ -22,8 +22,10 @@ public sealed class FinishingSlashSkillData : SlashSkillData
     private bool hideOriginalSlashEffects;
 
     [Header("Q Ground Burst")]
-    [SerializeField, Tooltip("The clip starts with the ground burst. Play from frame zero when the hitbox spawns.")]
+    [SerializeField, Tooltip("The clip starts with the ground burst. Play from its first frame for the release.")]
     private bool burstSequenceStartsOnImpact = true;
+    [SerializeField, Range(0f, 0.2f), Tooltip("Seconds the ground burst and its spark fan lead the hitbox. Zero starts both on release.")]
+    private float burstVisualLead = 0.08f;
     [SerializeField, Range(0.25f, 3f)] private float burstPlaybackSpeed = 1f;
     [SerializeField, Min(0.01f)] private float burstFadeDuration = 0.22f;
     [SerializeField] private bool drawBurstSparksInFront = true;
@@ -38,22 +40,26 @@ public sealed class FinishingSlashSkillData : SlashSkillData
         [Min(0.05f)] public float gatherRadius = 1.25f;
         public Vector2 strokeSize = new(1.05f, 0.23f);
         [ColorUsage(true, true)] public Color gatherColor = new(0.80f, 0.035f, 0.09f);
-        [Tooltip("Time reserved for the flash along the blade before the descending trace.")]
+        [Min(1f)] public float gatherVisibility = 1.55f;
+        [Range(1, 64), Tooltip("Extra draw order for the charge effects above their base sorting order.")]
+        public int chargeSortingOffset = 8;
+        [Tooltip("Time reserved for the blade to light up before the downward swing.")]
         [Min(0.01f)] public float flashDuration = 0.08f;
         public Vector2 flashSize = new(1.5f, 0.20f);
         [ColorUsage(true, true)] public Color flashColor = new(1f, 0.14f, 0.22f);
-        [Header("Falling Blade Trace")]
+        [Header("Falling Blade")]
         public bool enableFallingTrace = true;
         [Min(0.01f)] public float traceDuration = 0.12f;
         [Min(0.05f)] public float traceLength = 1.10f;
         [Min(0.01f)] public float traceWidth = 0.24f;
         [Min(0f)] public float traceCurve = 0.30f;
         [ColorUsage(true, true)] public Color traceColor = new(1.25f, 0.07f, 0.18f);
-        [Tooltip("Adjust the trace endpoint relative to the release fan origin or the ground fallback. X mirrors with facing.")]
+        [Tooltip("Adjust the fallback blade endpoint relative to the release fan origin or the ground. X mirrors with facing.")]
         public Vector2 traceImpactOffset;
     }
 
     internal bool BurstSequenceStartsOnImpact => burstSequenceStartsOnImpact;
+    internal bool UsesEarlyBurst => burstSequenceStartsOnImpact && burstVisualLead > 0f && windupTime > 0f;
     internal float BurstPlaybackSpeed => Mathf.Max(0.01f, burstPlaybackSpeed);
     internal float BurstFadeDuration => Mathf.Max(0.01f, burstFadeDuration);
     internal bool DrawBurstSparksInFront => drawBurstSparksInFront;
@@ -76,19 +82,37 @@ public sealed class FinishingSlashSkillData : SlashSkillData
     protected override IEnumerator WaitForWindup(PlayerActor p)
     {
         FinishingSlashVisual preparation = null;
+        FinishingSlashVisual template = null;
         GameObject swordCharge = null;
+        float lead = 0f;
         if (p != null && slashEffectPrefab != null && slashRotations != null && slashRotations.Length > 0)
         {
-            FinishingSlashVisual template = slashEffectPrefab.GetComponentInChildren<FinishingSlashVisual>();
+            template = slashEffectPrefab.GetComponentInChildren<FinishingSlashVisual>();
+            if (ShowOriginalSlashEffects && UsesEarlyBurst && template != null)
+                lead = template.GetEarlyBurstLead(this, burstVisualLead);
             if (ShowOriginalSlashEffects && !burstSequenceStartsOnImpact && template != null)
                 preparation = template.CreatePreparation(p, this);
             if (enableSwordCharge && swordChargeStyle != null && windupTime > 0f)
-                swordCharge = FinishingSlashVisual.CreateSwordCharge(p, this, template, swordChargeOffset, swordChargeStyle);
+                swordCharge = FinishingSlashVisual.CreateSwordCharge(p, this, template, swordChargeOffset, swordChargeStyle, windupTime - lead);
         }
 
         try
         {
-            yield return base.WaitForWindup(p);
+            if (lead <= 0f)
+            {
+                yield return base.WaitForWindup(p);
+                yield break;
+            }
+
+            BeginStarlightPreparation(p);
+            float releaseTime = Time.time + windupTime;
+            while (Time.time < releaseTime - lead) yield return null;
+            if (p != null && Time.time < releaseTime)
+            {
+                FinishingSlashVisual.EndSwordCharge(swordCharge);
+                template.PlayEarlyBurst(p, this);
+            }
+            while (Time.time < releaseTime) yield return null;
         }
         finally
         {
@@ -104,6 +128,9 @@ public sealed class FinishingSlashSkillData : SlashSkillData
         FinishingSlashVisual.CancelSwordCharge(p);
 
         foreach (FinishingSlashVisual visual in p.GetComponentsInChildren<FinishingSlashVisual>(true))
+        {
             if (visual.PreparingSkill == this) visual.EndPreparation();
+            if (visual.EarlyBurstSkill == this) visual.CancelEarlyBurst();
+        }
     }
 }

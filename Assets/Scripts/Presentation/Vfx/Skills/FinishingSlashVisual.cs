@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 using ProjectLx.PlayerRuntime;
@@ -29,7 +30,7 @@ public sealed class FinishingSlashVisual : MonoBehaviour
     [SerializeField] private bool enableReleaseFan;
     [SerializeField] private Transform releaseFanOrigin;
     [SerializeField, Range(0, 64)] private int releaseFanCount = 24;
-    [Tooltip("Time over which the full spark count is emitted. Zero emits them all at once.")]
+    [Tooltip("Time from the opening burst to the last spark. Zero emits them all at once.")]
     [SerializeField, Min(0f)] private float releaseFanEmissionDuration = 0.32f;
     [Tooltip("Minimum and maximum angle above the forward horizontal direction, in degrees.")]
     [SerializeField] private Vector2 releaseFanAngles = new(0f, 30f);
@@ -41,6 +42,11 @@ public sealed class FinishingSlashVisual : MonoBehaviour
     [SerializeField] private Color releaseFanColor = new(1f, 0.13f, 0.24f);
     [SerializeField] private string releaseFanSortingLayer = "Effects";
     [SerializeField] private int releaseFanOrderInLayer = 30;
+
+    [Header("Ground Shockwave")]
+    [SerializeField, Min(0f), Tooltip("Seconds the ground ring lasts. Zero disables it.")]
+    private float groundShockwaveDuration = 0.12f;
+    [SerializeField] private Color groundShockwaveColor = new(1f, 0.26f, 0.09f, 0.9f);
 
     [Header("Sprites")]
     [SerializeField] private SpriteRenderer downwardArc;
@@ -67,20 +73,24 @@ public sealed class FinishingSlashVisual : MonoBehaviour
     private MaterialPropertyBlock sequenceEdgeProperties;
     private PlayableGraph sequenceGraph;
     private AnimationClipPlayable sequencePlayable;
-    private SpriteRenderer fallingTrace;
-    private SpriteRenderer fallingTip;
+    private SpriteRenderer fallingBladeEdge;
+    private SpriteRenderer fallingBladeCore;
+    private SpriteRenderer bladePoseSource;
     private Vector2 strikeOffset;
-    private float traceStartsAt, traceDuration, traceLength, traceWidth, traceCurve, traceFacing;
+    private float traceStartsAt, traceDuration, traceLength, traceWidth, traceCurve, traceFacing, raisedBladeAngle;
     private Color traceColor;
+    private GameObject earlyFan;
+    private GameObject earlyShockwave;
 
     internal FinishingSlashSkillData PreparingSkill { get; private set; }
+    internal FinishingSlashSkillData EarlyBurstSkill { get; private set; }
 
     private bool HasSequence => sequenceClip != null && sequenceRenderer != null && sequenceClip.length > 0f;
     private float ReleaseTime => Mathf.Clamp(releaseFrameTime, 0f, LastSampleTime);
     private float LastSampleTime => Mathf.Max(0f, sequenceClip.length - 0.0001f);
 
     internal static GameObject CreateSwordCharge(PlayerActor player, FinishingSlashSkillData skill,
-        FinishingSlashVisual template, Vector2 offset, FinishingSlashSkillData.SwordChargeStyle style)
+        FinishingSlashVisual template, Vector2 offset, FinishingSlashSkillData.SwordChargeStyle style, float duration)
     {
         CancelSwordCharge(player);
         SpriteRenderer body = player.sr;
@@ -91,7 +101,17 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         var root = new GameObject(SwordChargeName) { layer = layer };
         root.transform.position = center;
         root.transform.SetParent(player.transform, true);
-        float duration = skill.windupTime;
+        var chargeSorting = root.AddComponent<SortingGroup>();
+        chargeSorting.sortAtRoot = true;
+        SortingGroup playerGroup = body != null ? body.GetComponentInParent<SortingGroup>() : null;
+        if (playerGroup != null && !playerGroup.isActiveAndEnabled) playerGroup = null;
+        int playerLayer = playerGroup != null ? playerGroup.sortingLayerID : body != null ? body.sortingLayerID : 0;
+        int playerOrder = playerGroup != null ? playerGroup.sortingOrder : body != null ? body.sortingOrder : 0;
+        int effectsLayer = SortingLayer.NameToID(SwordChargeSortingLayer);
+        bool sharesPlayerLayer = SortingLayer.GetLayerValueFromID(playerLayer) >= SortingLayer.GetLayerValueFromID(effectsLayer);
+        chargeSorting.sortingLayerID = sharesPlayerLayer ? playerLayer : effectsLayer;
+        int baseOrder = sharesPlayerLayer ? playerOrder : SwordChargeSortOrder;
+        chargeSorting.sortingOrder = Mathf.Min(short.MaxValue, baseOrder + Mathf.Max(1, style.chargeSortingOffset));
         Destroy(root, duration + 0.05f);
 
         float bladeAngle = style.bladeAngle * facing;
@@ -99,6 +119,7 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         float flashDuration = Mathf.Min(style.flashDuration, (duration - traceDuration) * 0.65f);
         float gatherDuration = duration - flashDuration - traceDuration;
         int count = Mathf.Clamp(style.strokeCount, 1, 8);
+        float visibility = Mathf.Max(1f, style.gatherVisibility);
         for (int i = 0; i < count; i++)
         {
             float spread = Mathf.Lerp(-110f, 110f, count == 1 ? 0.5f : i / (count - 1f));
@@ -106,17 +127,28 @@ public sealed class FinishingSlashVisual : MonoBehaviour
             float radius = style.gatherRadius * (i % 2 == 0 ? 1f : 0.76f);
             Vector3 startOffset = new Vector3(Mathf.Cos(angle) * facing, Mathf.Sin(angle), 0f) * radius;
             Vector2 size = style.strokeSize * (i % 2 == 0 ? 1f : 0.75f);
-            Color color = i % 2 == 0 ? style.gatherColor : Color.Lerp(style.gatherColor, style.flashColor, 0.4f);
+            size.y *= visibility;
+            Color color = Color.Lerp(style.gatherColor, style.flashColor, i % 2 == 0 ? 0.28f : 0.55f);
             var stroke = CreateChargeSprite("Q Crimson Gather Stroke", FinisherSprites.Streak, center + startOffset,
-                size, size * 0.26f, color, gatherDuration, layer, 1);
+                size, size * 0.55f, color, gatherDuration, layer, 1);
             stroke.transform.SetParent(root.transform, true);
             stroke.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(startOffset.y, startOffset.x) * Mathf.Rad2Deg);
             stroke.velocity = -(Vector2)startOffset / gatherDuration;
-            stroke.fadeIn = gatherDuration * 0.14f;
-            stroke.alphaTo = 0.7f;
+            stroke.fadeIn = gatherDuration * 0.05f;
+            stroke.alphaTo = 0.92f;
+
+            var highlight = CreateChargeSprite("Q Gather Stroke Highlight", BossFxArt.Diamond, center + startOffset,
+                new Vector2(size.x * 0.85f, size.y * 0.36f), size * 0.22f,
+                style.flashColor, gatherDuration, layer, 2);
+            highlight.transform.SetParent(root.transform, true);
+            highlight.transform.rotation = stroke.transform.rotation;
+            highlight.velocity = stroke.velocity;
+            highlight.fadeIn = stroke.fadeIn;
+            highlight.alphaFrom = 0.85f;
+            highlight.alphaTo = 0.95f;
         }
 
-        if (flashDuration > 0f)
+        if (flashDuration > 0f && traceDuration <= 0f)
         {
             var glow = CreateChargeSprite("Q Crimson Blade Glow", FinisherSprites.Streak, center,
                 style.flashSize * 1.28f, style.flashSize * 0.70f, style.gatherColor, flashDuration, layer, 1);
@@ -135,7 +167,7 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         {
             Vector2 impact = GetTraceImpact(player, skill, template, facing, style.traceImpactOffset);
             var trace = root.AddComponent<FinishingSlashVisual>();
-            trace.BeginFallingTrace(impact - (Vector2)center, facing, duration - traceDuration, traceDuration, style);
+            trace.BeginFallingBlade(body, impact - (Vector2)center, facing, gatherDuration, flashDuration + traceDuration, style);
         }
         return root;
     }
@@ -163,9 +195,10 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         return impact + new Vector2(offset.x * facing, offset.y);
     }
 
-    private void BeginFallingTrace(Vector2 impact, float facing, float startDelay, float duration,
+    private void BeginFallingBlade(SpriteRenderer body, Vector2 impact, float facing, float startDelay, float duration,
         FinishingSlashSkillData.SwordChargeStyle style)
     {
+        bladePoseSource = body;
         strikeOffset = impact;
         traceFacing = facing;
         traceStartsAt = Time.time + startDelay;
@@ -174,8 +207,9 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         traceWidth = style.traceWidth;
         traceCurve = style.traceCurve;
         traceColor = style.traceColor;
-        fallingTrace = CreateTraceRenderer("Q Falling Blade Trace", FinisherSprites.Streak, 2);
-        fallingTip = CreateTraceRenderer("Q Falling Blade Tip", BossFxArt.Diamond, 3);
+        raisedBladeAngle = 180f - style.bladeAngle;
+        fallingBladeEdge = CreateTraceRenderer("Q Falling Blade Edge", FinisherSprites.Blade, 3);
+        fallingBladeCore = CreateTraceRenderer("Q Falling Blade Core", FinisherSprites.Blade, 4);
     }
 
     private SpriteRenderer CreateTraceRenderer(string name, Sprite sprite, int order)
@@ -191,30 +225,85 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         return renderer;
     }
 
-    private void DrawFallingTrace()
+    private void LateUpdate()
     {
+        if (fallingBladeEdge == null) return;
         float elapsed = Time.time - traceStartsAt;
         if (elapsed < 0f) return;
 
         float progress = Mathf.Clamp01(elapsed / traceDuration);
-        Vector3 head = TracePoint(progress);
-        Vector3 tail = TracePoint(Mathf.Max(0f, progress - 0.48f));
-        Vector3 path = head - tail;
-        float length = Mathf.Min(path.magnitude, traceLength);
+        if (!TryGetAuthoredBladePose(out Vector3 hilt, out Vector3 tip))
+        {
+            float sweep = progress * progress;
+            float impactAngle = Mathf.Atan2(strikeOffset.y, strikeOffset.x * traceFacing) * Mathf.Rad2Deg;
+            float angleRadians = Mathf.Lerp(raisedBladeAngle, impactAngle, sweep) * Mathf.Deg2Rad;
+            Vector3 axis = new(Mathf.Cos(angleRadians) * traceFacing, Mathf.Sin(angleRadians), 0f);
+            hilt = transform.position + Vector3.right * (traceFacing * traceCurve * Mathf.Sin(sweep * Mathf.PI));
+            tip = hilt + axis * Mathf.Lerp(traceLength, strikeOffset.magnitude, sweep);
+        }
+
+        Vector3 blade = tip - hilt;
+        float length = blade.magnitude;
         if (length <= 0.001f) return;
 
-        Vector3 axis = path.normalized;
-        float angle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg;
-        DrawTraceSprite(fallingTrace, head - axis * (length * 0.5f), angle, new Vector2(length, traceWidth), traceColor);
-        Color tipColor = Color.Lerp(traceColor, new Color(1.6f, 0.22f, 0.28f, traceColor.a), 0.5f);
-        DrawTraceSprite(fallingTip, head, angle, new Vector2(traceWidth * 1.65f, traceWidth * 0.85f), tipColor);
+        float angle = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg;
+        float extension = Mathf.Lerp(1f, 1.16f, Mathf.SmoothStep(0f, 1f, progress));
+        float width = Mathf.Max(traceWidth, length * 0.11f);
+        float opacity = traceColor.a * Mathf.Clamp01(elapsed / 0.035f);
+        Color edgeColor = traceColor;
+        edgeColor.a = opacity;
+        DrawTraceSprite(fallingBladeEdge, hilt + blade * (extension * 0.5f), angle,
+            new Vector2(length * extension, width), edgeColor);
+        DrawTraceSprite(fallingBladeCore, hilt + blade * (extension * 0.49f), angle,
+            new Vector2(length * extension * 0.94f, width * 0.62f), new Color(1f, 0.96f, 0.88f, opacity));
     }
 
-    private Vector3 TracePoint(float progress)
+    private bool TryGetAuthoredBladePose(out Vector3 hilt, out Vector3 tip)
     {
-        float distance = Mathf.Lerp(progress, progress * progress, 0.58f);
-        Vector2 relative = strikeOffset * distance + Vector2.right * (traceFacing * traceCurve * Mathf.Sin(distance * Mathf.PI));
-        return transform.position + (Vector3)relative;
+        hilt = tip = default;
+        Sprite sprite = bladePoseSource != null ? bladePoseSource.sprite : null;
+        if (sprite == null) return false;
+
+        // Guard and tip pixels measured on the Q animation sprites, from the top left.
+        Vector2 guardPixel;
+        Vector2 tipPixel;
+        float sourceWidth = 960f;
+        switch (sprite.name)
+        {
+            case "Attack1_2":
+                sourceWidth = 640f;
+                guardPixel = new Vector2(404f, 271f);
+                tipPixel = new Vector2(317f, 301f);
+                break;
+            case "Attack2_1":
+                guardPixel = new Vector2(522f, 134f);
+                tipPixel = new Vector2(379f, 79f);
+                break;
+            case "Attack2_2":
+                guardPixel = new Vector2(585f, 261f);
+                tipPixel = new Vector2(748f, 235f);
+                break;
+            case "Attack2_3":
+                guardPixel = new Vector2(580f, 316f);
+                tipPixel = new Vector2(688f, 417f);
+                break;
+            default:
+                return false;
+        }
+
+        hilt = BladePixelToWorld(sprite, guardPixel, sourceWidth);
+        tip = BladePixelToWorld(sprite, tipPixel, sourceWidth);
+        return true;
+    }
+
+    private Vector3 BladePixelToWorld(Sprite sprite, Vector2 pixel, float sourceWidth)
+    {
+        Vector2 normalized = new(pixel.x / sourceWidth, 1f - pixel.y / 480f);
+        Vector2 bottomLeftPixel = Vector2.Scale(normalized, sprite.rect.size);
+        Vector2 local = (bottomLeftPixel - sprite.pivot) / sprite.pixelsPerUnit;
+        if (bladePoseSource.flipX) local.x = -local.x;
+        if (bladePoseSource.flipY) local.y = -local.y;
+        return bladePoseSource.transform.TransformPoint(local);
     }
 
     private void DrawTraceSprite(SpriteRenderer renderer, Vector3 position, float angle, Vector2 size, Color color)
@@ -261,25 +350,32 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         if (skill.windupTime <= 0f || !TryResolveSequence(out AnimationClip clip, out SpriteRenderer renderer))
             return null;
 
-        float facing = player.isFacingRight ? 1f : -1f;
-        Vector3 skillOrigin = player.transform.position + new Vector3(skill.effectOffset.x * facing, skill.effectOffset.y, 0f);
-        Quaternion castRotation = Quaternion.Euler(0f, 0f, skill.slashRotations[0] * facing);
-        Transform prefabRoot = skill.slashEffectPrefab.transform;
-        Vector3 offset = Vector3.Scale(prefabRoot.InverseTransformPoint(renderer.transform.position), skill.effectScale);
-        offset.x *= facing;
-        Quaternion localRotation = Quaternion.Inverse(prefabRoot.rotation) * renderer.transform.rotation;
-        FinishingSlashVisual visual = CreateSequenceSnapshot(clip, renderer);
-        visual.transform.SetPositionAndRotation(skillOrigin + castRotation * offset, castRotation * localRotation);
-
-        Matrix4x4 relativeTransform = prefabRoot.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
-        Vector3 scale = Vector3.Scale(relativeTransform.lossyScale, skill.effectScale);
-        scale.x *= facing;
-        visual.transform.localScale = scale;
-        visual.transform.SetParent(player.transform, true);
+        FinishingSlashVisual visual = CreateCastSequenceSnapshot(player, skill, clip, renderer, out _);
         visual.PreparingSkill = skill;
         visual.lifetime = skill.windupTime;
         visual.BeginSequence();
         visual.DrawPreparation();
+        return visual;
+    }
+
+    private FinishingSlashVisual CreateCastSequenceSnapshot(PlayerActor player, FinishingSlashSkillData skill,
+        AnimationClip clip, SpriteRenderer renderer, out Matrix4x4 placement)
+    {
+        float facing = player.isFacingRight ? 1f : -1f;
+        Vector3 skillOrigin = player.transform.position + new Vector3(skill.effectOffset.x * facing, skill.effectOffset.y, 0f);
+        Quaternion castRotation = Quaternion.Euler(0f, 0f, skill.slashRotations[0] * facing);
+        Transform prefabRoot = skill.slashEffectPrefab.transform;
+        Vector3 mirroredScale = skill.effectScale;
+        mirroredScale.x *= facing;
+        placement = Matrix4x4.TRS(skillOrigin, castRotation, mirroredScale);
+        Quaternion localRotation = Quaternion.Inverse(prefabRoot.rotation) * renderer.transform.rotation;
+        FinishingSlashVisual visual = CreateSequenceSnapshot(clip, renderer);
+        Vector3 localPosition = prefabRoot.InverseTransformPoint(renderer.transform.position);
+        visual.transform.SetPositionAndRotation(placement.MultiplyPoint3x4(localPosition), castRotation * localRotation);
+
+        Matrix4x4 relativeTransform = prefabRoot.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
+        visual.transform.localScale = Vector3.Scale(relativeTransform.lossyScale, mirroredScale);
+        visual.transform.SetParent(player.transform, true);
         return visual;
     }
 
@@ -291,13 +387,66 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         Destroy(gameObject);
     }
 
-    internal void Play(Transform attackRoot, float facing, float windupDuration, FinishingSlashSkillData skill)
+    internal void PlayEarlyBurst(PlayerActor player, FinishingSlashSkillData skill)
+    {
+        if (!TryResolveSequence(out AnimationClip clip, out SpriteRenderer renderer)) return;
+
+        float facing = player.isFacingRight ? 1f : -1f;
+        FinishingSlashVisual visual = CreateCastSequenceSnapshot(player, skill, clip, renderer, out Matrix4x4 placement);
+        visual.EarlyBurstSkill = skill;
+        var sorting = visual.gameObject.AddComponent<SortingGroup>();
+        sorting.sortAtRoot = true;
+        sorting.sortingLayerID = renderer.sortingLayerID;
+        sorting.sortingOrder = renderer.sortingOrder;
+
+        Transform fanAnchor = releaseFanOrigin != null ? releaseFanOrigin : renderer.transform;
+        Vector3 localOrigin = skill.slashEffectPrefab.transform.InverseTransformPoint(fanAnchor.position);
+        Vector3 fanOrigin = placement.MultiplyPoint3x4(localOrigin);
+        visual.earlyShockwave = EmitGroundShockwave(fanOrigin, facing, renderer);
+        visual.earlyFan = EmitReleaseFan(fanOrigin, facing, renderer, skill);
+        visual.StartBurstSequence(skill, skill.windupTime);
+    }
+
+    internal float GetEarlyBurstLead(FinishingSlashSkillData skill, float requestedLead)
+    {
+        if (!enabled || !TryResolveSequence(out AnimationClip clip, out _)) return 0f;
+        float maximumLead = Mathf.Min(skill.windupTime * 0.25f, clip.length / skill.BurstPlaybackSpeed * 0.5f);
+        return Mathf.Clamp(requestedLead, 0f, maximumLead);
+    }
+
+    internal void CancelEarlyBurst()
+    {
+        if (earlyFan != null)
+            earlyFan.SetActive(false);
+        if (earlyShockwave != null)
+            earlyShockwave.SetActive(false);
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
+
+    internal void Play(Transform attackRoot, float facing, float windupDuration, FinishingSlashSkillData skill, PlayerActor player)
     {
         if (!isActiveAndEnabled || playing) return;
         bool playSequence = TryResolveSequence(out AnimationClip clip, out SpriteRenderer renderer);
+        if (playSequence && skill != null && skill.UsesEarlyBurst && player != null)
+        {
+            foreach (FinishingSlashVisual visual in player.GetComponentsInChildren<FinishingSlashVisual>())
+            {
+                if (visual.EarlyBurstSkill != skill) continue;
+                visual.EarlyBurstSkill = null;
+                visual.earlyFan = null;
+                visual.earlyShockwave = null;
+                visual.transform.SetParent(null, true);
+                renderer.enabled = false;
+                return;
+            }
+        }
         Vector3 fanOrigin = releaseFanOrigin != null ? releaseFanOrigin.position : renderer != null ? renderer.transform.position : transform.position;
+        Vector3 burstOrigin = MirrorPosition(attackRoot, fanOrigin, facing);
         SpriteRenderer burstRenderer = playSequence || horizontalCut == null ? renderer : horizontalCut;
-        EmitReleaseFan(MirrorPosition(attackRoot, fanOrigin, facing), facing, burstRenderer, skill);
+        if (skill != null)
+            EmitGroundShockwave(burstOrigin, facing, burstRenderer);
+        EmitReleaseFan(burstOrigin, facing, burstRenderer, skill);
 
         if (playSequence)
         {
@@ -307,21 +456,7 @@ public sealed class FinishingSlashVisual : MonoBehaviour
             scale.x *= facing;
             visual.transform.localScale = scale;
             renderer.enabled = false;
-            visual.BeginSequence();
-            if (skill != null && skill.BurstSequenceStartsOnImpact)
-            {
-                visual.releaseFrameTime = 0f;
-                visual.lifetime = clip.length / skill.BurstPlaybackSpeed;
-                visual.residueFadeDuration = skill.BurstFadeDuration;
-            }
-            else
-            {
-                // Combined clips keep their authored split between windup and release.
-                float timeLeft = clip.length - Mathf.Max(0f, windupDuration);
-                visual.lifetime = timeLeft > 0.001f ? timeLeft : clip.length - visual.ReleaseTime;
-            }
-            visual.playing = true;
-            visual.DrawSequence();
+            visual.StartBurstSequence(skill, windupDuration);
             return;
         }
 
@@ -353,6 +488,24 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         lifetime = Mathf.Max(Mathf.Max(arcDuration, flashDuration), cutRevealDuration + cutHoldDuration + cutFadeDuration);
         playing = true;
         Draw();
+    }
+
+    private void StartBurstSequence(FinishingSlashSkillData skill, float windupDuration)
+    {
+        BeginSequence();
+        if (skill != null && skill.BurstSequenceStartsOnImpact)
+        {
+            releaseFrameTime = 0f;
+            lifetime = sequenceClip.length / skill.BurstPlaybackSpeed;
+            residueFadeDuration = skill.BurstFadeDuration;
+        }
+        else
+        {
+            float timeLeft = sequenceClip.length - Mathf.Max(0f, windupDuration);
+            lifetime = timeLeft > 0.001f ? timeLeft : sequenceClip.length - ReleaseTime;
+        }
+        playing = true;
+        DrawSequence();
     }
 
     private bool TryResolveSequence(out AnimationClip clip, out SpriteRenderer renderer)
@@ -411,11 +564,6 @@ public sealed class FinishingSlashVisual : MonoBehaviour
 
     private void Update()
     {
-        if (fallingTrace != null)
-        {
-            DrawFallingTrace();
-            return;
-        }
         if (PreparingSkill != null)
         {
             age += Time.deltaTime;
@@ -498,6 +646,8 @@ public sealed class FinishingSlashVisual : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (earlyFan != null) Destroy(earlyFan);
+        if (earlyShockwave != null) Destroy(earlyShockwave);
         if (sequenceGraph.IsValid()) sequenceGraph.Destroy();
     }
 
@@ -522,15 +672,40 @@ public sealed class FinishingSlashVisual : MonoBehaviour
         sequenceEdge.SetPropertyBlock(sequenceEdgeProperties);
     }
 
-    private void EmitReleaseFan(Vector3 origin, float facing, SpriteRenderer burstRenderer, FinishingSlashSkillData skill)
+    private GameObject EmitGroundShockwave(Vector3 origin, float facing, SpriteRenderer burstRenderer)
     {
-        if (!enableReleaseFan || releaseFanCount <= 0) return;
+        if (groundShockwaveDuration <= 0f) return null;
+
+        Sprite ring = BossFxArt.Ring;
+        var shockwave = BossFxSprite.Create("Q Ground Shockwave", ring, origin, releaseFanSortingLayer, releaseFanOrderInLayer);
+        shockwave.gameObject.layer = gameObject.layer;
+        if (burstRenderer != null)
+        {
+            shockwave.sr.sortingLayerID = burstRenderer.sortingLayerID;
+            shockwave.sr.sortingOrder = Mathf.Min(short.MaxValue, burstRenderer.sortingOrder + 2);
+        }
+
+        Vector3 size = ring.bounds.size;
+        shockwave.scaleFrom = new Vector3(0.45f / size.x, 0.12f / size.y, 1f);
+        shockwave.scaleTo = new Vector3(3.4f / size.x, 0.24f / size.y, 1f);
+        shockwave.color = groundShockwaveColor;
+        shockwave.life = Mathf.Max(0.01f, groundShockwaveDuration);
+        shockwave.velocity = Vector2.right * (facing * 1.05f / shockwave.life);
+        shockwave.transform.localScale = shockwave.scaleFrom;
+        shockwave.sr.color = shockwave.color;
+        shockwave.sr.enabled = true;
+        return shockwave.gameObject;
+    }
+
+    private GameObject EmitReleaseFan(Vector3 origin, float facing, SpriteRenderer burstRenderer, FinishingSlashSkillData skill)
+    {
+        if (!enableReleaseFan || releaseFanCount <= 0) return null;
 
         Material material = SlashSparkBurst.GetSparkMaterial();
         if (material == null)
         {
             Debug.LogWarning("Finishing Slash Visual could not load the release fan material.", this);
-            return;
+            return null;
         }
         var burst = new GameObject("Q Release Spark Fan") { layer = gameObject.layer };
         burst.transform.position = origin;
@@ -579,34 +754,36 @@ public sealed class FinishingSlashVisual : MonoBehaviour
 
         float minAngle = Mathf.Min(releaseFanAngles.x, releaseFanAngles.y);
         float maxAngle = Mathf.Max(releaseFanAngles.x, releaseFanAngles.y);
+        float minSize = Mathf.Min(releaseFanSize.x, releaseFanSize.y);
+        float maxSize = Mathf.Max(releaseFanSize.x, releaseFanSize.y);
+        float minSpeed = Mathf.Min(releaseFanSpeed.x, releaseFanSpeed.y);
+        float maxSpeed = Mathf.Max(releaseFanSpeed.x, releaseFanSpeed.y);
         Vector3 forward = Vector3.right * facing;
         float longestLife = 0f;
+        int openingCount = Mathf.Max(1, Mathf.RoundToInt(releaseFanCount / 3f));
+        float upperFanStart = Mathf.Lerp(minAngle, maxAngle, 0.6f);
         var sparkEmissions = new ParticleSystem.EmitParams[releaseFanCount];
         for (int i = 0; i < releaseFanCount; i++)
         {
-            float progress = releaseFanCount > 1 ? (float)i / (releaseFanCount - 1) : 0.5f;
-            float angle = Mathf.Lerp(minAngle, maxAngle, progress);
+            bool strongSpark = i < openingCount && i % 2 == 0;
+            float angle = Random.Range(strongSpark ? upperFanStart : minAngle, maxAngle);
             Vector3 direction = Quaternion.AngleAxis(angle * facing, Vector3.forward) * forward;
             float life = Mathf.Max(0.01f, Random.Range(releaseFanLifetime.x, releaseFanLifetime.y));
+            float minimumSize = strongSpark ? Mathf.Lerp(minSize, maxSize, 0.65f) : minSize;
+            float minimumSpeed = strongSpark ? Mathf.Lerp(minSpeed, maxSpeed, 0.55f) : minSpeed;
             sparkEmissions[i] = new ParticleSystem.EmitParams
             {
                 position = origin,
-                velocity = direction * Random.Range(releaseFanSpeed.x, releaseFanSpeed.y),
+                velocity = direction * Random.Range(minimumSpeed, maxSpeed),
                 startLifetime = life,
-                startSize = Mathf.Max(0.01f, Random.Range(releaseFanSize.x, releaseFanSize.y)),
+                startSize = Mathf.Max(0.01f, Random.Range(minimumSize, maxSize)),
                 startColor = releaseFanColor
             };
             longestLife = Mathf.Max(longestLife, life);
         }
 
-        // Keep the full angular spread throughout the emission instead of sweeping from low to high.
-        for (int i = sparkEmissions.Length - 1; i > 0; i--)
-        {
-            int swapIndex = Random.Range(0, i + 1);
-            (sparkEmissions[i], sparkEmissions[swapIndex]) = (sparkEmissions[swapIndex], sparkEmissions[i]);
-        }
-
-        burst.AddComponent<QReleaseFanEmitter>().Play(sparks, sparkEmissions, releaseFanEmissionDuration, longestLife);
+        burst.AddComponent<QReleaseFanEmitter>().Play(sparks, sparkEmissions, openingCount, releaseFanEmissionDuration, longestLife);
+        return burst;
     }
 
     private void Draw()

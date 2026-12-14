@@ -8,6 +8,7 @@ Shader "ProjectLx/Mirage Projectile Glow"
         _SparkleStrength ("Sparkle Strength", Range(0, 2)) = 0
         _SparkleSpeed ("Sparkle Speed", Range(0.25, 6)) = 2.5
         _SparkleSize ("Sparkle Size", Range(0.5, 1.5)) = 1
+        [HideInInspector] _ScatterSparkles ("Sparkle Irregularity", Range(0, 1)) = 0
         [HideInInspector] _TintSparkleOnly ("Tint Sparkle Only", Float) = 0
         [HideInInspector] _SparkleBaseCap ("Sparkle Contrast", Vector) = (0.56, 0.76, 0.96, 0)
         [HideInInspector] _SparkleColor ("Sparkle Color", Vector) = (0.84, 0.94, 1, 0)
@@ -45,6 +46,7 @@ Shader "ProjectLx/Mirage Projectile Glow"
                 half _SparkleStrength;
                 half _SparkleSpeed;
                 half _SparkleSize;
+                half _ScatterSparkles;
                 half _TintSparkleOnly;
                 half4 _SparkleBaseCap;
                 half4 _SparkleColor;
@@ -89,6 +91,21 @@ Shader "ProjectLx/Mirage Projectile Glow"
                 return frac(sin(dot(cell, float2(127.1, 311.7))) * 43758.5453);
             }
 
+            half SampleScatteredSparkle(float2 cellPosition, float2 cell, float seed)
+            {
+                float shape = SparkleHash(cell + float2(29.0, 71.0));
+                float pace = SparkleHash(cell + float2(83.0, 37.0));
+                float2 center = (float2(seed, shape) - 0.5) * 0.54;
+                float2 p = (cellPosition - center) / (_SparkleSize * lerp(0.35, 0.82, pace));
+                float tilt = lerp(-0.65, 0.75, shape);
+                float2 axis = float2(cos(tilt), sin(tilt));
+                p = abs(float2(dot(p, axis), dot(p, float2(-axis.y, axis.x))));
+                float shard = 1.0 - smoothstep(0.65, 1.0, p.x * lerp(2.4, 5.0, seed) + p.y * lerp(10.0, 24.0, shape));
+                float phase = frac(_Time.y * _SparkleSpeed * lerp(0.8, 2.1, pace) + shape);
+                float pulse = smoothstep(0.36, 0.4, phase) * (1.0 - smoothstep(0.4, lerp(0.49, 0.68, seed), phase));
+                return shard * pulse * lerp(0.5, 1.0, seed);
+            }
+
             half SampleSparkle(float2 position)
             {
                 // Use sprite-local coordinates so glints follow the projectile and survive frame/atlas changes.
@@ -103,7 +120,9 @@ Shader "ProjectLx/Mirage Projectile Glow"
                 half rays = (1.0h - smoothstep(0.012, 0.053, min(p.x, p.y)))
                     * (1.0h - smoothstep(0.045, 0.23, max(p.x, p.y)));
                 half core = 1.0h - smoothstep(0.025, 0.10, length(p));
-                return max(core, rays * 0.82h) * pulse;
+                half regular = max(core, rays * 0.82h) * pulse;
+                if (_ScatterSparkles <= 0.0h) return regular;
+                return lerp(regular, SampleScatteredSparkle(frac(grid) - 0.5, cell, seed), _ScatterSparkles);
             }
 
             half4 GlowFragment(Varyings input) : SV_Target

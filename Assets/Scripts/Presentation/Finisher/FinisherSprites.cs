@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public static class FinisherSprites
 {
-    private static Sprite ring, dot, streak, smoke, spark, square, disc, fadeH;
+    private static Sprite ring, dot, streak, blade, smoke, spark, square, disc, fadeH;
 
     /// <summary>꽉 찬 흰 사각형 (화면 플래시).</summary>
     public static Sprite Square => square != null ? square : square = Make(8, 8, (u, v) => 1f);
@@ -40,6 +40,13 @@ public static class FinisherSprites
         float along = 1f - Mathf.Abs(u);
         float across = 1f - Mathf.Abs(v);
         return Mathf.Clamp01(Mathf.Pow(along, 0.6f) * across * across);
+    });
+
+    public static Sprite Blade => blade != null ? blade : blade = Make(256, 48, (u, v) =>
+    {
+        float along = (u + 1f) * 0.5f;
+        float width = Mathf.Min(Mathf.Lerp(0.70f, 0.83f, Mathf.Clamp01(along * 4f)), (1f - along) * 4.3f);
+        return Mathf.Clamp01((width - Mathf.Abs(v)) * 16f) * Mathf.Clamp01(along * 55f);
     });
 
     /// <summary>불티: 짧고 굵은 빛 조각.</summary>

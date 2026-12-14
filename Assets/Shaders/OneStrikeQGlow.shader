@@ -8,6 +8,7 @@ Shader "ProjectLx/One Strike Q Glow"
         _SparkleStrength ("Sparkle Strength", Range(0, 2)) = 0.7
         _SparkleSpeed ("Sparkle Speed", Range(0.25, 6)) = 2
         _SparkleSize ("Sparkle Size", Range(0.5, 1.5)) = 1.5
+        _ScatterSparkles ("Sparkle Irregularity", Range(0, 1)) = 0.85
         [HideInInspector] _TintSparkleOnly ("Tint Sparkle Only", Float) = 1
         [HideInInspector] _SparkleBaseCap ("Sparkle Contrast", Vector) = (0.56, 0.76, 0.96, 0)
         [HDR] _SparkleColor ("Sparkle Color", Color) = (1.35, 0.48, 0.19, 1)

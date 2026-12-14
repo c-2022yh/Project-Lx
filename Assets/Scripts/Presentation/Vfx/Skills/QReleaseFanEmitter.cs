@@ -5,19 +5,21 @@ using UnityEngine;
 public sealed class QReleaseFanEmitter : MonoBehaviour
 {
     internal void Play(ParticleSystem particles, ParticleSystem.EmitParams[] sparks,
-        float emissionDuration, float longestLifetime)
+        int openingCount, float emissionDuration, float longestLifetime)
     {
-        StartCoroutine(Emit(particles, sparks, emissionDuration, longestLifetime));
+        StartCoroutine(Emit(particles, sparks, openingCount, emissionDuration, longestLifetime));
     }
 
     private IEnumerator Emit(ParticleSystem particles, ParticleSystem.EmitParams[] sparks,
-        float emissionDuration, float longestLifetime)
+        int openingCount, float emissionDuration, float longestLifetime)
     {
         float startTime = Time.time;
-        float interval = sparks.Length > 1 ? emissionDuration / (sparks.Length - 1) : 0f;
+        int trailingCount = sparks.Length - openingCount;
+        float interval = trailingCount > 0 ? emissionDuration / trailingCount : 0f;
         for (int i = 0; i < sparks.Length; i++)
         {
-            float emissionTime = startTime + i * interval;
+            float delay = i < openingCount ? 0f : (i - openingCount + Random.Range(0.15f, 1f)) * interval;
+            float emissionTime = startTime + delay;
             while (Time.time < emissionTime) yield return null;
             particles.Emit(sparks[i], 1);
         }
