@@ -6,6 +6,14 @@ using System.Collections;
 //투사체 날리는 스킬 기본형
 public class ProjectileShotSkillData : AttackSkillData
 {
+    [System.Serializable]
+    private struct ShotSpawnOffset
+    {
+        [Tooltip("Enable to use this shot's X/Y instead of Spawn Offset.")]
+        public bool overrideSpawnOffset;
+        public Vector2 offset;
+    }
+
     [Header("Projectile")]
     public GameObject projectilePrefab;
     [SerializeField, Min(1)] private int shotCount = 1;
@@ -14,6 +22,8 @@ public class ProjectileShotSkillData : AttackSkillData
 
     //기본 설정
     public Vector2 spawnOffset = new Vector2(0.8f, 0f);
+    [SerializeField, Tooltip("Optional overrides in firing order. Missing or disabled entries use Spawn Offset.")]
+    private ShotSpawnOffset[] shotSpawnOffsets = System.Array.Empty<ShotSpawnOffset>();
     public float projectileSpeed = 10f;
     public float maxDistance = 6f;
     public float rotationSpeed = 0f;
@@ -37,16 +47,24 @@ public class ProjectileShotSkillData : AttackSkillData
         for (int shot = 0; shot < count; shot++)
         {
             if (shot > 0 && shotDelay != null) yield return shotDelay;
-            if (p == null || !FireProjectile(p, dir)) yield break;
+            if (p == null || !FireProjectile(p, dir, GetSpawnOffset(shot), shot)) yield break;
         }
 
         yield return null;
     }
 
-    private bool FireProjectile(global::ProjectLx.PlayerRuntime.PlayerActor p, float dir)
+    private Vector2 GetSpawnOffset(int shot)
+    {
+        if (shotSpawnOffsets == null || shot >= shotSpawnOffsets.Length) return spawnOffset;
+
+        ShotSpawnOffset shotOffset = shotSpawnOffsets[shot];
+        return shotOffset.overrideSpawnOffset ? shotOffset.offset : spawnOffset;
+    }
+
+    private bool FireProjectile(global::ProjectLx.PlayerRuntime.PlayerActor p, float dir, Vector2 offset, int shotIndex)
     {
         DamageInfo damageInfo = CreateDamageInfo(p);
-        Vector2 spawnPos = (Vector2)p.transform.position + new Vector2(spawnOffset.x * dir, spawnOffset.y);
+        Vector2 spawnPos = (Vector2)p.transform.position + new Vector2(offset.x * dir, offset.y);
         GameObject projectileObj = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
         ProjectileHitbox projectile = projectileObj.GetComponent<ProjectileHitbox>();
 
@@ -59,6 +77,7 @@ public class ProjectileShotSkillData : AttackSkillData
         projectile.Init(dir, projectileSpeed, maxDistance, rotationSpeed, damageInfo, enemyLayer,
             destroyOnEnemyHit, flightLoop, terrainImpactSound, expireSound, terrainLayers);
         PlayReleaseSound(p, spawnPos);
+        MirageProjectileReleaseVfx.Play(this, p, spawnPos, dir, shotIndex);
         return true;
     }
 }

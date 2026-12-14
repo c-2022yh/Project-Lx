@@ -51,16 +51,22 @@ public sealed class PlayerClassState
     private float regenerationPerSecond;
     private bool fillOnSelection, fillOnRetry, pendingFill;
     private bool showFullEnergyEffects;
+    private bool mirageEnabled;
+    public MirageStackBuff MirageBuff { get; }
     public bool IsLocked => source != null;
     public bool IsFullEnergyPresentationActive => showFullEnergyEffects && player.isActiveAndEnabled
         && player.Health != null && !player.Health.IsDead
         && player.Energy != null && player.Energy.HasOrb && player.Energy.IsFull;
 
-    public PlayerClassState(PlayerActor player) => this.player = player;
+    public PlayerClassState(PlayerActor player)
+    {
+        this.player = player;
+        MirageBuff = new MirageStackBuff(player);
+    }
 
     public bool Bind(object owner, IReadOnlyList<ClassSkillRule> entries, ClassEnergyReward basic,
         float regenerationPerSecond = 0f, bool fillOnSelection = false, bool fillOnRetry = false,
-        bool showFullEnergyEffects = false)
+        bool showFullEnergyEffects = false, float? mirageAttackIncreasePerStack = null)
     {
         if (owner == null || IsLocked || entries == null || (entries.Count != 4 && entries.Count != 5)) return false;
         var unique = new HashSet<SkillData>();
@@ -76,6 +82,8 @@ public sealed class PlayerClassState
         this.fillOnSelection = fillOnSelection;
         this.fillOnRetry = fillOnRetry;
         this.showFullEnergyEffects = showFullEnergyEffects;
+        mirageEnabled = mirageAttackIncreasePerStack.HasValue;
+        MirageBuff.Configure(mirageAttackIncreasePerStack.GetValueOrDefault());
         generation++;
         if (player.Health != null) player.Health.OnDied += InvalidateCasts;
         RefillAfterSelection();
@@ -93,13 +101,17 @@ public sealed class PlayerClassState
         regenerationPerSecond = 0f;
         fillOnSelection = fillOnRetry = pendingFill = false;
         showFullEnergyEffects = false;
+        mirageEnabled = false;
     }
 
     private void InvalidateCasts()
     {
         generation++;
         EndSkillCast();
+        MirageBuff.Clear();
     }
+
+    public void OnPlayerDisabled() => InvalidateCasts();
 
     public bool CanUse(SkillData skill)
     {
@@ -134,6 +146,8 @@ public sealed class PlayerClassState
 
     public void Tick(float deltaTime)
     {
+        // Like existing awakening/burning buffs, use scaled game time, including non-fighting phases.
+        MirageBuff.Tick(deltaTime);
         if (!IsLocked || player == null || !player.isActiveAndEnabled
             || player.Health == null || player.Health.IsDead) return;
         TryPendingFill();
@@ -173,7 +187,7 @@ public sealed class PlayerClassState
         castingSkill = skill;
         currentCast = TryRule(skill, out ClassSkillRule rule)
             ? CreateCast(rule.Reward, rule.RewardedHits,
-                rule.CooldownReductionSeconds > 0f ? () => ReduceOtherCooldowns(rule) : null) : null;
+                rule.CooldownReductionSeconds > 0f || mirageEnabled ? () => ConfirmSkillHit(rule) : null) : null;
     }
 
     public void EndSkillCast() { castingSkill = null; currentCast = null; }
@@ -185,6 +199,13 @@ public sealed class PlayerClassState
     }
 
     public ClassEnergyCast BeginBasicAttack() => CreateCast(basicReward, 1);
+
+    private void ConfirmSkillHit(ClassSkillRule rule)
+    {
+        // Both effects share the cast's first confirmation; neither consumes the other's trigger.
+        if (mirageEnabled && rule.Slot >= 1 && rule.Slot <= 4) MirageBuff.ConfirmHit();
+        if (rule.CooldownReductionSeconds > 0f) ReduceOtherCooldowns(rule);
+    }
 
     private void ReduceOtherCooldowns(ClassSkillRule hitRule)
     {
@@ -201,6 +222,70 @@ public sealed class PlayerClassState
         return new ClassEnergyCast(player, reward != null ? reward.energyPerHit : 0f,
             reward != null ? reward.energyPerCastCap : 0f, rewardedHits,
             () => IsLocked && generation == castGeneration, onFirstHit);
+    }
+}
+
+/// <summary>Per-player Mirage state, exposed to UI without mutating shared class assets.</summary>
+public sealed class MirageStackBuff
+{
+    private readonly PlayerActor player;
+    private float increasePerStack;
+    private OffensiveStats modifiedStats;
+    private PlayerAwakeningVisual visual;
+    public int Stacks { get; private set; }
+    public int MaxStacks => 6;
+    public float RemainingTime { get; private set; }
+    public float Duration => 5f;
+    public event Action Changed;
+
+    internal MirageStackBuff(PlayerActor player) => this.player = player;
+
+    internal void Configure(float increase)
+    {
+        Clear();
+        increasePerStack = float.IsNaN(increase) || float.IsInfinity(increase) ? 0f : Mathf.Max(0f, increase);
+    }
+
+    internal void ConfirmHit()
+    {
+        Stacks = Mathf.Min(MaxStacks, Stacks + 1);
+        RemainingTime = Duration;
+        OffensiveStats offense = player.Stats?.Offense;
+        if (!ReferenceEquals(modifiedStats, offense)) modifiedStats?.RemoveAttackModifier(this);
+        modifiedStats = offense;
+        modifiedStats?.SetAttackModifier(this, Stacks * increasePerStack);
+        if (Stacks == MaxStacks)
+        {
+            if (visual == null) visual = player.GetComponentInChildren<PlayerAwakeningVisual>(true);
+            if (visual != null) visual.SetGlowRequest(this, true);
+        }
+        Changed?.Invoke();
+    }
+
+    internal void Tick(float deltaTime)
+    {
+        if (Stacks == 0) return;
+        if (player == null || !player.isActiveAndEnabled || player.Health == null || player.Health.IsDead)
+        {
+            Clear();
+            return;
+        }
+        if (deltaTime <= 0f || Time.timeScale <= 0f) return;
+        RemainingTime = Mathf.Max(0f, RemainingTime - deltaTime);
+        if (RemainingTime <= 0f) Clear();
+        else Changed?.Invoke();
+    }
+
+    internal void Clear()
+    {
+        bool changed = Stacks != 0 || RemainingTime != 0f;
+        Stacks = 0;
+        RemainingTime = 0f;
+        modifiedStats?.RemoveAttackModifier(this);
+        modifiedStats = null;
+        if (visual != null) visual.SetGlowRequest(this, false);
+        visual = null;
+        if (changed) Changed?.Invoke();
     }
 }
 

@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ddc94237142a7e5489410f10d5bdf475, type: 3}
-  m_Name: Mirage_TripleShot 2
+  m_Name: Mirage_MysticShot
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileShotSkillData
-  skillName: "\uC5EC\uC6B0 \uD30C\uB3C4"
-  icon: {fileID: 21300000, guid: 9261202bb23dbbb4c8829019233d9182, type: 3}
-  description: "\uC5EC\uC6B0 \uC815\uB839\uC744 \uC18C\uD658\uD55C\uB2E4"
+  skillName: "\uAC80\uC758 "
+  icon: {fileID: 21300000, guid: 2fee040530f82b649b1968c2a80d0ca6, type: 3}
+  description: "\uAC15\uB825\uD55C \uAC80\uAE30\uB97C \uC3DC\uB2E4"
   animationType: 2
   motionProfile: {fileID: 11400000, guid: 51adac5b7512bfe4fbc661d7d0c58057, type: 2}
   audio:
     castSound:
       channel: 0
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 3a8fee5bd6e6eda449c5c72e7c30691a, type: 3}
       clips: []
       volume: 1
       minimumInterval: 0.05
@@ -103,7 +103,7 @@ MonoBehaviour:
       maxDistance: 15
       useFallback: 0
       fallbackSound: 5
-  cooldownTime: 10
+  cooldownTime: 7
   energyCost: 0
   allowUseInAir: 1
   stopHorizontalMovementOnStart: 1
@@ -116,20 +116,21 @@ MonoBehaviour:
   damageSpec:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 1
+    damageMultiplier: 4
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
     bonusDamageAmplification: 0
   knockbackDirection: {x: 1, y: 0}
-  projectilePrefab: {fileID: 3545481630792328146, guid: 666a32b47231abc4d812f35c013ce53e, type: 3}
+  projectilePrefab: {fileID: 3545481630792328146, guid: c2b95dcc64896d044b98fafc633e47f0, type: 3}
   shotCount: 1
-  shotInterval: 0.07
+  shotInterval: 0
   spawnOffset: {x: 1, y: 0}
-  projectileSpeed: 10
+  shotSpawnOffsets: []
+  projectileSpeed: 15
   maxDistance: 20
   rotationSpeed: 0
-  destroyOnEnemyHit: 0
+  destroyOnEnemyHit: 1
   flightLoop:
     channel: 0
     clip: {fileID: 0}

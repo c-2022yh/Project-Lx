@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mirage_Piercing
   m_EditorClassIdentifier: Assembly-CSharp::SkillA_Dash
   skillName: "\uC1C4\uB3C4"
-  icon: {fileID: 21300000, guid: 0e3035ccd822ec94fb0e79207f2c476e, type: 3}
+  icon: {fileID: 21300000, guid: 59821ded0f126754fa74d768bc27841c, type: 3}
   description: "\uC804\uC9C4\uD558\uBA70 \uC804\uBC29\uC744 \uAC00\uB974\uBA70 \uACF5\uACA9\uD55C\uB2E4."
   animationType: 7
   motionProfile: {fileID: 11400000, guid: 1e1723b55224e2d47a2d7638b15ef994, type: 2}
@@ -122,7 +122,7 @@ MonoBehaviour:
   damageSpec:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 3
+    damageMultiplier: 6
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
@@ -131,11 +131,11 @@ MonoBehaviour:
   dashDistance: 7
   dashHitBoxSize: {x: 1.4, y: 1.2}
   dashHitBoxOffset: {x: 0.7, y: 0}
-  dashEffectPrefab: {fileID: 3743958713700768615, guid: c07b48b514f0d634fb9a658339d4f662, type: 3}
+  dashEffectPrefab: {fileID: 710340001, guid: d8975f1f73208124195882e1b43c8354, type: 3}
   dashEffectOffset: {x: 0, y: 0}
   dashEffectBaseScaleX: 1
   minDashEffectDistance: 0.2
-  dashFlashPrefab: {fileID: 710340003, guid: 7415c04ad18fc244c9c1cea028551540, type: 3}
+  dashFlashPrefab: {fileID: 710340003, guid: d8975f1f73208124195882e1b43c8354, type: 3}
   hitEffectPrefab: {fileID: 8778095313249109237, guid: b2cf5af2d90a52c41bad3cbea398d632, type: 3}
   criticalHitEffectPrefab: {fileID: 8778095313249109237, guid: b2cf5af2d90a52c41bad3cbea398d632, type: 3}
   hitEffectOffset: {x: 0, y: 0, z: 0}

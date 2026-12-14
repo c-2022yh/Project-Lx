@@ -319,9 +319,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRelicManager
   player: {fileID: 4329258634847844620}
-  startingOwnedRelics: []
-  startingRelics:
+  startingOwnedRelics:
+  - {fileID: 11400000, guid: e3465e37588deb6428e40887092988b7, type: 2}
   - {fileID: 11400000, guid: 1a542b8064a8cc14fb2ea1ab16adbc52, type: 2}
+  startingRelics: []
 --- !u!114 &327711697826805450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -353,6 +354,8 @@ MonoBehaviour:
   exitDuration: 0.25
   distortionScale: 1
   fullEnergyDistortion: 0.008
+  fullEnergyEdgeColor: {r: 1, g: 0.2, b: 0.12, a: 1}
+  fullEnergyEdgeOpacity: 0.65
 --- !u!114 &748219306312450001
 MonoBehaviour:
   m_ObjectHideFlags: 0

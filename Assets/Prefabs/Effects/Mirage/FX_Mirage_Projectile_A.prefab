@@ -63,7 +63,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 9d209a8bb779de64c96cfaf0dfd64b60, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -219,10 +219,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SwordWaveVisual
   edgeMaterial: {fileID: 2100000, guid: 5d7a6d58d5ae4006b84563d2561a1d0c, type: 2}
   edgeColor: {r: 0, g: 0, b: 1, a: 1}
-  edgePixels: 4
-  edgeOpacity: 0.8
-  sideSpiritEdgeOpacity: 0.55
-  enableFoxSpiritFormation: 1
+  edgePixels: 8
+  edgeOpacity: 1
+  sideSpiritEdgeOpacity: 1
+  enableFoxSpiritFormation: 0
   upperSpiritOffset: {x: -2, y: 1}
   lowerSpiritOffset: {x: -0.85, y: -1}
   sideSpiritOpacity: 0.8

@@ -95,6 +95,17 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
     private Vector4 uvRect;
     private float weight, peakRemaining, clock, auraClock;
     private bool wasAwakened;
+    private readonly HashSet<object> glowRequests = new();
+
+    // Overlay only: never starts awakening, its intro, aura, light, bloom or screen effects.
+    public void SetGlowRequest(object owner, bool active)
+    {
+        if (owner == null) return;
+        if (active) glowRequests.Add(owner);
+        else glowRequests.Remove(owner);
+        if (overlay != null && glowRequests.Count == 0 && !IsVisualActive && weight <= 0f)
+            overlay.enabled = false;
+    }
     private IntroFrame introFrame = SustainedFrame;
 #if UNITY_EDITOR
     private bool wasPreview;
@@ -304,7 +315,7 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
         auraClock = active || weight > 0f ? auraClock + dt * auraRiseSpeed * introFrame.speed : 0f;
 
         ResolveRelicColors();
-        UpdateOverlay(strength);
+        UpdateOverlay(Mathf.Max(strength, glowRequests.Count > 0 ? 1f : 0f));
         UpdateAura(strength * Mathf.Lerp(1f, chargeAuraBoost, introFrame.chargeGlow));
         nearbyLight.transform.position = source.bounds.center + (Vector3)lightOffset;
         nearbyLight.color = resolvedLightColor;
@@ -451,6 +462,7 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
 
     private void ResetVisuals()
     {
+        glowRequests.Clear();
         weight = peakRemaining = clock = auraClock = 0f;
         wasAwakened = false;
         introFrame = SustainedFrame;

@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ddc94237142a7e5489410f10d5bdf475, type: 3}
-  m_Name: Mirage_TripleShot 1
+  m_Name: Mirage_FoxWave
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileShotSkillData
   skillName: "\uC5EC\uC6B0 \uD30C\uB3C4"
-  icon: {fileID: 21300000, guid: 9261202bb23dbbb4c8829019233d9182, type: 3}
+  icon: {fileID: 21300000, guid: dcffdd79176ef3c40bcb039e8314ff20, type: 3}
   description: "\uC5EC\uC6B0 \uC815\uB839\uC744 \uC18C\uD658\uD55C\uB2E4"
   animationType: 2
   motionProfile: {fileID: 11400000, guid: 51adac5b7512bfe4fbc661d7d0c58057, type: 2}
@@ -103,8 +103,8 @@ MonoBehaviour:
       maxDistance: 15
       useFallback: 0
       fallbackSound: 5
-  cooldownTime: 10
-  energyCost: 0
+  cooldownTime: 12
+  energyCost: 5
   allowUseInAir: 1
   stopHorizontalMovementOnStart: 1
   windupTime: 0.2
@@ -116,18 +116,19 @@ MonoBehaviour:
   damageSpec:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 1
+    damageMultiplier: 7
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
     bonusDamageAmplification: 0
   knockbackDirection: {x: 1, y: 0}
-  projectilePrefab: {fileID: 3545481630792328146, guid: 666a32b47231abc4d812f35c013ce53e, type: 3}
+  projectilePrefab: {fileID: 3545481630792328146, guid: 9b5815463a169ec4486ad3cc48101e95, type: 3}
   shotCount: 1
   shotInterval: 0.07
   spawnOffset: {x: 1, y: 0}
-  projectileSpeed: 10
-  maxDistance: 20
+  shotSpawnOffsets: []
+  projectileSpeed: 15
+  maxDistance: 30
   rotationSpeed: 0
   destroyOnEnemyHit: 0
   flightLoop:

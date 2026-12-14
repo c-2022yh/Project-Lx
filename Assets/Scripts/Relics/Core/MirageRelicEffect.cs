@@ -24,6 +24,8 @@ public sealed class MirageRelicEffect : RelicEffect
 
     [Header("First confirmed hit per cast")]
     [Min(0f), SerializeField] private float cooldownReductionSeconds;
+    [SerializeField, Min(0f), Tooltip("Attack increase per stack. 0.1 = 10%. Defaults to zero pending balance.")]
+    private float attackIncreasePerStack = 0f;
     [SerializeField] private ClassEnergyReward finisherEnergy = new ClassEnergyReward();
     [Header("Energy recovery")]
     [SerializeField] private ClassEnergyReward basicAttack = new ClassEnergyReward();
@@ -36,7 +38,7 @@ public sealed class MirageRelicEffect : RelicEffect
             Rule(1, ranged), Rule(2, thrust), Rule(3, dash), Rule(4, finisher, finisherEnergy)
         };
         return new ClassRelicRuntime(player, rules, basicAttack, energyRegenerationPerSecond,
-            fillOnSelection: true, fillOnRetry: true);
+            fillOnSelection: true, fillOnRetry: true, mirageAttackIncreasePerStack: attackIncreasePerStack);
     }
 
     private ClassSkillRule Rule(int slot, SkillSettings settings, ClassEnergyReward reward = null)
