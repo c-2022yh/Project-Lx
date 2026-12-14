@@ -34,6 +34,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
     public SkillAudioSession GetAudioSession(SkillData skill) => activeSkill == skill ? activeAudio : null;
     private Coroutine skillCoroutine;
     private int activeSlotIndex = -1;
+    private bool activeCooldownStarted;
     private bool isInitialized;
     private bool isChangingEquipment;
     private bool skillsChanged;
@@ -475,13 +476,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         try
         {
             p.ClassSkills.BeginSkillCast(skill);
-            if (skill is ParrySkillData)
+            bool isParry = skill is ParrySkillData;
+            if (isParry) p.Parry.Begin(skill.activeTime);
+            if (isParry || p.ClassSkills.StartsCooldownOnCast(skill))
             {
-                p.Parry.Begin(skill.activeTime);
-                float duration = Mathf.Max(0f, skill.GetCooldownAfterCast(p));
-                cooldownDurations[skill] = duration;
-                cooldownEnds[skill] = Time.time + duration;
-                NotifyCooldown(slotIndex);
+                activeCooldownStarted = true;
+                StartCooldown(p, skill, slotIndex);
             }
             OnSkillUsed?.Invoke(skill);
             yield return skill.ExecuteWithTiming(p, skill.ProcessSkill(p));
@@ -490,8 +490,9 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         {
             if (activeSkill == skill)
             {
+                bool cooldownStarted = activeCooldownStarted;
                 ClearRunningSkill();
-                FinishSkill(p, skill, slotIndex);
+                FinishSkill(p, skill, slotIndex, cooldownStarted);
             }
         }
     }
@@ -505,13 +506,19 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         activeSkill = null;
         skillCoroutine = null;
         activeSlotIndex = -1;
+        activeCooldownStarted = false;
     }
 
-    private void FinishSkill(Player p, SkillData skill, int slotIndex)
+    private void FinishSkill(Player p, SkillData skill, int slotIndex, bool cooldownStarted)
     {
         if (p != null && p.ActionState.isSkillActive) p.ActionState.EnterNormal();
-        if (skill is ParrySkillData || slotIndex < 0) return; // Parry starts its cooldown on input.
-        float duration = GetModifiedCooldown(skill, skill.GetCooldownAfterCast(p));
+        if (!cooldownStarted && slotIndex >= 0) StartCooldown(p, skill, slotIndex);
+    }
+
+    private void StartCooldown(Player p, SkillData skill, int slotIndex)
+    {
+        float baseDuration = skill.GetCooldownAfterCast(p);
+        float duration = skill is ParrySkillData ? Mathf.Max(0f, baseDuration) : GetModifiedCooldown(skill, baseDuration);
         cooldownDurations[skill] = duration;
         cooldownEnds[skill] = Time.time + duration;
         NotifyCooldown(slotIndex);
@@ -522,13 +529,14 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         if (activeSkill == null) return;
         SkillData skill = activeSkill;
         int slotIndex = activeSlotIndex;
+        bool cooldownStarted = activeCooldownStarted;
         Coroutine normalRoutine = skillCoroutine;
         activeAudio?.Finish(true);
         // Detach first: coroutine finalizers must not finish this cast a second time.
         ClearRunningSkill();
         if (normalRoutine != null) StopCoroutine(normalRoutine);
         skill.OnCastCancelled(player);
-        FinishSkill(player, skill, slotIndex);
+        FinishSkill(player, skill, slotIndex, cooldownStarted);
     }
 
     // Compatibility surface for existing relic/HUD references. No awakening cast can start.

@@ -1,9 +1,11 @@
 using System;
 using ProjectLx.PlayerRuntime;
 using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
 
-[CreateAssetMenu(fileName = "RFX_Torrent", menuName = "Relics/Effects/Class/Torrent")]
-public sealed class TorrentRelicEffect : RelicEffect
+[MovedFrom(true, sourceNamespace: "", sourceAssembly: "Assembly-CSharp", sourceClassName: "TorrentRelicEffect")]
+[CreateAssetMenu(fileName = "RFX_Mirage", menuName = "Relics/Effects/Class/Mirage")]
+public sealed class MirageRelicEffect : RelicEffect
 {
     public override bool IsClassRelic => true;
 
@@ -41,6 +43,6 @@ public sealed class TorrentRelicEffect : RelicEffect
     {
         return new ClassSkillRule(slot, settings?.skill, reward, 1,
             fixedEnergyCost: settings != null ? settings.energyCost : 0f,
-            cooldownReductionSeconds: cooldownReductionSeconds);
+            cooldownReductionSeconds: cooldownReductionSeconds, startsCooldownOnCast: true);
     }
 }

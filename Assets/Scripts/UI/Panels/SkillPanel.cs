@@ -3,30 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using ProjectLx.PlayerRuntime;
 
-/// <summary>
-/// 스킬 창. 위는 전용·클래스·회복 슬롯, 아래는 보유 스킬. 키 표시는 사용자 설정을 읽는다.
-///
-/// 자체 목록을 들고 있지 않고 PlayerSkill을 그대로 읽고 쓴다.
-/// (기존 InventoryPanel이 자기만의 리스트를 갖고 있어서 게임과 따로 놀던 문제를 피한 것.)
-///
-/// 【X칸은 잠겨 있다】
-/// PlayerSkill에서 0번은 ExclusiveSlot이고, 검 유물이 SetExclusiveSkill로만 채운다.
-/// CanEquipSkill과 UnequipSkill이 X의 수동 변경·해제를 거절하므로
-/// 여기서도 드래그를 시작하지 않고 드롭도 받지 않는다.
-/// 지금 X에 뭐가 들어 있는지는 보여줘야 하니 칸 자체는 그린다.
-///
-/// 【보유 목록】
-/// PlayerSkill.OwnedSkills를 읽는다. 유물이 GrantSkill로 스킬을 주면
-/// A→S→D→F 첫 빈칸에 자동으로 들어가고, 칸이 꽉 차 있으면 보유만 된다.
-/// 그렇게 남은 것들이 아래 목록에 뜬다.
-///
-/// 조작:
-///   마우스 올리기  아래 설명창에 표시
-///   좌클릭         선택 (설명창 고정)
-///   우클릭         장착칸이면 해제 / 보유 목록이면 빈 칸에 장착
-///   드래그         칸끼리 자리 바꾸기, 보유 목록으로 끌어내면 해제
-/// </summary>
+/// <summary>Key-bound actions in ASDF / ZXCV order; Q and storage are hidden.</summary>
 public class SkillPanel : MonoBehaviour, ISkillSlotHost
 {
     /// <summary>Skill identity and the user's current binding are independent.</summary>
@@ -53,15 +32,21 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
     [SerializeField] private TextMeshProUGUI descText;
     [SerializeField] private TextMeshProUGUI hintText;
 
-    [Header("표시")]
-    [Tooltip("전용 스킬 슬롯을 잠긴 채로 보여준다. 회복 슬롯은 별도로 표시한다.")]
-    [SerializeField] private bool showExclusiveSlot = true;
+    // 기존 직렬화 필드 보존. 새 배치에서는 X를 항상 표시한다.
+    [HideInInspector, SerializeField] private bool showExclusiveSlot = true;
 
     private readonly List<SkillPanelSlot> spawnedSlots = new List<SkillPanelSlot>();
 
     private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
     private ProjectLx.PlayerRuntime.PlayerActionBindings bindings;
     private SkillData selected;
+    private PlayerActionId? selectedAction;
+
+    private static readonly PlayerActionId[] DisplayActions =
+    {
+        PlayerActionId.Skill1, PlayerActionId.Skill2, PlayerActionId.Skill3, PlayerActionId.Skill4,
+        PlayerActionId.Attack, PlayerActionId.Parry, PlayerActionId.Jump, PlayerActionId.Heal
+    };
 
     public void SetVisible(bool visible)
     {
@@ -88,6 +73,7 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
         }
 
         selected = null;
+        selectedAction = null;
         Refresh();
 
         if (!ShrineAccess.CanEditLoadout) SetHint(ShrineAccess.ViewOnlyMessage);
@@ -113,10 +99,15 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
     public void Refresh()
     {
+        if (selectedAction.HasValue)
+        {
+            int index = PlayerActions.GetSkillSlot(selectedAction.Value);
+            selected = index >= 0 ? EquippedAt(index) : null;
+        }
         ClearSlots();
         BuildEquipRow();
         BuildStorage();
-        UpdateDescription(selected);
+        UpdateSelectedDescription();
 
         SetHint(!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill) ? "PlayerSkill을 찾지 못했습니다" : "");
     }
@@ -135,45 +126,31 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
     {
         if (equipSlotContainer == null) return;
 
-        int first = showExclusiveSlot ? 0 : global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot;
-
-        for (int i = first; i < global::ProjectLx.PlayerRuntime.PlayerSkillComponent.SlotCount; i++)
+        foreach (PlayerActionId action in DisplayActions)
         {
-            bool locked = i == global::ProjectLx.PlayerRuntime.PlayerSkillComponent.ExclusiveSlot;
-
-            SpawnSlot(equipSlotContainer, EquippedAt(i), SkillSlotArea.Equip,
-                      i, SlotKeyLabel(i), locked);
+            int index = PlayerActions.GetSkillSlot(action);
+            string key = bindings != null ? bindings.GetKeyLabel(action) : PlayerActions.GetDefaultKey(action);
+            SkillPanelSlot view = SpawnSlot(equipSlotContainer, index >= 0 ? EquippedAt(index) : null,
+                SkillSlotArea.Equip, index, key, index <= 0);
+            if (view == null) continue;
+            var actor = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
+                ? playerSkill.GetPlayerService<PlayerActor>() : null;
+            view.BindAction(action, actor != null ? actor.GetActionIcon(action) : null);
+            view.SetSelected(selectedAction == action);
         }
     }
 
-    /// <summary>보유 목록: 가지고 있지만 지금 칸에 들어가 있지 않은 일반 스킬.</summary>
+    /// <summary>기존 보유 목록 참조를 유지하되 표시하지 않는다.</summary>
     private void BuildStorage()
     {
-        int shown = 0;
-
-        if (storageContainer != null && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
-        {
-            foreach (SkillData skill in playerSkill.OwnedSkills)
-            {
-                if (skill == null) continue;
-                if (playerSkill.IsSkillEquipped(skill)) continue;
-
-                SpawnSlot(storageContainer, skill, SkillSlotArea.Storage, -1, "", false);
-                shown++;
-            }
-        }
-
-        // 이 목록이 비어 있는 건 대체로 정상이다. 지금 게임에서 일반 스킬을 주는
-        // 유물은 그림자 하나뿐이고, PlayerSkill.GrantSkill이 받는 즉시 A~F의 첫
-        // 빈칸에 자동 장착해버린다. 즉 "보유했지만 안 낀 스킬"이 생길 일이 거의 없다.
-        // 아무 말도 없으면 창이 고장난 것처럼 보이므로 안내를 띄운다.
-        if (storageEmptyNotice != null) storageEmptyNotice.SetActive(shown == 0);
+        if (storageContainer != null) storageContainer.gameObject.SetActive(false);
+        if (storageEmptyNotice != null) storageEmptyNotice.SetActive(false);
     }
 
-    private void SpawnSlot(Transform parent, SkillData skill, SkillSlotArea area,
+    private SkillPanelSlot SpawnSlot(Transform parent, SkillData skill, SkillSlotArea area,
                            int slotIndex, string keyLabel, bool locked)
     {
-        if (slotPrefab == null) return;
+        if (slotPrefab == null) return null;
 
         // UI는 worldPositionStays를 false로 넣어야 한다.
         // true(기본값)면 월드 스케일을 보존하려고 localScale을 멋대로 바꾼다.
@@ -185,13 +162,15 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
         if (view == null)
         {
             Debug.LogWarning("[SkillPanel] slotPrefab에 SkillPanelSlot이 없습니다.");
-            return;
+            Destroy(go);
+            return null;
         }
 
         view.Bind(this, skill, area, slotIndex, keyLabel, locked);
         view.SetSelected(skill != null && skill == selected);
 
         spawnedSlots.Add(view);
+        return view;
     }
 
     // ── 입력 ───────────────────────────────
@@ -200,19 +179,20 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
     {
         if (slot == null) return;
 
-        if (slot.IsLocked) SetHint("전용 스킬은 유물로만 바뀝니다");
+        if (slot.SlotIndex == 0) SetHint("전용 스킬은 유물로만 바뀝니다");
 
         if (slot.IsEmpty) return;
-        if (selected != null) return;   // 고른 게 있으면 그걸 계속 보여준다
+        if (selected != null || selectedAction.HasValue) return;
 
-        UpdateDescription(slot.Skill);
+        if (slot.Skill != null) UpdateDescription(slot.Skill);
+        else UpdateActionDescription(slot.Action);
     }
 
     public void OnSkillSlotHoverExit(SkillPanelSlot slot)
     {
         if (slot != null && slot.IsLocked) SetHint("");
 
-        if (selected != null) return;
+        if (selected != null || selectedAction.HasValue) return;
 
         UpdateDescription(null);
     }
@@ -222,49 +202,19 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
         if (slot == null) return;
 
         selected = slot.IsEmpty ? null : slot.Skill;
+        selectedAction = slot.IsEmpty ? null : slot.Action;
 
         foreach (SkillPanelSlot other in spawnedSlots)
         {
-            if (other != null) other.SetSelected(!other.IsEmpty && other.Skill == selected);
+            if (other != null) other.SetSelected(selectedAction.HasValue && other.Action == selectedAction);
         }
 
-        UpdateDescription(selected);
+        UpdateSelectedDescription();
     }
 
     public void OnSkillSlotRightClick(SkillPanelSlot slot)
     {
-        if (slot == null || slot.IsEmpty) return;
-
-        if (slot.IsLocked)
-        {
-            Reject("전용 스킬은 유물로만 바뀝니다");
-            return;
-        }
-
-        if (!CheckShrine()) return;
-
-        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
-        {
-            Reject("PlayerSkill을 찾지 못했습니다");
-            return;
-        }
-
-        if (slot.Area == SkillSlotArea.Equip)
-        {
-            Unequip(slot, slot.Skill);
-
-            return;
-        }
-
-        int empty = FirstEmptyNormalSlot(slot.Skill);
-
-        if (empty < 0)
-        {
-            Reject("빈 칸이 없습니다. 먼저 하나를 해제해주세요");
-            return;
-        }
-
-        TryEquip(empty, slot.Skill);
+        // Loadout removal is unavailable without a storage list.
     }
 
     // ── 드래그 ─────────────────────────────
@@ -314,42 +264,23 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
         if (target.IsLocked)
         {
-            Reject("전용 스킬은 유물로만 바뀝니다");
+            Reject("이 칸은 변경할 수 없습니다");
             return;
         }
 
         if (target.Area == SkillSlotArea.Storage)
         {
-            Unequip(source, skill);
             return;
         }
 
         if (source.Area == SkillSlotArea.Equip) SwapSlots(source.SlotIndex, target.SlotIndex);
-        else TryEquip(target.SlotIndex, skill);
+
     }
 
-    /// <summary>
-    /// 보유 목록의 빈 곳에 놓았을 때. 장착칸에서 끌어냈으면 해제한다.
-    /// 칸 위에 놓은 경우는 OnSkillSlotDrop이 먼저 처리하므로 여기까지 오지 않는다.
-    /// </summary>
+    /// <summary>기존 드롭 영역 콜백을 보존하며 장착은 해제하지 않는다.</summary>
     public void OnStorageDrop(PointerEventData eventData)
     {
-        if (dragLayer == null || !dragLayer.IsDragging) return;
-
-        SkillPanelSlot source = dragLayer.SourceSlot;
-        SkillData skill = dragLayer.DraggedSkill;
-
         EndDrag();
-
-        if (source == null || skill == null) return;
-
-        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill))
-        {
-            Reject("PlayerSkill을 찾지 못했습니다");
-            return;
-        }
-
-        Unequip(source, skill);
     }
 
     private void EndDrag()
@@ -363,46 +294,6 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
     }
 
     // ── PlayerSkill 조작 ────────────────────
-
-    private void Unequip(SkillPanelSlot source, SkillData skill)
-    {
-        if (source.Area != SkillSlotArea.Equip) return;
-
-        if (!CheckShrine()) return;
-        if (playerSkill.UnequipSkill(source.SlotIndex))
-        {
-            SetHint($"{NameOf(skill)} 해제됨");
-            GameAudio.Play(GameSound.UIUnequip);
-        }
-        else Reject("지금은 해제할 수 없습니다");
-    }
-
-    /// <summary>
-    /// 칸에 스킬을 넣는다. 그 칸이 차 있으면 먼저 비운다.
-    /// EquipSkill은 빈 칸에만 넣어주기 때문이다.
-    /// 막히면 PlayerSkill이 돌려준 이유를 그대로 보여준다.
-    /// </summary>
-    private void TryEquip(int slotIndex, SkillData skill)
-    {
-        SkillData current = EquippedAt(slotIndex);
-
-        if (current == skill) return;
-        if (!CheckShrine()) return;
-        if (current != null) playerSkill.UnequipSkill(slotIndex);
-
-        if (playerSkill.EquipSkill(slotIndex, skill))
-        {
-            SetHint($"{NameOf(skill)} → {SlotKeyLabel(slotIndex)} 칸에 장착");
-            GameAudio.Play(GameSound.UIEquip);
-            return;
-        }
-
-        playerSkill.CanEquipSkill(slotIndex, skill, out string reason);
-        Reject(reason ?? "장착하지 못했습니다");
-
-        // 비워만 놓고 끝나면 칸을 잃는다. 원래 있던 것을 되돌린다.
-        if (current != null) playerSkill.EquipSkill(slotIndex, current);
-    }
 
     /// <summary>
     /// 두 칸의 스킬을 맞바꾼다.
@@ -445,20 +336,22 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
         return playerSkill.GetEquippedSkill(index);
     }
 
-    /// <summary>Find an empty slot matching the skill's role.</summary>
-    private int FirstEmptyNormalSlot(SkillData skill)
-    {
-        int heal = ProjectLx.PlayerRuntime.PlayerActions.HealSkillSlot;
-        if (skill is VitalConversionSkillData) return EquippedAt(heal) == null ? heal : -1;
-        for (int i = global::ProjectLx.PlayerRuntime.PlayerSkillComponent.FirstNormalSlot; i < ProjectLx.PlayerRuntime.PlayerActions.SkillSlotCount; i++)
-        {
-            if (i != heal && EquippedAt(i) == null) return i;
-        }
+    // ── 설명창 ─────────────────────────────
 
-        return -1;
+    private void UpdateSelectedDescription()
+    {
+        if (selected != null) UpdateDescription(selected);
+        else UpdateActionDescription(selectedAction);
     }
 
-    // ── 설명창 ─────────────────────────────
+    private void UpdateActionDescription(PlayerActionId? action)
+    {
+        UpdateDescription(null);
+        if (action != PlayerActionId.Attack && action != PlayerActionId.Jump) return;
+        if (descName != null) descName.text = action == PlayerActionId.Attack ? "기본 공격" : "점프";
+        if (descText != null) descText.text = action == PlayerActionId.Attack
+            ? "장착한 무기로 기본 공격합니다." : "점프합니다.";
+    }
 
     private void UpdateDescription(SkillData skill)
     {

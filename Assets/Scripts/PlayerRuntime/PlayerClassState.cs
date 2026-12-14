@@ -22,9 +22,10 @@ public sealed class ClassSkillRule
     public readonly bool FullEnergyFinisher;
     public readonly float FixedEnergyCost;
     public readonly float CooldownReductionSeconds;
+    public readonly bool StartsCooldownOnCast;
 
     public ClassSkillRule(int slot, SkillData skill, ClassEnergyReward reward, int rewardedHits, bool fullEnergyFinisher = false,
-        float fixedEnergyCost = 0f, float cooldownReductionSeconds = 0f)
+        float fixedEnergyCost = 0f, float cooldownReductionSeconds = 0f, bool startsCooldownOnCast = false)
     {
         Slot = slot;
         Skill = skill;
@@ -33,6 +34,7 @@ public sealed class ClassSkillRule
         FullEnergyFinisher = fullEnergyFinisher;
         FixedEnergyCost = Mathf.Max(0f, fixedEnergyCost);
         CooldownReductionSeconds = Mathf.Max(0f, cooldownReductionSeconds);
+        StartsCooldownOnCast = startsCooldownOnCast;
     }
 }
 
@@ -137,6 +139,8 @@ public sealed class PlayerClassState
         TryPendingFill();
         if (deltaTime <= 0f || Time.timeScale <= 0f || SceneFader.IsPlayerControlBlocked
             || player.Energy == null || regenerationPerSecond <= 0f) return;
+        BossRushSession run = BossRushSession.Instance;
+        if (run != null && run.Player == player && run.Progress.Phase != BossRushPhase.Fighting) return;
         PlayerInput input = player.GetComponent<PlayerInput>();
         if (input != null && (!input.enabled || input.currentActionMap == null || !input.currentActionMap.enabled)) return;
         player.Energy.GainEnergy(regenerationPerSecond * deltaTime);
@@ -154,6 +158,9 @@ public sealed class PlayerClassState
             ? rule.FullEnergyFinisher ? "전량 (만충 시)" : rule.FixedEnergyCost.ToString("0.#")
             : skill != null ? skill.GetEnergyCostLabel() : "0";
     }
+
+    public bool StartsCooldownOnCast(SkillData skill) =>
+        TryRule(skill, out ClassSkillRule rule) && rule.StartsCooldownOnCast;
 
     private bool TryRule(SkillData skill, out ClassSkillRule rule)
     {

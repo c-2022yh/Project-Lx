@@ -8,6 +8,9 @@ public class ProjectileShotSkillData : AttackSkillData
 {
     [Header("Projectile")]
     public GameObject projectilePrefab;
+    [SerializeField, Min(1)] private int shotCount = 1;
+    [SerializeField, Min(0f), Tooltip("Seconds between shots in the same cast. Zero fires all shots together.")]
+    private float shotInterval = 0.07f;
 
     //기본 설정
     public Vector2 spawnOffset = new Vector2(0.8f, 0f);
@@ -25,34 +28,37 @@ public class ProjectileShotSkillData : AttackSkillData
 
     public override IEnumerator ProcessSkill(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
-        if (p == null) yield break;
-        if (projectilePrefab == null) yield break;
+        if (p == null || projectilePrefab == null) yield break;
 
         float dir = p.isFacingRight ? 1f : -1f;
+        int count = Mathf.Max(1, shotCount);
+        WaitForSeconds shotDelay = count > 1 && shotInterval > 0f ? new WaitForSeconds(shotInterval) : null;
 
-        //공격 정보 생성
-        DamageInfo damageInfo = CreateDamageInfo(p);
-
-        //소환 위치
-        Vector2 spawnPos = (Vector2)p.transform.position + new Vector2(spawnOffset.x * dir, spawnOffset.y);
-
-        //투사체 생성
-        GameObject projectileObj = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
-        ProjectileHitbox projectile = projectileObj.GetComponent<ProjectileHitbox>();
-
-        if (projectile == null) //투사체가 없으면 종료
+        for (int shot = 0; shot < count; shot++)
         {
-            Destroy(projectileObj);
-            yield break;
+            if (shot > 0 && shotDelay != null) yield return shotDelay;
+            if (p == null || !FireProjectile(p, dir)) yield break;
         }
-
-        //투사체 생성 방향, 속도, 데미지 등 값을 넘겨줌
-        projectile.Init(dir, projectileSpeed, maxDistance,
-            rotationSpeed, damageInfo, enemyLayer, destroyOnEnemyHit, flightLoop, terrainImpactSound, expireSound, terrainLayers);
-        PlayReleaseSound(p, spawnPos);
 
         yield return null;
     }
 
+    private bool FireProjectile(global::ProjectLx.PlayerRuntime.PlayerActor p, float dir)
+    {
+        DamageInfo damageInfo = CreateDamageInfo(p);
+        Vector2 spawnPos = (Vector2)p.transform.position + new Vector2(spawnOffset.x * dir, spawnOffset.y);
+        GameObject projectileObj = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
+        ProjectileHitbox projectile = projectileObj.GetComponent<ProjectileHitbox>();
 
+        if (projectile == null)
+        {
+            Destroy(projectileObj);
+            return false;
+        }
+
+        projectile.Init(dir, projectileSpeed, maxDistance, rotationSpeed, damageInfo, enemyLayer,
+            destroyOnEnemyHit, flightLoop, terrainImpactSound, expireSound, terrainLayers);
+        PlayReleaseSound(p, spawnPos);
+        return true;
+    }
 }
