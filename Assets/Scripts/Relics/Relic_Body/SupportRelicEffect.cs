@@ -9,7 +9,7 @@ public sealed class SupportRelicEffect : RelicEffect
     public struct Bonus
     {
         public RelicStatType statType;
-        [Min(0f), Tooltip("Flat attack/defense values; MaxHealth requires an integer. Ratios use 0.1 = 10%. SkillCooldownReduction affects future ASDF/Q cooldowns.")]
+        [Min(0f), Tooltip("Flat attack/defense values; MaxHealth requires an integer. Ratios use 0.1 = 10%. Cooldown bonuses affect future casts of their matching slots.")]
         public float amount;
     }
 

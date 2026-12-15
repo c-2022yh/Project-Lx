@@ -33,7 +33,7 @@ public class RelicTooltip : MonoBehaviour
         HideImmediate();
     }
 
-    public void Show(RelicData relic)
+    public void Show(RelicData relic, bool bossRush = false)
     {
         if (relic == null)
         {
@@ -46,7 +46,7 @@ public class RelicTooltip : MonoBehaviour
         if (subtitleText != null)
         {
             // "검의 힘" / "유물 · ◆◆" (코스트는 신체 유물에만 의미가 있다)
-            subtitleText.text = RelicLabels.MetaLine(relic);
+            subtitleText.text = RelicLabels.MetaLine(relic, bossRush);
         }
 
         if (iconImage != null)

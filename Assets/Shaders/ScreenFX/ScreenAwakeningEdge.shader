@@ -15,18 +15,20 @@ Shader "ProjectLx/ScreenAwakeningEdge"
 
             float _LxScreenEdgeStrength;
             float _LxScreenEffectTime;
+            float _LxFullEnergyEdgeWeight;
 
             half4 Fragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 uv = input.texcoord;
                 float2 edgeDistance = abs(uv * 2.0 - 1.0);
-                // Central 60% of each axis is completely undistorted.
-                float edge = smoothstep(0.6, 1.0, max(edgeDistance.x, edgeDistance.y));
+                float fullEnergy = saturate(_LxFullEnergyEdgeWeight);
+                float edgeStart = lerp(0.6, 0.35, fullEnergy);
+                float edge = smoothstep(edgeStart, 1.0, max(edgeDistance.x, edgeDistance.y));
                 float2 wave = float2(
                     sin(uv.y * 31.0 + _LxScreenEffectTime * 2.4),
                     cos(uv.x * 29.0 - _LxScreenEffectTime * 2.0));
-                float2 offset = wave * (edge * edge * _LxScreenEdgeStrength);
+                float2 offset = wave * (lerp(edge * edge, edge, fullEnergy) * _LxScreenEdgeStrength);
                 offset.x *= _ScaledScreenParams.y / max(_ScaledScreenParams.x, 1.0);
                 float2 halfTexel = 0.5 / _ScaledScreenParams.xy;
                 uv = clamp(uv + offset, halfTexel, 1.0 - halfTexel);

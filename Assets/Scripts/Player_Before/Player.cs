@@ -292,6 +292,7 @@ public partial class Player : global::ProjectLx.PlayerRuntime.PlayerActor
 
     private void OnDisable()
     {
+        ClassSkills.OnPlayerDisabled();
         ClearBufferedActionInputs();
     }
 

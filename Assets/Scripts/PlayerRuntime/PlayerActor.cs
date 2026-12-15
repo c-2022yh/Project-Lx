@@ -55,6 +55,17 @@ public abstract class PlayerActor : MonoBehaviour
     public global::ProjectLx.PlayerRuntime.IPlayerStats Stats { get => Read_Stats_Core(); }
     protected abstract global::ProjectLx.PlayerRuntime.IPlayerStats Read_Stats_Core();
     public void NotifyJumpStarted() => Invoke_NotifyJumpStarted_19_Core();
+    public event Action<bool> JumpStarted;
+    internal void ReportJumpStarted(bool isAirJump) => JumpStarted?.Invoke(isAirJump);
+    internal event Action<Vector2, float> Landed;
+    internal void ReportLanding(Vector2 point, float fallSpeed) => Landed?.Invoke(point, fallSpeed);
+    // Ground strikes use their zero-based combo index. Air attacks use -1.
+    internal event Action<int, float> BasicAttackEffectReleased;
+    internal void ReportBasicAttackEffectReleased(int attackIndex, float facing)
+        => BasicAttackEffectReleased?.Invoke(attackIndex, facing);
+    internal event Action<Vector2, Vector2, bool> BasicAttackDamageApplied;
+    internal void ReportBasicAttackDamageApplied(Vector2 point, Vector2 direction, bool critical)
+        => BasicAttackDamageApplied?.Invoke(point, direction, critical);
     protected abstract void Invoke_NotifyJumpStarted_19_Core();
     public bool TryGetGroundSupport(out Collider2D ground, out Vector2 point) => Invoke_TryGetGroundSupport_20_Core(out ground, out point);
     protected abstract bool Invoke_TryGetGroundSupport_20_Core(out Collider2D ground, out Vector2 point);

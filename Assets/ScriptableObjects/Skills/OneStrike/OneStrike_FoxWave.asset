@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddc94237142a7e5489410f10d5bdf475, type: 3}
   m_Name: OneStrike_FoxWave
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileShotSkillData
-  skillName: "\uD30C\uB3C4 \uC5EC\uC6B0"
+  skillName: "\uC5EC\uC6B0 \uD30C\uB3C4"
   icon: {fileID: 21300000, guid: 9261202bb23dbbb4c8829019233d9182, type: 3}
   description: "\uC5EC\uC6B0 \uC815\uB839\uC744 \uC18C\uD658\uD55C\uB2E4"
   animationType: 3
@@ -116,13 +116,15 @@ MonoBehaviour:
   damageSpec:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 1
+    damageMultiplier: 2
     flatDamage: 0
-    canCritical: 0
+    canCritical: 1
     bonusPenetration: 0
     bonusDamageAmplification: 0
   knockbackDirection: {x: 1, y: 0}
   projectilePrefab: {fileID: 3545481630792328146, guid: 666a32b47231abc4d812f35c013ce53e, type: 3}
+  shotCount: 1
+  shotInterval: 0.07
   spawnOffset: {x: 1, y: 0}
   projectileSpeed: 10
   maxDistance: 20

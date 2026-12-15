@@ -18,6 +18,8 @@ public class SlashSkillData : AttackSkillData
 
     [Header("Starlight Presentation")]
     public SlashSkillVisual starlightPrefab;
+    protected virtual bool ShowOriginalSlashEffects => true;
+    protected virtual bool ShowStarlightPreparation => ShowOriginalSlashEffects;
 
     public override bool CanUse(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
@@ -28,9 +30,14 @@ public class SlashSkillData : AttackSkillData
 
     protected override IEnumerator WaitForWindup(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
-        if (p != null && starlightPrefab != null && starlightPrefab.IsConfigured)
-            Instantiate(starlightPrefab).BeginPreparation(p, this);
+        BeginStarlightPreparation(p);
         yield return base.WaitForWindup(p);
+    }
+
+    protected void BeginStarlightPreparation(global::ProjectLx.PlayerRuntime.PlayerActor p)
+    {
+        if (p != null && ShowStarlightPreparation && starlightPrefab != null && starlightPrefab.IsConfigured)
+            Instantiate(starlightPrefab).BeginPreparation(p, this);
     }
 
     public override void OnCastCancelled(global::ProjectLx.PlayerRuntime.PlayerActor p)
@@ -82,16 +89,27 @@ public class SlashSkillData : AttackSkillData
         PlayReleaseSound(p, spawnPos);
 
         effectObj.transform.localScale = effectScale;
-        SlashSparkBurst sparkBurst = effectObj.GetComponentInChildren<SlashSparkBurst>();
-        if (sparkBurst != null) sparkBurst.Play(effectObj.transform, dir, isFinisher);
+        bool showOriginal = ShowOriginalSlashEffects;
+        if (showOriginal)
+        {
+            SlashSparkBurst sparkBurst = effectObj.GetComponentInChildren<SlashSparkBurst>();
+            if (sparkBurst != null) sparkBurst.Play(effectObj.transform, dir, isFinisher);
 
-        FinishingSlashVisual finishingVisual = effectObj.GetComponentInChildren<FinishingSlashVisual>();
-        if (finishingVisual != null) finishingVisual.Play(effectObj.transform, dir);
-
+            FinishingSlashVisual finishingVisual = effectObj.GetComponentInChildren<FinishingSlashVisual>();
+            if (finishingVisual != null)
+                finishingVisual.Play(effectObj.transform, dir, windupTime, this as FinishingSlashSkillData, p);
+        }
+        else
+        {
+            foreach (Renderer renderer in effectObj.GetComponentsInChildren<Renderer>(true))
+                renderer.forceRenderingOff = true;
+            foreach (var light in effectObj.GetComponentsInChildren<UnityEngine.Rendering.Universal.Light2D>(true))
+                light.enabled = false;
+        }
         //플레이어가 바라보는 방향으로
         SpriteRenderer sr = effectObj.GetComponentInChildren<SpriteRenderer>();
         if (sr != null) sr.flipX = dir < 0f;
-        if (starlightPrefab != null && starlightPrefab.IsConfigured)
+        if (showOriginal && starlightPrefab != null && starlightPrefab.IsConfigured)
         {
             Instantiate(starlightPrefab).PlaySlash(spawnPos, rotation, effectScale, dir, isFinisher, sr);
             Instantiate(starlightPrefab).PlayPlayerPulse(p, isFinisher);
@@ -107,7 +125,7 @@ public class SlashSkillData : AttackSkillData
             hitbox.SetAttackInfo(damageInfo, dir, (target, info) =>
             {
                 playerAttack?.NotifyAttackHit(target, info);
-                if (starlightPrefab == null || !starlightPrefab.IsConfigured) return;
+                if (!showOriginal || starlightPrefab == null || !starlightPrefab.IsConfigured) return;
                 Vector3 impactPosition = spawnPos;
                 Component component = target as Component;
                 if (component != null)

@@ -56,9 +56,11 @@ public static class RelicLabels
     }
 
     /// <summary>툴팁·설명칸 두 번째 줄. 검/보주는 이름만, 유물은 "유물 · ◆◆".</summary>
-    public static string MetaLine(RelicData relic)
+    public static string MetaLine(RelicData relic, bool bossRush = false)
     {
         if (relic == null) return "";
+        if (bossRush)
+            return Colored(relic.IsClassRelic ? "클래스 유물" : "보조 유물", ColorOf(relic.Category));
 
         string name = Colored(NameOf(relic.Category), ColorOf(relic.Category));
         if (relic.Category != RelicCategory.Body || relic.Cost <= 0) return name;

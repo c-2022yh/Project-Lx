@@ -14,6 +14,34 @@ public class VitalConversionSkillData : UtilitySkillData
     [Header("Healing Effect")]
     [SerializeField] private VitalConversionVisual healingEffectPrefab;
 
+    [Header("Chest Energy Gather")]
+    [SerializeField] private bool gatherAtChest = true;
+    [SerializeField, ColorUsage(true, true)] private Color gatherColor = new(0.9f, 1.9f, 0.48f, 1f);
+    [SerializeField, ColorUsage(true, true)] private Color gatherFlashColor = new(2.1f, 2.2f, 1.35f, 1f);
+    [SerializeField, Min(0.01f)] private float gatherWidth = 0.23f;
+    [SerializeField, Min(0.05f)] private float gatherRadius = 1.0f;
+
+    [Header("Radial Gather Particles")]
+    [SerializeField, ColorUsage(true, true)] private Color radialParticleColor = new(0.70f, 2.2f, 0.26f, 1f);
+    [SerializeField, Range(0, 96)] private int radialParticleCount = 40;
+    [SerializeField, Min(0.05f)] private float radialParticleRadius = 1.45f;
+    [SerializeField, Min(0.01f)] private float radialParticleSize = 0.23f;
+    [SerializeField, Range(0f, 0.95f)] private float radialGatherStart = 0.18f;
+
+    internal bool GatherAtChest => gatherAtChest;
+    internal Color GatherColor => gatherColor;
+    internal Color GatherFlashColor => gatherFlashColor;
+    internal float GatherWidth => gatherWidth;
+    internal float GatherRadius => gatherRadius;
+    internal Color RadialParticleColor => radialParticleColor;
+    internal int RadialParticleCount => radialParticleCount;
+    internal float RadialParticleRadius => radialParticleRadius;
+    internal float RadialParticleSize => radialParticleSize;
+    internal float RadialGatherStart => radialGatherStart;
+
+    internal static VitalConversionSkillData ResolveDefaultRecoverySkill(VitalConversionSkillData configuredSkill)
+        => configuredSkill != null ? configuredSkill : Resources.Load<VitalConversionSkillData>("Skills/VitalConversion");
+
     protected override IEnumerator WaitForWindup(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
         if (p != null && healingEffectPrefab != null)
@@ -114,8 +142,11 @@ public class VitalConversionSkillData : UtilitySkillData
 
 
         //체력 회복
+        float previousHealth = playerHealth.CurrentHealth;
         playerHealth.Heal(healAmount);
-        FindPreparingEffect(p)?.Complete();
+        VitalConversionVisual effect = FindPreparingEffect(p);
+        if (playerHealth.CurrentHealth > previousHealth) effect?.Complete();
+        else effect?.Cancel();
         PlayReleaseSound(p, p.transform.position);
 
     }

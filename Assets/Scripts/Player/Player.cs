@@ -223,6 +223,7 @@ public abstract partial class Player : global::ProjectLx.PlayerRuntime.PlayerAct
 
     protected virtual void OnDisable()
     {
+        ClassSkills.OnPlayerDisabled();
         ClearBufferedActionInputs();
         if (!modulesEnabled) return;
         modulesEnabled = false;

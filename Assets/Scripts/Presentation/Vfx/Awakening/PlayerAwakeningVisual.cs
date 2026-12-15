@@ -95,6 +95,31 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
     private Vector4 uvRect;
     private float weight, peakRemaining, clock, auraClock;
     private bool wasAwakened;
+    private readonly HashSet<object> glowRequests = new();
+    private object glowPulseOwner;
+    private float glowPulseStartedAt;
+    private const float GlowPulseDuration = 0.28f;
+
+    // Overlay only: never starts awakening, its intro, aura, light, bloom or screen effects.
+    public void SetGlowRequest(object owner, bool active)
+    {
+        if (owner == null) return;
+        if (active) glowRequests.Add(owner);
+        else
+        {
+            glowRequests.Remove(owner);
+            if (ReferenceEquals(glowPulseOwner, owner)) glowPulseOwner = null;
+        }
+        if (overlay != null && glowRequests.Count == 0 && !IsVisualActive && weight <= 0f)
+            overlay.enabled = false;
+    }
+
+    public void PulseGlowRequest(object owner)
+    {
+        if (owner == null || !glowRequests.Contains(owner)) return;
+        glowPulseOwner = owner;
+        glowPulseStartedAt = Time.time;
+    }
     private IntroFrame introFrame = SustainedFrame;
 #if UNITY_EDITOR
     private bool wasPreview;
@@ -197,6 +222,8 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
     private static readonly int OutlinePixelsId = Shader.PropertyToID("_OutlinePixels");
     private static readonly int BodyGlowId = Shader.PropertyToID("_BodyGlow");
     private static readonly int UvRectId = Shader.PropertyToID("_SpriteUVRect");
+    private static readonly int RimWarpId = Shader.PropertyToID("_RimWarpPixels");
+    private static readonly int RimWarpPhaseId = Shader.PropertyToID("_RimWarpPhase");
     private static readonly int AuraColorId = Shader.PropertyToID("_AuraColor");
     private static readonly int AuraIntensityId = Shader.PropertyToID("_AuraIntensity");
     private static readonly int AuraOpacityId = Shader.PropertyToID("_AuraOpacity");
@@ -260,14 +287,14 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
     private void OnEnable()
     {
         if (overlay == null) return;
-        health.OnDied += ResetVisuals;
+        health.OnDied += ResetOnDeath;
         RenderPipelineManager.beginCameraRendering += BeginCamera;
         RenderPipelineManager.endCameraRendering += EndCamera;
     }
 
     private void OnDisable()
     {
-        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied -= ResetVisuals;
+        if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied -= ResetOnDeath;
         RenderPipelineManager.beginCameraRendering -= BeginCamera;
         RenderPipelineManager.endCameraRendering -= EndCamera;
         ResetVisuals();
@@ -276,7 +303,7 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
     private void LateUpdate()
     {
         if (overlay == null) return;
-        if (health.IsDead) { ResetVisuals(); return; }
+        if (health.IsDead) { ResetOnDeath(); return; }
 
         // IsAwakening covers the intro before OnAwakeningStarted is raised.
         bool active = IsVisualActive;
@@ -304,7 +331,16 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
         auraClock = active || weight > 0f ? auraClock + dt * auraRiseSpeed * introFrame.speed : 0f;
 
         ResolveRelicColors();
-        UpdateOverlay(strength);
+        float glowPulse = 0f;
+        float glowPulseAge = Time.time - glowPulseStartedAt;
+        if (glowPulseOwner != null)
+        {
+            float progress = Mathf.Clamp01(glowPulseAge / GlowPulseDuration);
+            glowPulse = Mathf.Sin(progress * Mathf.PI) * (1f - progress) * 1.65f;
+            if (progress >= 1f) glowPulseOwner = null;
+        }
+        UpdateOverlay(Mathf.Max(strength, glowRequests.Count > 0 ? 1f + glowPulse * 0.75f : 0f),
+            glowPulse, glowPulseAge);
         UpdateAura(strength * Mathf.Lerp(1f, chargeAuraBoost, introFrame.chargeGlow));
         nearbyLight.transform.position = source.bounds.center + (Vector3)lightOffset;
         nearbyLight.color = resolvedLightColor;
@@ -386,7 +422,7 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
         aura.SetPropertyBlock(auraProperties);
     }
 
-    private void UpdateOverlay(float strength)
+    private void UpdateOverlay(float strength, float glowPulse, float glowPulseAge)
     {
         overlay.enabled = strength > 0.001f && source.enabled
             && source.gameObject.activeInHierarchy && source.sprite != null && source.color.a > 0f;
@@ -418,6 +454,8 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
         properties.SetFloat(OutlinePixelsId, outlinePixels);
         properties.SetFloat(BodyGlowId, bodyGlow);
         properties.SetVector(UvRectId, uvRect);
+        properties.SetFloat(RimWarpId, glowPulse * 5f);
+        properties.SetFloat(RimWarpPhaseId, glowPulse > 0f ? glowPulseAge * 40f : 0f);
         overlay.SetPropertyBlock(properties);
     }
 
@@ -449,8 +487,15 @@ public sealed class PlayerAwakeningVisual : MonoBehaviour
         if (bloomVolume != null) bloomVolume.enabled = false;
     }
 
+    private void ResetOnDeath()
+    {
+        glowRequests.Clear();
+        ResetVisuals();
+    }
+
     private void ResetVisuals()
     {
+        glowPulseOwner = null;
         weight = peakRemaining = clock = auraClock = 0f;
         wasAwakened = false;
         introFrame = SustainedFrame;

@@ -519,7 +519,8 @@ public class GolemBossController : MonoBehaviour
             }
             Rect attack = GolemBossArenaGeometry.GroundAttack(ArenaLeft, ArenaRight, floorY,
                 current.size.y, next == Pattern.Slam ? facing : 0, crushArenaCoverage);
-            AddWarning(new Vector2(attack.center.x, attack.yMin), attack.size, current.warningTime, attackWarningColor);
+            AddWarning(new Vector2(attack.center.x, attack.yMin), attack.size, current.warningTime,
+                GolemBossArea.AttackWarningColor(current.damage, attackWarningColor));
         }
         else MarkRock();
         attackWarningVoice = GameAudio.Play(current.warningSound, transform.position, transform, true);
@@ -565,7 +566,8 @@ public class GolemBossController : MonoBehaviour
         float top = playerBody != null ? playerBody.bounds.min.y + 0.25f : player.transform.position.y;
         if (TryGround(x, top, out Vector2 ground))
         {
-            AddWarning(ground, current.size, elapsed + current.warningTime, attackWarningColor);
+            AddWarning(ground, current.size, elapsed + current.warningTime,
+                GolemBossArea.AttackWarningColor(current.damage, attackWarningColor));
             warnings[warnings.Count - 1].SetFallingRock(ChooseRockSprite(), rockDropHeight);
         }
         rocksMarked++;

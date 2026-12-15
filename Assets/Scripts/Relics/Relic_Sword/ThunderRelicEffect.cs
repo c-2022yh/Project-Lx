@@ -272,7 +272,7 @@ public class ThunderRelicEffect : RelicEffect
                 case DamageType.Physical:
 
                     damage =
-                        offense.physicalAttack *
+                        offense.PhysicalAttack *
                         damageMultiplier *
                         chainMultiplier;
 
@@ -286,7 +286,7 @@ public class ThunderRelicEffect : RelicEffect
                 case DamageType.Magical:
 
                     damage =
-                        offense.magicalAttack *
+                        offense.MagicalAttack *
                         damageMultiplier *
                         chainMultiplier;
 

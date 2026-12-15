@@ -34,6 +34,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
     public SkillAudioSession GetAudioSession(SkillData skill) => activeSkill == skill ? activeAudio : null;
     private Coroutine skillCoroutine;
     private int activeSlotIndex = -1;
+    private bool activeCooldownStarted;
     private bool isInitialized;
     private bool isChangingEquipment;
     private bool skillsChanged;
@@ -104,6 +105,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
             AddSkillSource(skill, this);
         }
         MoveHealToRecoverySlot();
+        if (equippedSkills[HealSlot] is VitalConversionSkillData) return;
+
+        var recovery = VitalConversionSkillData.ResolveDefaultRecoverySkill(GetComponent<PlayerEnergy>()?.ConfiguredRecoverySkill);
+        if (recovery == null) return;
+        AddSkillSource(recovery, this);
+        equippedSkills[HealSlot] = recovery;
     }
 
     private void MoveHealToRecoverySlot()
@@ -387,15 +394,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
     public float GetCooldownDuration(SkillData skill)
     {
         if (skill == null) return 0f;
-        return cooldownDurations.TryGetValue(skill, out float duration) ? duration : GetModifiedCooldown(skill, skill.cooldownTime);
+        return cooldownDurations.TryGetValue(skill, out float duration)
+            ? duration : GetModifiedCooldown(GetEquippedSlot(skill), skill.cooldownTime);
     }
 
-    private float GetModifiedCooldown(SkillData skill, float duration)
-    {
-        int slot = GetEquippedSlot(skill);
-        return player != null && slot >= FirstNormalSlot && slot != HealSlot
-            ? player.CooldownModifiers.Apply(duration) : Mathf.Max(0f, duration);
-    }
+    private float GetModifiedCooldown(int slot, float duration)
+        => player != null ? player.CooldownModifiers.Apply(duration, slot) : Mathf.Max(0f, duration);
 
     //해당 슬롯 스킬의 쿨타임이 남아 있는지 확인
     public bool IsOnCooldown(int slotIndex) => GetCooldownRemaining(slotIndex) > 0f;
@@ -469,13 +473,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         try
         {
             p.ClassSkills.BeginSkillCast(skill);
-            if (skill is ParrySkillData)
+            var parry = skill as ParrySkillData;
+            if (parry != null) parry.BeginParry(p);
+            if (parry != null || p.ClassSkills.StartsCooldownOnCast(skill))
             {
-                p.Parry.Begin(skill.activeTime);
-                float duration = Mathf.Max(0f, skill.GetCooldownAfterCast(p));
-                cooldownDurations[skill] = duration;
-                cooldownEnds[skill] = Time.time + duration;
-                NotifyCooldown(slotIndex);
+                activeCooldownStarted = true;
+                StartCooldown(p, skill, slotIndex);
             }
             OnSkillUsed?.Invoke(skill);
             yield return skill.ExecuteWithTiming(p, skill.ProcessSkill(p));
@@ -484,8 +487,9 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         {
             if (activeSkill == skill)
             {
+                bool cooldownStarted = activeCooldownStarted;
                 ClearRunningSkill();
-                FinishSkill(p, skill, slotIndex);
+                FinishSkill(p, skill, slotIndex, cooldownStarted);
             }
         }
     }
@@ -499,13 +503,19 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         activeSkill = null;
         skillCoroutine = null;
         activeSlotIndex = -1;
+        activeCooldownStarted = false;
     }
 
-    private void FinishSkill(Player p, SkillData skill, int slotIndex)
+    private void FinishSkill(Player p, SkillData skill, int slotIndex, bool cooldownStarted)
     {
         if (p != null && p.ActionState.isSkillActive) p.ActionState.EnterNormal();
-        if (skill is ParrySkillData || slotIndex < 0) return; // Parry starts its cooldown on input.
-        float duration = GetModifiedCooldown(skill, skill.GetCooldownAfterCast(p));
+        if (!cooldownStarted && slotIndex >= 0) StartCooldown(p, skill, slotIndex);
+    }
+
+    private void StartCooldown(Player p, SkillData skill, int slotIndex)
+    {
+        float baseDuration = skill.GetCooldownAfterCast(p);
+        float duration = skill is ParrySkillData ? Mathf.Max(0f, baseDuration) : GetModifiedCooldown(slotIndex, baseDuration);
         cooldownDurations[skill] = duration;
         cooldownEnds[skill] = Time.time + duration;
         NotifyCooldown(slotIndex);
@@ -516,13 +526,14 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
         if (activeSkill == null) return;
         SkillData skill = activeSkill;
         int slotIndex = activeSlotIndex;
+        bool cooldownStarted = activeCooldownStarted;
         Coroutine normalRoutine = skillCoroutine;
         activeAudio?.Finish(true);
         // Detach first: coroutine finalizers must not finish this cast a second time.
         ClearRunningSkill();
         if (normalRoutine != null) StopCoroutine(normalRoutine);
         skill.OnCastCancelled(player);
-        FinishSkill(player, skill, slotIndex);
+        FinishSkill(player, skill, slotIndex, cooldownStarted);
     }
 
     // Compatibility surface for existing relic/HUD references. No awakening cast can start.

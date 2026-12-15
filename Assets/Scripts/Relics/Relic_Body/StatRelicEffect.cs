@@ -1,4 +1,5 @@
 using System;
+using ProjectLx.PlayerRuntime;
 using UnityEngine;
 
 public enum RelicStatType
@@ -14,7 +15,9 @@ public enum RelicStatType
     MagicalDefense,
     Durability,
     MaxHealth,
-    SkillCooldownReduction
+    SkillCooldownReduction,
+    AsdfCooldownReduction,
+    HealCooldownReduction
 }
 
 [CreateAssetMenu(
@@ -38,9 +41,16 @@ public class StatRelicEffect : RelicEffect
             throw new ArgumentOutOfRangeException(nameof(amount), "Use a valid stat and a finite non-negative amount.");
         if (statType == RelicStatType.MaxHealth && (amount != Mathf.Floor(amount) || (double)amount > int.MaxValue))
             throw new ArgumentException("MaxHealth requires a whole-number bonus.", nameof(amount));
-        if (statType == RelicStatType.SkillCooldownReduction && amount > 1f)
+        PlayerCooldownModifiers.Scope cooldownScope = statType switch
+        {
+            RelicStatType.SkillCooldownReduction => PlayerCooldownModifiers.Scope.Combat,
+            RelicStatType.AsdfCooldownReduction => PlayerCooldownModifiers.Scope.Asdf,
+            RelicStatType.HealCooldownReduction => PlayerCooldownModifiers.Scope.Heal,
+            _ => PlayerCooldownModifiers.Scope.None
+        };
+        if (cooldownScope != PlayerCooldownModifiers.Scope.None && amount > 1f)
             throw new ArgumentException("Cooldown reduction uses 0 to 1; 0.1 means 10%.", nameof(amount));
-        return new StatRelicRuntime(player, statType, amount);
+        return new StatRelicRuntime(player, statType, amount, cooldownScope);
     }
 
     //플레이어별 스탯 유물 Runtime 생성
@@ -54,6 +64,7 @@ public class StatRelicEffect : RelicEffect
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
         private readonly RelicStatType statType;
         private readonly float amount;
+        private readonly PlayerCooldownModifiers.Scope cooldownScope;
 
         private global::ProjectLx.PlayerRuntime.IPlayerStats playerStats;
         private bool isEquipped;
@@ -61,11 +72,13 @@ public class StatRelicEffect : RelicEffect
         private global::ProjectLx.PlayerRuntime.PlayerCooldownModifiers cooldownModifiers;
 
         //스탯 효과에 필요한 플레이어와 증가 수치 보관
-        public StatRelicRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player, RelicStatType statType, float amount)
+        public StatRelicRuntime(global::ProjectLx.PlayerRuntime.PlayerActor player, RelicStatType statType, float amount,
+            PlayerCooldownModifiers.Scope cooldownScope)
         {
             this.player = player;
             this.statType = statType;
             this.amount = amount;
+            this.cooldownScope = cooldownScope;
         }
 
         //선택한 스탯 증가
@@ -74,10 +87,10 @@ public class StatRelicEffect : RelicEffect
             if (isEquipped) return;
             if (player == null) throw new InvalidOperationException("[StatRelic] Player가 없습니다.");
 
-            if (statType == RelicStatType.SkillCooldownReduction)
+            if (cooldownScope != PlayerCooldownModifiers.Scope.None)
             {
                 cooldownModifiers = player.CooldownModifiers;
-                cooldownModifiers.Set(this, amount);
+                cooldownModifiers.Set(this, amount, cooldownScope);
                 isEquipped = true;
                 return;
             }
@@ -110,7 +123,7 @@ public class StatRelicEffect : RelicEffect
 
             try
             {
-                if (statType == RelicStatType.SkillCooldownReduction) cooldownModifiers?.Remove(this);
+                if (cooldownScope != PlayerCooldownModifiers.Scope.None) cooldownModifiers?.Remove(this);
                 else if (statType == RelicStatType.MaxHealth)
                 {
                     if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth)) playerHealth.RemoveMaxHealth((int)amount);
