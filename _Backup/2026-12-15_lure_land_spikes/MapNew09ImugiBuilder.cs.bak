@@ -1,0 +1,471 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using static ToadMapKit;
+
+/// <summary>
+/// 맵9 이무기 (새 판) WT_New_09. 약 150 × 88칸 가로형, 방들이 굽은 길로 이어진다. 1칸 = 1유닛, x 오른쪽 · y 위.
+///   WT_08 → R1 시작 소 (물기둥 4 · 얕은 소) ─ 왼쪽 곁길: 갈림길 굴 (물기둥 2 · 그을음 벽 · 숨은 굴 · 단서)
+///         ├ 위: 지도 쉼터 (제단 1 · 고을 지도)
+///         └ 오른쪽: R2 유인 절벽 (오른쪽으로 높아짐, 마지막 턱은 유인 잡몹 머리를 밟아야 닿음)
+///   → R3 빛꽃 벼랑 (꽃 6송이 지그재그, 오른쪽 끝 단서) → R4 물보라 상승 (세로 굴, 가시 5)
+///   → R5 물줄기 원천 (제단 2 · 이무기 허물 · 물기둥 4) → 윗길 굽이 (왼쪽으로, 물기둥 3)
+///   → 출구 방 (WT_10 포탈 · 바닥의 한 번만 열리는 뚜껑 → 지도 쉼터로 낙하).
+/// 능력 전제: 깃털구름 (공중 점프 2번 + 대시). 점프 한 번 약 4.1칸, 세 번 약 12칸.
+/// 기믹 값은 각 부품(LureFloater · SprayUpdraft · UpdraftSpike · WaterPillar · GlowFlower)의 인스펙터에서 바꾼다.
+/// 다시 돌리면 타일과 [맵9 새 · 폭포 오르기]를 새로 만든다. 임시 그림은 없을 때만 만든다.
+/// </summary>
+public static class MapNew09ImugiBuilder
+{
+    public const string ScenePath = "Assets/Scenes/Test/WorldTest/WT_New_09.unity";
+    const string SourcePath = "Assets/Scenes/Test/WorldTest/WT_09.unity";
+    const string RootName = "[맵9 새 · 폭포 오르기]";
+    const int W = 150, H = 88;
+
+    static readonly (string, int, int, int)[] ObjectArt =
+    {
+        ("Obj_Imugi_LureFloater_A", 384, 256, 2),
+        ("Obj_Imugi_LureShot_A",    128, 128, 1),
+        ("Obj_Waterway_Hatch_A",    384, 128, 1),
+        ("Obj_Imugi_Clue_Temp",     256, 256, 3),
+        ("Obj_Waterway_MapBoard_A", 512, 384, 3),
+    };
+
+    // 방: 이름, 안쪽 빈 공간 (카메라 · 들어왔는지)
+    static readonly (string name, Rect inner)[] Rooms =
+    {
+        ("R1 시작 소",        Rect.MinMaxRect(47, 1, 92, 14)),
+        ("갈림길 굴",         Rect.MinMaxRect(7, 4, 47, 20)),
+        ("지도 쉼터",         Rect.MinMaxRect(58, 18, 78, 30)),
+        ("R2 유인 절벽",      Rect.MinMaxRect(93, 2, 134, 30)),
+        ("R3 빛꽃 벼랑",      Rect.MinMaxRect(108, 30, 147, 54)),
+        ("R4 물보라 상승",    Rect.MinMaxRect(119, 54, 134, 76)),
+        ("R5 물줄기 원천",    Rect.MinMaxRect(97, 76, 148, 86)),
+        ("윗길 굽이",         Rect.MinMaxRect(58, 58, 101, 72)),
+        ("출구 방",           Rect.MinMaxRect(59, 35, 82, 55)),
+    };
+
+    // 물기둥: 바닥 틈 x, 틈 바닥 y (기둥이 솟는 자리), 박자 어긋남
+    static readonly (int x, int baseY, float phase, string room)[] Pillars =
+    {
+        (52, 1, 0.0f, "R1"), (56, 1, 1.0f, "R1"), (80, 1, 2.0f, "R1"), (86, 1, 3.0f, "R1"),
+        (36, 7, 0.5f, "갈림길"), (20, 4, 2.5f, "갈림길"),
+        (103, 75, 0.0f, "R5"), (108, 75, 1.3f, "R5"), (113, 75, 2.6f, "R5"), (137, 75, 1.9f, "R5"),
+        (94, 65, 0.0f, "윗길"), (81, 61, 1.4f, "윗길"), (66, 57, 2.8f, "윗길"),
+    };
+
+    // 빛꽃: 왼쪽 x (폭 3), 윗면 y, 박자 어긋남
+    static readonly (int x, int top, float phase)[] Flowers =
+    {
+        (136, 33, 0.0f), (128, 37, 0.6f), (120, 41, 1.2f), (112, 45, 1.8f), (118, 49, 0.3f), (125, 52, 0.9f),
+    };
+
+    // 물보라 구간 가시 (바위 덩어리 + 가시 칸): x0, x1, y0, y1
+    static readonly (int x0, int x1, int y0, int y1)[] Spikes =
+    {
+        (119, 123, 58, 59), (129, 133, 62, 63), (119, 124, 66, 67), (128, 133, 70, 71), (123, 128, 74, 75),
+    };
+
+    [MenuItem("Tools/여울잔/맵9 새 이무기 맵 깔기 (WT_New_09)")]
+    public static void BuildMenu()
+    {
+        Scene s = OpenOrCreate();
+        if (!s.IsValid()) return;
+        Debug.Log(Build(s));
+    }
+
+    /// <summary>WT_New_09가 없으면 WT_09를 복사해 만들고 연다 (WT_09는 그대로).</summary>
+    public static Scene OpenOrCreate()
+    {
+        if (!File.Exists(ScenePath))
+        {
+            if (!AssetDatabase.CopyAsset(SourcePath, ScenePath)) { Debug.LogError("[맵9] WT_09 복사 실패"); return default; }
+            AssetDatabase.Refresh();
+        }
+        Scene active = SceneManager.GetActiveScene();
+        if (active.path == ScenePath) return active;
+        return EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+    }
+
+    public static string Build(Scene scene)
+    {
+        if (scene.path != ScenePath) return "[맵9] WT_New_09가 열려 있지 않아요.";
+        tag = "[맵9]";
+        var log = new List<string>();
+        log.Add($"새 임시 그림 {EnsureObjects(ObjectArt)}장");
+
+        string err = Begin(scene, log);
+        if (err != null) return err;
+        Terrain(log);
+        RefreshColliders(scene);
+
+        CleanOld(scene, log);
+        Links(scene, log);
+        Transform root = Root(scene, RootName);
+        CameraBounds(scene, Rect.MinMaxRect(-1f, -5f, W + 1f, H + 1f));
+        Cameras(root);
+        Backgrounds(root);
+        Water(root);
+        Gimmicks(root, log);
+        Story(root);
+        Map06HallAndCamera.RuntimeHelpers(root);   // 실행 중 발 맞춤 · 첫 카메라
+        StartRelics(root);                         // 테스트: 능력 전제 유물(깃털구름) 갖고 시작
+        FollowCamera(scene, log);                  // 따라가는 카메라 + 유인 잡몹 방 넓히기
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        return "[맵9] " + string.Join(" / ", log);
+    }
+
+    // ───────────────────────── 지형 ─────────────────────────
+
+    static void Terrain(List<string> log)
+    {
+        G(-1, W, -4, H - 1);   // 통째로 바위, 그 다음 방을 판다
+
+        // R1 시작 소 (바닥 윗면 2, 천장 14)
+        Erase(47, 91, 2, 13);
+        P(49, 52, 7);                        // 갈림길 굴 입구로 오르는 발판
+        Erase(43, 46, 8, 12);                // 갈림길 굴 입구
+        P(63, 67, 7); P(56, 60, 11);         // 쉼터로 오르는 발판
+        Erase(62, 65, 14, 17); P(62, 65, 18);// 천장 구멍 → 지도 쉼터 (위에서는 밟힘)
+        Erase(92, 92, 2, 8);                 // R2로 가는 길
+
+        // 갈림길 굴 (오른쪽 윗면 8, 왼쪽 윗면 5, 천장 20)
+        Erase(30, 45, 8, 19);
+        Erase(7, 29, 5, 19);
+        G(7, 14, 11, 19);                    // 숨은 굴 지붕 (그을음 벽 위를 막음)
+
+        // 지도 쉼터 (바닥 윗면 18)
+        Erase(58, 77, 18, 29);
+        Erase(66, 68, 30, 34);               // 출구 방에서 떨어지는 통로 (y34 자리는 뚜껑이 막음)
+
+        // R2 유인 절벽: 오른쪽으로 높아지는 계단 + 마지막 턱 (윗면 28)
+        Erase(93, 133, 2, 29);
+        G(101, 108, 2, 5);                   // 윗면 6
+        G(109, 116, 2, 9);                   // 윗면 10
+        G(117, 124, 2, 13);                  // 윗면 14
+        G(125, 133, 2, 27);                  // 마지막 턱 윗면 28 (14칸 위: 세 번 뛰어도 26)
+
+        // R3 빛꽃 벼랑 (오른쪽 끝 턱 윗면 30)
+        Erase(108, 146, 30, 53);
+
+        // R4 물보라 상승 (세로 굴) + R5 바닥을 뚫음
+        Erase(119, 133, 54, 75);
+        foreach (var s in Spikes) G(s.x0, s.x1, s.y0, s.y1);
+
+        // R5 물줄기 원천 (바닥 윗면 76)
+        Erase(97, 147, 76, 85);
+        Erase(97, 100, 72, 75);              // 윗길로 떨어지는 구멍
+
+        // 윗길 굽이 (오른쪽 윗면 66 → 62 → 왼쪽 58)
+        Erase(88, 100, 66, 71);
+        Erase(74, 87, 62, 71);
+        Erase(58, 73, 58, 69);
+        Erase(60, 63, 55, 57);               // 출구 방으로 떨어지는 구멍
+
+        // 출구 방 (바닥 윗면 35)
+        Erase(59, 81, 35, 54);
+        P(70, 74, 41); P(63, 67, 47);        // 윗길로 돌아가는 발판
+
+        // 물기둥 틈 (1칸)
+        foreach (var p in Pillars) Erase(p.x, p.x, p.baseY, p.baseY);
+
+        log.Add($"지형: {W}×{H}칸 · 땅 {CountGround()}칸");
+    }
+
+    // ───────────────────────── 정리 · 연결 ─────────────────────────
+
+    static void CleanOld(Scene scene, List<string> log)
+    {
+        foreach (var g in scene.GetRootGameObjects().Where(g => g.name == "Concept").ToList()) { Object.DestroyImmediate(g); log.Add("지움: Concept (WT_09 시안)"); }
+        HideOld(scene, log, "Background_Forest");
+        var rooms = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "[WT 방 자리]");
+        if (rooms != null)
+            foreach (Transform t in rooms.transform.Cast<Transform>().ToList())
+                if (t.name != "WT_StartPoint") Object.DestroyImmediate(t.gameObject);
+    }
+
+    static void Links(Scene scene, List<string> log)
+    {
+        MoveIn(scene, "[WT 연결]", "Portal_To_WT_08", new Vector2(47.5f, 4f), log);   // R1 왼쪽 끝 (바닥 2 ~ 6)
+        MoveIn(scene, "[WT 연결]", "WT_From_WT_08", new Vector2(51.5f, 3.7f), log);
+        MoveIn(scene, "[WT 연결]", "Portal_To_WT_10", new Vector2(80.5f, 37.5f), log); // 출구 방 오른쪽 끝
+        MoveIn(scene, "[WT 연결]", "WT_From_WT_10", new Vector2(76.5f, 36.7f), log);
+        MoveIn(scene, "[WT 방 자리]", "WT_StartPoint", new Vector2(51.5f, 3.7f), log);
+
+        // WT_08 포탈은 바닥 2 ~ 6만 (위 발판 윗면 7에 선 플레이어가 닿지 않게)
+        var p8 = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BoxCollider2D>(true)).FirstOrDefault(c => c.name == "Portal_To_WT_08");
+        if (p8 != null)
+        {
+            float sy = Mathf.Abs(p8.transform.lossyScale.y), sx = Mathf.Abs(p8.transform.lossyScale.x);
+            p8.size = new Vector2(2f / sx, 4f / sy); p8.offset = Vector2.zero;
+        }
+    }
+
+    static void Cameras(Transform root)
+    {
+        Transform cams = Group(root, "방 카메라 (지금 방만 보이게)");
+        foreach (var r in Rooms)
+        {
+            Rect b = Rect.MinMaxRect(r.inner.xMin - 1f, r.inner.yMin - 1f - Map06HallAndCamera.FloorView, r.inner.xMax + 1f, r.inner.yMax + 1f);
+            if (b.height < Map06HallAndCamera.MinCameraHeight) b.yMax = b.yMin + Map06HallAndCamera.MinCameraHeight;
+            RoomCamera(cams, r.name, r.inner, b);
+        }
+    }
+
+    /// <summary>
+    /// 카메라가 캐릭터를 부드럽게 따라가되 방 범위 밖은 안 보이게 (RoomFollowCamera).
+    /// 유인 잡몹(LureFloater)이 있는 방만 화면을 넓히고 위쪽을 미리 비춘다 (RoomCameraFraming). 이미 있으면 값은 그대로 둔다.
+    /// </summary>
+    public static void FollowCamera(Scene scene, List<string> log)
+    {
+        var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
+        var cm = all.Select(t => t.GetComponent("CinemachineCamera")).FirstOrDefault(c => c != null);
+        if (cm != null && cm.GetComponent<RoomFollowCamera>() == null) cm.gameObject.AddComponent<RoomFollowCamera>();
+
+        var lures = all.Select(t => t.GetComponent<LureFloater>()).Where(l => l != null).ToList();
+        int n = 0;
+        foreach (var z in all.Select(t => t.GetComponent<RoomCameraZone>()).Where(z => z != null))
+        {
+            Physics2D.SyncTransforms();
+            Bounds rb = z.GetComponent<BoxCollider2D>().bounds;
+            bool hasLure = lures.Any(l => rb.Contains(new Vector3(l.transform.position.x, l.transform.position.y, rb.center.z)));
+            var f = z.GetComponent<RoomCameraFraming>();
+            if (hasLure && f == null) { z.gameObject.AddComponent<RoomCameraFraming>(); n++; }
+            else if (!hasLure && f != null) Object.DestroyImmediate(f);
+        }
+        log?.Add($"따라가는 카메라 {(cm != null ? "켬" : "못 찾음")} · 넓히는 방 {n}곳 추가");
+    }
+
+    static void Backgrounds(Transform root)
+    {
+        Transform bg = Group(root, "배경");
+        Zone(bg, "수문 물레터 골짜기", "BG_Waterway_Far", Rect.MinMaxRect(0f, -4f, W, H), 10);
+    }
+
+    // ───────────────────────── 물 · 폭포 ─────────────────────────
+
+    static void Water(Transform root)
+    {
+        Transform w = Group(root, "물 · 폭포");
+        var pool = Prefab(w, "Assets/Prefabs/Story/Water_Pool.prefab", new Vector2(60f, 2f));
+        if (pool != null)
+        {
+            pool.name = "얕은 소 (R1)";
+            SetFloat(pool.GetComponent("WaterSurface"), "width", 15f);
+            SetFloat(pool.GetComponent("WaterSurface"), "depth", 1.2f);
+            SetFloat(pool.GetComponent("WaterMist"), "width", 16f);
+            // 물이 곧 바닥: 수면 = R1 바닥 윗면 2, 왼쪽 끝 x 60에서 15칸
+        }
+        Fall(w, "소로 떨어지는 폭포 (R1)", new Vector2(70.5f, 14f), 3f, 11.6f, 0.85f);
+        // R4 물보라 상승 구간은 물로 채우지 않는다 (바람 선 · 안개는 SprayUpdraftFx가 그린다)
+        Fall(w, "원천 샘 폭포 (R5 오른쪽)", new Vector2(146f, 86f), 2f, 10f, 0.8f);
+        Fall(w, "갈림길 굴 물줄기", new Vector2(26.5f, 20f), 1.5f, 15f, 0.6f);
+    }
+
+    static void Fall(Transform parent, string name, Vector2 top, float width, float height, float alpha)
+    {
+        var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer), typeof(Waterfall));
+        go.transform.SetParent(parent, false);
+        go.transform.position = top;
+        var f = go.GetComponent<Waterfall>();
+        f.width = width; f.height = height; f.alpha = alpha;
+    }
+
+    static void SetFloat(Component c, string field, float v)
+    {
+        if (c == null) return;
+        var so = new SerializedObject(c);
+        var p = so.FindProperty(field);
+        if (p == null) return;
+        p.floatValue = v;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ───────────────────────── 기믹 ─────────────────────────
+
+    static void Gimmicks(Transform root, List<string> log)
+    {
+        Transform gim = Group(root, "기믹");
+        Transform pillars = Group(gim, "물기둥");
+        int i = 0;
+        foreach (var p in Pillars) WaterColumn(pillars, $"물기둥 {++i} ({p.room})", new Vector2(p.x + 0.5f, p.baseY), p.phase);
+
+        Lure(Group(gim, "유인 잡몹 (R2)"), new Vector2(112f, 20.5f));
+
+        Transform fl = Group(gim, "빛꽃 (R3)");
+        i = 0;
+        foreach (var f in Flowers) Flower(fl, $"빛꽃 {++i}", new Vector2(f.x + 1.5f, f.top), f.phase);
+
+        Updraft(Group(gim, "물보라 상승 (R4)"));
+
+        SootWall(gim);
+        Door(gim, "낙하 통로 뚜껑 (출구 방 · 위에서만 · 한 번)", "wtn09.hatch", "뚜껑 열기",
+             new Rect(66f, 34f, 3f, 1f), "Obj_Waterway_Hatch_A", new Rect(66f, 34f, 3f, 1f),
+             new Rect(65.5f, 35f, 4f, 2.5f), new Vector3(3.2f, 0f, 0f), fitWidth: true);
+
+        log.Add($"기믹: 물기둥 {Pillars.Length} · 빛꽃 {Flowers.Length} · 가시 {Spikes.Length} · 유인 잡몹 1 · 물보라 1 · 그을음 벽 1 · 뚜껑 1");
+    }
+
+    static void WaterColumn(Transform parent, string name, Vector2 floor, float phase)
+    {
+        var go = new GameObject(name, typeof(BoxCollider2D), typeof(WaterPillar));
+        go.transform.SetParent(parent, false);
+        go.transform.position = floor;
+        var box = go.GetComponent<BoxCollider2D>(); box.isTrigger = true; box.enabled = false;
+        var wp = go.GetComponent<WaterPillar>();
+        wp.warnSeconds = 0.8f; wp.riseSeconds = 1.2f; wp.height = 6f; wp.damage = 10; wp.period = 4f; wp.phase = phase; wp.width = 1.2f;
+        wp.hurt = box;
+
+        // 보이는 것은 그림 없이 코드로 (물줄기 셰이더 · 물보라 입자 · 빛)
+        var fx = go.AddComponent<WaterPillarFx>();
+        fx.jetShader = Shader.Find("ProjectLx/WaterJet");
+        fx.particleShader = Shader.Find("ProjectLx/WaterParticle");
+    }
+
+    const string StartRelicsName = "테스트 시작 유물 (깃털구름)";
+    const string FeatherCloudPath = "Assets/ScriptableObjects/Relic/Relic_Body/Relic_FeatherCloud.asset";
+
+    /// <summary>씬을 바로 실행해도 맵의 능력 전제(깃털구름)를 갖고 시작하게 한다. 이미 있으면 그대로 둔다.</summary>
+    public static void StartRelics(Transform root)
+    {
+        if (root.Find(StartRelicsName) != null) return;
+        var go = new GameObject(StartRelicsName, typeof(TestStartRelics));
+        go.transform.SetParent(root, false);
+        go.GetComponent<TestStartRelics>().relics = new[] { AssetDatabase.LoadAssetAtPath<RelicData>(FeatherCloudPath) };
+    }
+
+    static void Lure(Transform parent, Vector2 at)
+    {
+        var go = new GameObject("유인 잡몹 (머리를 밟고 오른다)", typeof(Rigidbody2D), typeof(LureFloater));
+        go.transform.SetParent(parent, false);
+        go.transform.position = at;
+        var rb = go.GetComponent<Rigidbody2D>(); rb.bodyType = RigidbodyType2D.Kinematic;
+
+        Sprite(go.transform, "몸 (임시)", "Obj_Imugi_LureFloater_A", at + new Vector2(0f, -0.8f), 1.6f, "Enemy", 5);
+
+        var top = new GameObject("머리 (위에서만 밟힘)", typeof(BoxCollider2D), typeof(PlatformEffector2D));
+        top.layer = LayerMask.NameToLayer("Ground");
+        top.transform.SetParent(go.transform, false);
+        top.transform.position = at + new Vector2(0f, 0.65f);
+        var tb = top.GetComponent<BoxCollider2D>(); tb.size = new Vector2(2.4f, 0.3f); tb.usedByEffector = true;
+        var pe = top.GetComponent<PlatformEffector2D>(); pe.useOneWay = true; pe.surfaceArc = 160f;
+
+        var muzzle = Point(go.transform, "쏘는 자리", at + new Vector2(0f, -0.4f));
+
+        var shot = new GameObject("물방울 (복제 원본)", typeof(CircleCollider2D), typeof(Rigidbody2D), typeof(TrapArrow));
+        shot.transform.SetParent(go.transform, false);
+        shot.transform.position = at;
+        shot.GetComponent<CircleCollider2D>().radius = 0.3f;
+        shot.GetComponent<CircleCollider2D>().isTrigger = true;
+        shot.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+        Sprite(shot.transform, "그림", "Obj_Imugi_LureShot_A", at + new Vector2(0f, -0.35f), 0.7f, "Effects", 6);
+        shot.SetActive(false);
+
+        var lf = go.GetComponent<LureFloater>();
+        lf.leftReach = at.x - 100.5f; lf.rightReach = 122.5f - at.x; lf.noticeRadius = 18f; lf.speed = 2.2f;
+        lf.top = tb; lf.stopWhenRidden = true;
+        lf.shotTemplate = shot.GetComponent<TrapArrow>(); lf.muzzle = muzzle;
+        lf.shotInterval = 2.6f; lf.shotSpeed = 5f; lf.shotDamage = 10f; lf.shotRange = 22f;
+        lf.blockers = LayerMask.GetMask("Ground");
+    }
+
+    static void Flower(Transform parent, string name, Vector2 topCenter, float phase)
+    {
+        var go = new GameObject(name, typeof(GlowFlower));
+        go.transform.SetParent(parent, false);
+        go.transform.position = topCenter;
+        var gf = go.GetComponent<GlowFlower>();
+        gf.noticeRadius = 6f; gf.sleepRadius = 14f; gf.openSeconds = 1.4f; gf.closedSeconds = 0.9f; gf.phase = phase; gf.holdAfterLeave = 0.35f;
+
+        var closed = Sprite(go.transform, "닫힌 꽃", "Obj_Cave_Lotus_Closed", topCenter + new Vector2(0f, -1.6f), 1.8f, "Ground", 6);
+        var open = Sprite(go.transform, "열린 꽃", "Obj_Cave_Lotus_Open", topCenter + new Vector2(0f, -1.6f), 1.8f, "Ground", 6);
+        gf.closedArt = closed.GetComponent<SpriteRenderer>();
+        gf.openArt = open.GetComponent<SpriteRenderer>();
+        gf.openArt.enabled = false;
+
+        var plat = new GameObject("발판 (위에서만 밟힘)", typeof(BoxCollider2D), typeof(PlatformEffector2D));
+        plat.layer = LayerMask.NameToLayer("Ground");
+        plat.transform.SetParent(go.transform, false);
+        plat.transform.position = topCenter + new Vector2(0f, -0.2f);
+        var b = plat.GetComponent<BoxCollider2D>(); b.size = new Vector2(3f, 0.4f); b.usedByEffector = true; b.enabled = false;
+        var pe = plat.GetComponent<PlatformEffector2D>(); pe.useOneWay = true; pe.surfaceArc = 160f;
+        gf.platform = b;
+
+        var light = new GameObject("꽃빛", typeof(Light2D));
+        light.transform.SetParent(go.transform, false);
+        light.transform.position = topCenter + new Vector2(0f, 0.3f);
+        var l = light.GetComponent<Light2D>();
+        l.lightType = Light2D.LightType.Point; l.color = new Color(1f, 0.85f, 0.95f); l.intensity = 0.15f;
+        l.pointLightOuterRadius = 4f; l.pointLightInnerRadius = 0.3f; l.shadowsEnabled = false;
+        gf.glow = l;
+    }
+
+    static void Updraft(Transform parent)
+    {
+        var go = new GameObject("물보라 상승 (위로 밀어 올림)", typeof(BoxCollider2D), typeof(SprayUpdraft));
+        go.transform.SetParent(parent, false);
+        Rect r = Rect.MinMaxRect(119f, 53f, 134f, 80f);
+        go.transform.position = r.center;
+        var box = go.GetComponent<BoxCollider2D>(); box.isTrigger = true; box.size = r.size;
+        var up = go.GetComponent<SprayUpdraft>(); up.riseSpeed = 9f; up.accel = 120f; up.topY = 79f;
+
+        // 바람 선 · 안개는 그림 없이 코드로
+        var fx = go.AddComponent<SprayUpdraftFx>();
+        fx.particleShader = Shader.Find("ProjectLx/WaterParticle");
+        fx.mistShader = Shader.Find("ProjectLx/UpdraftMist");
+
+        int i = 0;
+        foreach (var s in Spikes)
+        {
+            Rect k = Rect.MinMaxRect(s.x0 - 0.15f, s.y0 - 0.15f, s.x1 + 1.15f, s.y1 + 1.15f);
+            var spike = new GameObject($"가시 {++i}", typeof(BoxCollider2D), typeof(UpdraftSpike));
+            spike.transform.SetParent(parent, false);
+            spike.transform.position = k.center;
+            var sb = spike.GetComponent<BoxCollider2D>(); sb.isTrigger = true; sb.size = k.size;
+            var us = spike.GetComponent<UpdraftSpike>(); us.damage = 10; us.knockDown = 7f; us.knockSide = 3f;
+            Marker(spike.transform, "가시 (임시)", new Vector2(k.center.x, k.yMin), k.size, new Color(0.62f, 0.38f, 0.38f, 0.85f));
+        }
+    }
+
+    static void SootWall(Transform parent)
+    {
+        // 갈림길 굴 왼쪽 끝: 그을음 벽(태우면 열림) 너머 숨은 굴 x 7~12, 바닥 윗면 5, 지붕 11
+        var wall = Prefab(parent, "Assets/Prefabs/Field_Object/BreakableWalls/FireBreakableBrick.prefab", new Vector2(14f, 8f));
+        if (wall == null) return;
+        wall.name = "그을음 벽 (갈림길 굴 끝 · 태우면 열림)";
+        var sr = wall.GetComponent<SpriteRenderer>();
+        Vector2 size = sr != null && sr.sprite != null ? (Vector2)sr.sprite.bounds.size : new Vector2(6.82f, 3.41f);
+        wall.transform.localScale = new Vector3(2f / size.x, 6.2f / size.y, 1f);   // 2칸 × 6칸 (임시로 늘려 씀)
+        wall.transform.position = new Vector3(14f, 5f + 3.1f, 0f);
+    }
+
+    // ───────────────────────── 단서 · 제단 · 빛 ─────────────────────────
+
+    static void Story(Transform root)
+    {
+        Transform st = Group(root, "단서 · 제단 · 빛");
+        Shrine(st, "제단 1 (지도 쉼터)", new Vector2(74f, 18f));
+        Shrine(st, "제단 2 (물줄기 원천)", new Vector2(145f, 76f));
+
+        Sprite(st, "고을 지도 (관찰 · 내용 미정)", "Obj_Waterway_MapBoard_A", new Vector2(68.5f, 18f), 2.4f, "BackGround", 60);
+        Sprite(st, "숨은 굴 단서 (관찰 · 내용 미정)", "Obj_Imugi_Clue_Temp", new Vector2(9.5f, 5f), 1.2f, "Default", 3);
+        Sprite(st, "R3 오른쪽 끝 단서 (관찰 · 내용 미정)", "Obj_Imugi_Clue_Temp", new Vector2(143.5f, 30f), 1.2f, "Default", 3);
+        Sprite(st, "이무기 허물 (관찰 단서)", "Obj_Imugi_ShedSkin", new Vector2(140.5f, 76f), 1.6f, "Default", 3);
+
+        Color blue = new Color(0.6f, 0.85f, 1f);
+        Lamp(st, "빛 · R1 소", new Vector2(68f, 10f), blue, 0.9f, 11f);
+        Lamp(st, "빛 · 갈림길 굴", new Vector2(26f, 15f), blue, 0.6f, 10f);
+        Lamp(st, "빛 · 지도 쉼터", new Vector2(70f, 25f), LampYellow, 0.9f, 9f);
+        Lamp(st, "빛 · R2", new Vector2(112f, 24f), blue, 0.7f, 13f);
+        Lamp(st, "빛 · R4", new Vector2(126.5f, 66f), blue, 0.8f, 11f);
+        Lamp(st, "빛 · R5", new Vector2(122f, 82f), blue, 0.9f, 14f);
+        Lamp(st, "빛 · 윗길", new Vector2(80f, 66f), blue, 0.6f, 11f);
+        Lamp(st, "빛 · 출구 방", new Vector2(70f, 48f), LampYellow, 0.7f, 11f);
+    }
+}

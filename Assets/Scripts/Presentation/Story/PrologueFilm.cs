@@ -24,6 +24,9 @@ using UnityEngine.Video;
 ///   얼굴 클로즈업에서 눈 찌푸림 → 눈 뜸(_Half 그림이 있으면 반쯤 뜬 눈을 잠깐 거친다).
 ///   5막은 회색 허공에 빛나는 흰 선. C14의 _Glow 그림(눈동자만 흰색, 나머지 투명)은 파랗게 물들여 뜨는 순간 빛나게 한다.
 /// 시간은 컷마다 seconds초 (들어오는 시간 포함). 영상이 그보다 짧으면 마지막 장면에서 멈춰 있는다.
+/// 12.15: C08은 그림·영상 대신 게임 안 베기 연출(SlashFlash)로 보여 준다 (slash 표시가 붙은 컷).
+///   앞 컷 위로 검은 화면이 덮이고 붉은 베기 → 검은 화면에서 자막이 이어진 뒤 C09로. 자막은 베기 위에 뜬다.
+///   설정: Resources/Story/Fx/SlashFlashSettings_Intro (없으면 기본 SlashFlashSettings). 그림: Resources/Story/Fx/FX_RedSlash.
 /// </summary>
 public class PrologueFilm : MonoBehaviour
 {
@@ -68,9 +71,10 @@ public class PrologueFilm : MonoBehaviour
         public readonly bool darkCaption;   // 밝은 종이 배경 컷: 자막을 어두운 먹색으로, 화면 옆 빈자리(captionX)에 띄운다
         public readonly float captionX;
         public readonly float blackAfter;   // 0보다 크면 이 초가 지난 뒤 바로 암전 (자막은 그대로 이어진다)
+        public readonly bool slash;         // 그림·영상 대신 베기 연출(SlashFlash)을 튼다
 
         public Shot(string id, string file, float seconds, Enter enter, Move move, string note,
-                    string line = "", Speaker speaker = Speaker.Narrator, bool mapBleed = false, float blackAfter = 0f, bool darkCaption = false, float captionX = 0f)
+                    string line = "", Speaker speaker = Speaker.Narrator, bool mapBleed = false, float blackAfter = 0f, bool darkCaption = false, float captionX = 0f, bool slash = false)
         {
             this.id = id;
             this.file = file;
@@ -84,6 +88,7 @@ public class PrologueFilm : MonoBehaviour
             this.blackAfter = blackAfter;
             this.darkCaption = darkCaption;
             this.captionX = captionX;
+            this.slash = slash;
         }
     }
 
@@ -120,9 +125,10 @@ public class PrologueFilm : MonoBehaviour
             "3막 · 단색 배경 위 검은 실루엣이 맞부딪힘 (칼과 손바닥이 맞닿는 순간)"),
         new Shot("C07b", "Intro_C07b_Lowered", 1.5f, Enter.Cut, Move.Still,
             "3막 · 같은 자리, 수장이 팔을 내린다 (다시 볼 때 보이는 단서)"),
+        // 12.15: 그림 대신 베기 연출(SlashFlash). 예전 값: Enter.FromWhite, blackAfter 0.8 (그림 Intro_C08_Cut)
         new Shot("C08", "Intro_C08_Cut", 3.5f, Enter.FromWhite, Move.Still,
             "3막 · 칼이 지나가는 흰 섬광. 수장의 실루엣이 흩어지고 빛 한 점(보주)이 떨어져 나간다 (단서)",
-            "수장은 검은 검사의 칼 아래 사라졌다.", blackAfter: 0.8f),
+            "수장은 검은 검사의 칼 아래 사라졌다.", slash: true),
         new Shot("C09", "Intro_C09_Alone", 2f, Enter.FromBlack, Move.Zoom,
             "3막 · 단색 배경 위, 검은 검사 실루엣 홀로 남아 칼을 내린다"),
 
@@ -191,6 +197,7 @@ public class PrologueFilm : MonoBehaviour
     private float[] bleedThreshold;
 
     private static Texture2D blackTex;
+    private RectTransform stage;   // 이 재생 화면의 뿌리 (베기 연출을 자막 아래에 끼워 넣을 때 쓴다)
 
     /// <summary>화면 한 장. 영상이나 그림이나 임시 화면 하나를 보여 준다.</summary>
     private class Layer
@@ -222,6 +229,7 @@ public class PrologueFilm : MonoBehaviour
         Stretch(root);
 
         PrologueFilm film = go.AddComponent<PrologueFilm>();
+        film.stage = root;
         film.Build(root);
         return film;
     }
@@ -368,6 +376,14 @@ public class PrologueFilm : MonoBehaviour
             while (incoming.loading && !skip()) yield return null;
             if (skip()) break;
 
+            // 베기 연출 컷: 준비해 둔 그림은 안 쓰고, 그 자리에 다음 컷을 준비한다
+            if (s.slash)
+            {
+                if (i + 1 < Shots.Length) StartCoroutine(Prepare(layers[back], i + 1));
+                yield return SlashShot(s, skip);
+                continue;
+            }
+
             // 들어오기
             float shotStart = Time.unscaledTime;
             if (incoming.player.clip != null)
@@ -419,6 +435,46 @@ public class PrologueFilm : MonoBehaviour
         subtitle.alpha = 0f;
         subtitleBand.enabled = false;
         foreach (Layer l in layers) Clear(l);
+    }
+
+    /// <summary>
+    /// 베기 연출 컷. 앞 컷 위로 검은 화면이 덮이고 베기가 지나간 뒤, 검은 막(veil)을 올린 채 자막 시간까지 머문다.
+    /// 자막·목소리는 평소처럼 컷 시작에 나온다. 다음 컷은 FromBlack/FromWhite로 들어오면 자연스럽다.
+    /// </summary>
+    private IEnumerator SlashShot(Shot s, Func<bool> skip)
+    {
+        float shotStart = Time.unscaledTime;
+        PlayVoice(s);
+        if (!string.IsNullOrEmpty(s.line)) StartCoroutine(Subtitle(s, s.seconds, skip, ++subtitleToken));
+
+        // 검은 막 바로 위, 자막 띠 아래에 끼운다
+        GameObject hostGo = new GameObject("SlashHost", typeof(RectTransform));
+        RectTransform host = (RectTransform)hostGo.transform;
+        host.SetParent(stage, false);
+        Stretch(host);
+        host.SetSiblingIndex(veil.transform.GetSiblingIndex() + 1);
+
+        SlashFlashSettings settings = Resources.Load<SlashFlashSettings>(SlashSettingsPath);   // 없으면 SlashFlash가 기본 설정을 쓴다
+        bool running = true;
+        Coroutine run = StartCoroutine(RunSlash(settings, host, () => running = false));
+        while (running && !skip()) yield return null;
+        if (running && run != null) StopCoroutine(run);
+
+        // 베기가 끝나면 검은 화면을 막(veil)이 이어받는다
+        veil.enabled = true;
+        veil.color = Color.black;
+        Destroy(hostGo);
+
+        float rest = s.seconds - (Time.unscaledTime - shotStart);
+        for (float t = 0f; t < rest && !skip(); t += Time.unscaledDeltaTime) yield return null;
+    }
+
+    private const string SlashSettingsPath = "Story/Fx/SlashFlashSettings_Intro";
+
+    private static IEnumerator RunSlash(SlashFlashSettings settings, RectTransform host, Action done)
+    {
+        yield return SlashFlash.Play(settings, host, keepBlack: true);
+        done();
     }
 
     /// <summary>그림 컷 움직임. t: 보여 준 지 몇 초, hold: 보여 줄 시간.</summary>
@@ -698,6 +754,7 @@ public class PrologueFilm : MonoBehaviour
         List<string> missing = new List<string>();
         foreach (Shot s in Shots)
         {
+            if (s.slash) continue;   // 베기 연출 컷은 파일을 쓰지 않는다
             string path = Folder + s.file;
             if (Resources.Load<VideoClip>(path) == null && Resources.Load<Texture2D>(path) == null) missing.Add(s.id);
         }

@@ -22,8 +22,15 @@ public class GaramFirstMeeting : MonoBehaviour
     public bool waitForGround = false;
 
     [Header("기억 장면 (칼질 뒤, 도망가기 전)")]
-    [Tooltip("Resources/Story/Prologue/ 의 인트로 컷 그림 이름. 없으면 검은 화면 + 칼 선만 (임시). 비우면 기억 장면을 건너뛴다")]
+    [Tooltip("켜면 기억 장면을 보여 준다. 끄면 건너뛴다")]
+    public bool playMemory = true;
+    [Tooltip("12.15: 켜면 붉은 베기 연출(SlashFlash). 끄면 예전 기억 장면(MemoryFlash: 컷 그림 + 흰 칼 선)")]
+    public bool useSlashFlash = true;
+    [Tooltip("베기 연출 설정. 비우면 기본 설정(Resources/Story/Fx/SlashFlashSettings)")]
+    public SlashFlashSettings memorySlash;
+    [Tooltip("예전 기억 장면용: Resources/Story/Prologue/ 의 인트로 컷 그림 이름. 비우면 기억 장면을 건너뛴다")]
     public string memoryShot = "Intro_C08_Cut";
+    [Tooltip("예전 기억 장면용: 칼 선이 머무는 시간")]
     [Min(0.3f)] public float memoryHold = 1.1f;
 
     [Header("대사")]
@@ -83,7 +90,12 @@ public class GaramFirstMeeting : MonoBehaviour
         yield return StoryStage.WaitReal(0.3f);
 
         // 기억: 나를 벤 검은 검사 (자막 없음)
-        if (!string.IsNullOrEmpty(memoryShot))
+        if (playMemory && useSlashFlash)
+        {
+            yield return SlashFlash.Play(memorySlash);
+            yield return StoryStage.WaitReal(0.2f);
+        }
+        else if (playMemory && !string.IsNullOrEmpty(memoryShot))
         {
             yield return MemoryFlash.Play(memoryShot, 0.45f, memoryHold, 0.5f);
             yield return StoryStage.WaitReal(0.2f);
