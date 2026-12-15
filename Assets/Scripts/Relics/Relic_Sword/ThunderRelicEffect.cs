@@ -63,7 +63,8 @@ public class ThunderRelicEffect : RelicEffect
     public override IRelicRuntime CreateRuntime(global::ProjectLx.PlayerRuntime.PlayerActor p)
         => CreateThunderRuntime(p, triggerOnCritical: true);
 
-    internal ThunderRelicRuntime CreateThunderRuntime(global::ProjectLx.PlayerRuntime.PlayerActor p, bool triggerOnCritical)
+    internal ThunderRelicRuntime CreateThunderRuntime(global::ProjectLx.PlayerRuntime.PlayerActor p,
+        bool triggerOnCritical, float visualHeight = 0f)
     {
         return new ThunderRelicRuntime(
             p,
@@ -77,7 +78,7 @@ public class ThunderRelicEffect : RelicEffect
             chainDelay,
             targetLayer,
             chainLightningPrefab,
-            thunderHitEffectPrefab, this, triggerOnCritical
+            thunderHitEffectPrefab, this, triggerOnCritical, visualHeight
         );
     }
 
@@ -105,6 +106,7 @@ public class ThunderRelicEffect : RelicEffect
 
         private bool isEquipped;
         private readonly bool triggerOnCritical;
+        private readonly Vector3 visualOffset;
 
         public ThunderRelicRuntime(
              global::ProjectLx.PlayerRuntime.PlayerActor player,
@@ -118,11 +120,12 @@ public class ThunderRelicEffect : RelicEffect
              float chainDelay,
              LayerMask targetLayer,
              ChainLightningEffect chainLightningPrefab,
-             GameObject thunderHitEffectPrefab, ThunderRelicEffect audioSettings, bool triggerOnCritical)
+             GameObject thunderHitEffectPrefab, ThunderRelicEffect audioSettings, bool triggerOnCritical, float visualHeight)
         {
             this.player = player;
             this.audioSettings = audioSettings;
             this.triggerOnCritical = triggerOnCritical;
+            visualOffset = Vector3.up * visualHeight;
 
             this.damageType = damageType;
             this.damageMultiplier = damageMultiplier;
@@ -184,13 +187,13 @@ public class ThunderRelicEffect : RelicEffect
             if (originalDamageInfo.isCritical) Trigger(target);
         }
 
-        internal void Trigger(IDamageable target)
+        internal void Trigger(IDamageable target, System.Action<Vector3> onDamageApplied = null)
         {
-            if (isEquipped && target != null) player.StartCoroutine(ChainLightning(target));
+            if (isEquipped && target != null) player.StartCoroutine(ChainLightning(target, onDamageApplied));
         }
 
         //³úÀü ¿¬¼â °ø°Ý
-        private IEnumerator ChainLightning(IDamageable firstTarget)
+        private IEnumerator ChainLightning(IDamageable firstTarget, System.Action<Vector3> onDamageApplied)
         {
             if (!isEquipped || firstTarget == null) yield break;
             GameAudio.Play(audioSettings.procSound, player.transform.position, player.transform);
@@ -214,7 +217,12 @@ public class ThunderRelicEffect : RelicEffect
 
                 Vector2 hitDirection = GetHitDirection(currentTarget);
 
+                EnemyHealth health = onDamageApplied != null && currentTarget is Component hitComponent && hitComponent != null
+                    ? hitComponent.GetComponentInParent<EnemyHealth>() : null;
+                float previousHp = health != null ? health.CurrentHp : 0f;
+                Vector3 hitPosition = health != null ? health.transform.position : default;
                 currentTarget.TakeDamage(lightningDamage, hitDirection);
+                if (health != null && health.CurrentHp < previousHp) onDamageApplied?.Invoke(hitPosition);
 
                 // ÀûÁß ÀÌÆåÆ® »ý¼º
                 UnityEngine.Component targetComponent = currentTarget as UnityEngine.Component;
@@ -223,7 +231,7 @@ public class ThunderRelicEffect : RelicEffect
                 {
                     UnityEngine.Object.Instantiate(
                         thunderHitEffectPrefab,
-                        targetComponent.transform.position,
+                        targetComponent.transform.position + visualOffset,
                         Quaternion.identity
                     );
                 }
@@ -265,7 +273,7 @@ public class ThunderRelicEffect : RelicEffect
 
             ChainLightningEffect effect = UnityEngine.Object.Instantiate(chainLightningPrefab);
 
-            effect.Init(fromComponent.transform, toComponent.transform);
+            effect.Init(fromComponent.transform, toComponent.transform, visualOffset);
         }
 
         //³úÀü Àü¿ë DamageInfo »ý¼º

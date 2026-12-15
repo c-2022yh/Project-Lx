@@ -6,6 +6,9 @@ Shader "ProjectLx/Gaksi Fox Body"
         [HideInInspector] _RendererColor ("Renderer Color", Color) = (1, 1, 1, 1)
         [PerRendererData] _Brightness ("Brightness", Range(1, 2)) = 1.25
         [PerRendererData] _AuraStrength ("Body Aura", Range(0, 1)) = 0.72
+        [PerRendererData] _AuraWidth ("Aura Width (pixels)", Range(2, 32)) = 18
+        [PerRendererData] _AuraColor ("Aura Color", Color) = (1, 0.47, 0.76, 1)
+        [PerRendererData] _AuraBurstAt ("Aura Burst Time", Float) = -10
     }
     SubShader
     {
@@ -27,6 +30,9 @@ Shader "ProjectLx/Gaksi Fox Body"
             float4 _MainTex_TexelSize;
             float _Brightness;
             float _AuraStrength;
+            float _AuraWidth;
+            half4 _AuraColor;
+            float _AuraBurstAt;
 
             struct Attributes
             {
@@ -54,26 +60,43 @@ Shader "ProjectLx/Gaksi Fox Body"
                 return output;
             }
 
+            half SampleAura(float2 uv, float2 d)
+            {
+                float2 diagonal = d * 0.7071;
+                half cardinal = max(
+                    max(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + float2(d.x, 0)).a,
+                        SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv - float2(d.x, 0)).a),
+                    max(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + float2(0, d.y)).a,
+                        SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv - float2(0, d.y)).a));
+                half corners = max(
+                    max(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + diagonal).a,
+                        SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv - diagonal).a),
+                    max(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + float2(diagonal.x, -diagonal.y)).a,
+                        SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + float2(-diagonal.x, diagonal.y)).a));
+                return max(cardinal, corners);
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                half4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
-                color.rgb = saturate(color.rgb * _Brightness + 0.08 * (_Brightness - 1.0));
-                float2 texel = _MainTex_TexelSize.xy;
-                float wave = sin(input.uv.y * 28.0 - _Time.y * 4.8 + input.uv.x * 8.0);
-                float2 delta = texel * (5.0 + 2.0 * wave);
-                half left = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv - float2(delta.x, 0)).a;
-                half right = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv + float2(delta.x, 0)).a;
-                half below = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv - float2(0, delta.y)).a;
-                half above = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv + float2(0, delta.y)).a;
-                half outer = max(max(left, right), max(below, above));
-                half inner = min(min(left, right), min(below, above));
-                half band = _AuraStrength * (0.42 + 0.32 * wave);
-                half3 aura = lerp(half3(0.15, 0.50, 0.92), half3(0.56, 0.87, 1.0), (wave + 1.0) * 0.5);
-                half glowAlpha = outer * band * input.color.a * (1.0 - color.a);
-                half alpha = color.a + glowAlpha;
-                half3 body = lerp(color.rgb, aura, (1.0 - inner) * band * 0.45);
-                return half4((body * color.a + aura * glowAlpha) / max(alpha, 0.001), alpha);
+                half4 baseSample = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+                half3 body = saturate(baseSample.rgb * input.color.rgb * _Brightness + 0.08 * (_Brightness - 1.0));
+                if (_AuraStrength <= 0.001) return half4(body, baseSample.a * input.color.a);
+
+                float age = _Time.y - _AuraBurstAt;
+                half burst = step(0.0, age) * (1.0 - smoothstep(0.05, 0.32, age));
+                float2 width = _MainTex_TexelSize.xy * _AuraWidth;
+                half inner = smoothstep(0.04, 0.85, SampleAura(input.uv, width * (0.62 + burst * 0.28)));
+                half outer = smoothstep(0.03, 0.9, SampleAura(input.uv, width * (1.0 + burst * 0.72)));
+                half intensity = saturate(_AuraStrength * (1.0 + burst * 0.65)) * _AuraColor.a;
+                half coreAlpha = inner * intensity;
+                half rimAlpha = max(0.0, outer - inner) * intensity * (0.72 + 0.28 * burst);
+                half3 coreColor = lerp(_AuraColor.rgb, half3(1.0, 0.96, 1.0), 0.52 + 0.4 * burst);
+                half3 rimColor = lerp(_AuraColor.rgb, half3(0.5, 0.25, 0.88), 0.28);
+                half outside = 1.0 - baseSample.a;
+                half alpha = baseSample.a + (coreAlpha + rimAlpha) * outside;
+                half3 color = body * baseSample.a + (coreColor * coreAlpha + rimColor * rimAlpha) * outside;
+                return half4(color / max(alpha, 0.001), alpha * input.color.a);
             }
             ENDHLSL
         }

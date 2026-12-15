@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using UnityEngine.Serialization;
+using ProjectLx.PlayerRuntime;
 
 //프로젝트에서 스킬데이터 SO를 만들수 있도록 설정
 public enum SkillAnimationType
@@ -98,7 +99,7 @@ public abstract class SkillData : ScriptableObject
     {
         if (p == null) yield break;
         SkillAudioSession session = p.Skill != null ? p.Skill.GetAudioSession(this) : null;
-        session?.BeginCast();
+        PlayCastSound(p, session);
         yield return WaitForWindup(p);
         if (p == null) yield break;
         session?.EndWindup();
@@ -106,6 +107,11 @@ public abstract class SkillData : ScriptableObject
         session?.EndActive();
         if (p == null) yield break;
         yield return WaitForRecovery(p);
+    }
+
+    protected virtual void PlayCastSound(PlayerActor p, SkillAudioSession session)
+    {
+        session?.BeginCast();
     }
 
     // Playback state stays on the player; SOs only supply cue settings.

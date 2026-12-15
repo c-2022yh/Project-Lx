@@ -11,10 +11,14 @@ public abstract class AttackSkillData : SkillData
     //넉백 방향 설정
     public Vector2 knockbackDirection = new Vector2(1f, 0f);
 
+    protected virtual bool GuaranteesCriticalHit => false;
+
     //현재 시전자의 스탯 + 스킬 고유 설정으로 DamageInfo 생성
     protected DamageInfo CreateDamageInfo(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
-        DamageInfo damage = p.ClassSkills.AttachSkillHit(this, DamageInfo.Create(p.Stats.Offense, damageSpec, p.gameObject));
+        DamageInfo damage = DamageInfo.Create(p.Stats.Offense, damageSpec, p.gameObject,
+            guaranteedCritical: GuaranteesCriticalHit);
+        damage = p.ClassSkills.AttachSkillHit(this, damage);
         return AttachImpactAudio(p, damage);
     }
 

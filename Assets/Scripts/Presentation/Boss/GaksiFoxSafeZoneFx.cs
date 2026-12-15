@@ -1,20 +1,20 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 internal sealed class GaksiFoxSafeZoneFx : MonoBehaviour
 {
     private const int BladesPerVolley = 6;
     private const float VolleyInterval = 0.052f;
-    private const float BladeLifetime = 0.21f;
 
     private static readonly int Dome = Shader.PropertyToID("_Dome");
-    private static readonly int Mode = Shader.PropertyToID("_Mode");
     private static readonly int Progress = Shader.PropertyToID("_Progress");
     private static Material material;
     private Vector2 center;
     private float radius;
     private SpriteRenderer barrier;
     private MaterialPropertyBlock barrierProperties;
+    public bool BarrageActive { get; private set; }
 
     public static GaksiFoxSafeZoneFx Create(Vector2 floorCenter, float radius)
     {
@@ -24,7 +24,8 @@ internal sealed class GaksiFoxSafeZoneFx : MonoBehaviour
         effect.radius = radius;
         effect.barrier = effect.CreateRenderer("Blue Dome", BossFxArt.White,
             floorCenter + Vector2.up * radius * 0.5f, new Vector2(radius * 2f, radius), 30);
-        effect.barrierProperties = effect.Properties(0f);
+        effect.barrierProperties = new MaterialPropertyBlock();
+        effect.barrierProperties.SetVector(Dome, new Vector4(floorCenter.x, floorCenter.y, radius, 0f));
         effect.SetProgress(0f);
         return effect;
     }
@@ -41,15 +42,29 @@ internal sealed class GaksiFoxSafeZoneFx : MonoBehaviour
         barrier.SetPropertyBlock(barrierProperties);
     }
 
-    public float PlayBarrage(Bounds arena, int bladeCount, float bladeThickness)
+    public void PlayBarrage(Bounds arena, GameObject prefab, int count, float scale, float minimumLifetime,
+        SoundCue volleySound, Transform soundOwner)
     {
-        float duration = ((bladeCount - 1) / BladesPerVolley) * VolleyInterval + BladeLifetime;
         SetProgress(1f);
-        StartCoroutine(Barrage(arena, bladeCount, bladeThickness, duration));
-        return duration;
+        float lifetime = minimumLifetime;
+        foreach (Animator animator in prefab.GetComponentsInChildren<Animator>(true))
+        {
+            if (animator.runtimeAnimatorController == null) continue;
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+                lifetime = Mathf.Max(lifetime, clip.length / Mathf.Max(0.01f, animator.speed));
+        }
+        foreach (ParticleSystem particles in prefab.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = particles.main;
+            lifetime = Mathf.Max(lifetime, (main.startDelay.constantMax + main.duration + main.startLifetime.constantMax) /
+                Mathf.Max(0.01f, main.simulationSpeed));
+        }
+        BarrageActive = true;
+        StartCoroutine(Barrage(arena, prefab, count, scale, lifetime, volleySound, soundOwner));
     }
 
-    private IEnumerator Barrage(Bounds arena, int total, float thickness, float duration)
+    private IEnumerator Barrage(Bounds arena, GameObject prefab, int total, float scale, float lifetime,
+        SoundCue volleySound, Transform soundOwner)
     {
         Rect coverage = Rect.MinMaxRect(arena.min.x, arena.min.y, arena.max.x, arena.max.y);
         Camera camera = Camera.main;
@@ -63,40 +78,45 @@ internal sealed class GaksiFoxSafeZoneFx : MonoBehaviour
                 Mathf.Max(coverage.yMax, at.y + halfHeight));
         }
 
-        float length = coverage.size.magnitude * 1.16f;
-        var strokes = new SpriteRenderer[total];
-        var properties = Properties(1f);
-        float elapsed = 0f;
-        int spawned = 0;
-        while (elapsed < duration || spawned < total)
+        var points = new Vector2[total];
+        float phase = Random.value;
+        for (int i = 0; i < points.Length; i++)
         {
-            while (spawned < total && elapsed >= spawned / BladesPerVolley * VolleyInterval)
-            {
-                int volley = spawned / BladesPerVolley;
-                int index = spawned % BladesPerVolley;
-                Vector2 at = index == 0 ? center + Vector2.up * (radius * Random.Range(0.18f, 0.78f))
-                    : new Vector2(Random.Range(coverage.xMin, coverage.xMax), Random.Range(coverage.yMin, coverage.yMax));
-                float angle = (volley + index) % 2 == 0 ? Random.Range(18f, 63f) : Random.Range(-63f, -18f);
-                var stroke = CreateRenderer("Barrage Fan Cut", BossFxArt.White, at,
-                    new Vector2(length * Random.Range(0.82f, 1.12f), thickness * Random.Range(0.8f, 1.2f)), 27 + index % 2);
-                stroke.transform.rotation = Quaternion.Euler(0f, 0f, angle);
-                stroke.color = index == 0 ? new Color(1f, 0.57f, 0.57f) : new Color(1f, 0.32f, 0.43f, 0.88f);
-                strokes[spawned++] = stroke;
-            }
-
-            for (int i = 0; i < spawned; i++)
-            {
-                var stroke = strokes[i];
-                if (!stroke.enabled) continue;
-                float progress = (elapsed - i / BladesPerVolley * VolleyInterval) / BladeLifetime;
-                stroke.enabled = progress < 1f;
-                properties.SetFloat(Progress, Mathf.Clamp01(progress));
-                stroke.SetPropertyBlock(properties);
-            }
-
-            yield return null;
-            elapsed += Time.deltaTime;
+            float u = Mathf.Repeat(phase + i * 0.618f, 1f);
+            float v = (i + Random.Range(0.1f, 0.9f)) / points.Length;
+            points[i] = new Vector2(Mathf.Lerp(coverage.xMin, coverage.xMax, u), Mathf.Lerp(coverage.yMin, coverage.yMax, v));
         }
+        int effectsLayer = SortingLayer.NameToID("Effects");
+        var interval = new WaitForSeconds(VolleyInterval);
+        for (int remaining = total; remaining > 0;)
+        {
+            int count = Mathf.Min(BladesPerVolley, remaining);
+            for (int i = 0; i < count; i++)
+            {
+                int pick = Random.Range(0, remaining);
+                Vector2 at = points[pick];
+                points[pick] = points[--remaining];
+                if (i == 0) GameAudio.Play(volleySound, at, soundOwner);
+                var rotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+                GameObject effect = Instantiate(prefab, at, rotation, transform);
+                effect.transform.localScale *= scale * Random.Range(0.8f, 1.25f);
+                foreach (Renderer renderer in effect.GetComponentsInChildren<Renderer>(true))
+                {
+                    renderer.sortingLayerID = effectsLayer;
+                    renderer.sortingOrder = 27;
+                }
+                foreach (SortingGroup group in effect.GetComponentsInChildren<SortingGroup>(true))
+                {
+                    group.sortingLayerID = effectsLayer;
+                    group.sortingOrder = 27;
+                }
+                Destroy(effect, lifetime);
+            }
+            if (remaining > 0) yield return interval;
+        }
+
+        yield return new WaitForSeconds(lifetime);
+        BarrageActive = false;
     }
 
     private SpriteRenderer CreateRenderer(string label, Sprite sprite, Vector2 position, Vector2 size, int sortingOrder)
@@ -113,18 +133,11 @@ internal sealed class GaksiFoxSafeZoneFx : MonoBehaviour
         {
             var shader = Resources.Load<Shader>("Presentation/Boss/GaksiFoxSafeZoneEdge");
             if (shader != null)
-                material = new Material(shader) { name = "Gaksi Fox Dome and Barrage", hideFlags = HideFlags.DontSave };
+                material = new Material(shader) { name = "Gaksi Fox Dome", hideFlags = HideFlags.DontSave };
         }
         renderer.sharedMaterial = material;
         renderer.enabled = material != null;
         return renderer;
     }
 
-    private MaterialPropertyBlock Properties(float mode)
-    {
-        var properties = new MaterialPropertyBlock();
-        properties.SetVector(Dome, new Vector4(center.x, center.y, radius, 0f));
-        properties.SetFloat(Mode, mode);
-        return properties;
-    }
 }

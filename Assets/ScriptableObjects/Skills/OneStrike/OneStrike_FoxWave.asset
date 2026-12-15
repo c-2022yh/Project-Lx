@@ -20,7 +20,7 @@ MonoBehaviour:
   audio:
     castSound:
       channel: 0
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 3a8fee5bd6e6eda449c5c72e7c30691a, type: 3}
       clips: []
       volume: 1
       minimumInterval: 0.05
@@ -126,6 +126,7 @@ MonoBehaviour:
   shotCount: 1
   shotInterval: 0.07
   spawnOffset: {x: 1, y: 0}
+  shotSpawnOffsets: []
   projectileSpeed: 10
   maxDistance: 20
   rotationSpeed: 0

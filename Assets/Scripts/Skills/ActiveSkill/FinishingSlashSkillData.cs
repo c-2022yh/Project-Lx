@@ -64,6 +64,7 @@ public sealed class FinishingSlashSkillData : SlashSkillData
     internal float BurstFadeDuration => Mathf.Max(0.01f, burstFadeDuration);
     internal bool DrawBurstSparksInFront => drawBurstSparksInFront;
     internal int BurstSparkSortingOffset => Mathf.Max(2, burstSparkSortingOffset);
+    protected override bool GuaranteesCriticalHit => true;
     protected override bool ShowOriginalSlashEffects => !hideOriginalSlashEffects;
     protected override bool ShowStarlightPreparation => ShowOriginalSlashEffects && !enableSwordCharge;
 

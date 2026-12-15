@@ -39,7 +39,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     };
     [SerializeField] private AttackDamageSpec dashDamage = new()
     {
-        damageType = DamageType.Physical, damageMultiplier = 1.25f
+        damageType = DamageType.Physical, damageMultiplier = 1.25f, canBeParried = true
     };
     [SerializeField] private AttackDamageSpec castDamage = new()
     {

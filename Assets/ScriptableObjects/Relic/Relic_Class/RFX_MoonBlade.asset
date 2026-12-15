@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MoonSwordRelicEffect
   slotA: {fileID: 11400000, guid: 3a5ab567ab6580e4f9037a70163c7265, type: 2}
   slotS: {fileID: 11400000, guid: 71745c386ca7697419fafe83c0b55f3b, type: 2}
-  slotD: {fileID: 0}
+  slotD: {fileID: 11400000, guid: 401216e17c71cb24f8ea92cee54f8709, type: 2}
   slotF: {fileID: 0}
-  twilight: {fileID: 11400000, guid: 78db5ed177d702b4692ac04d85efbf47, type: 2}
+  hitBurstPrefab: {fileID: 2443854284648309730, guid: 2e0d12e89b06a2948a0425c397da8483, type: 3}
   thunder: {fileID: 11400000, guid: 5a760d9be9d666c42b9ea41df7f302ba, type: 2}
   darkShadow: {fileID: 11400000, guid: 0ba304b785459824bb020ee793ac29f8, type: 2}
   darkMoonBonusDamage:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 0.5
+    damageMultiplier: 0.25
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0

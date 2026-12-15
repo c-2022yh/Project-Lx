@@ -20,7 +20,7 @@ MonoBehaviour:
   audio:
     castSound:
       channel: 0
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 3a8fee5bd6e6eda449c5c72e7c30691a, type: 3}
       clips: []
       volume: 1
       minimumInterval: 0.05
@@ -103,7 +103,7 @@ MonoBehaviour:
       maxDistance: 15
       useFallback: 0
       fallbackSound: 5
-  cooldownTime: 12
+  cooldownTime: 13
   energyCost: 5
   allowUseInAir: 1
   stopHorizontalMovementOnStart: 1
@@ -116,7 +116,7 @@ MonoBehaviour:
   damageSpec:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 7
+    damageMultiplier: 5
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
