@@ -52,6 +52,14 @@ public sealed class PlayerClassState
     private bool fillOnSelection, fillOnRetry, pendingFill;
     private bool showFullEnergyEffects;
     private bool mirageEnabled;
+    internal MoonSwordRelicEffect.Runtime MoonSword { get; private set; }
+    public RelicData MoonOrbDesign => MoonSword?.OrbDesign;
+    public Color? MoonOrbColor => MoonSword?.OrbColor;
+    public event Action MoonPhaseChanged;
+
+    internal void SetMoonSword(MoonSwordRelicEffect.Runtime runtime) => MoonSword = runtime;
+
+    internal void NotifyMoonPhaseChanged() => MoonPhaseChanged?.Invoke();
     public MirageStackBuff MirageBuff { get; }
     public bool IsLocked => source != null;
     public bool IsFullEnergyPresentationActive => showFullEnergyEffects && player.isActiveAndEnabled
@@ -66,15 +74,16 @@ public sealed class PlayerClassState
 
     public bool Bind(object owner, IReadOnlyList<ClassSkillRule> entries, ClassEnergyReward basic,
         float regenerationPerSecond = 0f, bool fillOnSelection = false, bool fillOnRetry = false,
-        bool showFullEnergyEffects = false, float? mirageAttackIncreasePerStack = null)
+        bool showFullEnergyEffects = false, float? mirageAttackIncreasePerStack = null, bool allowEmptyDF = false)
     {
-        if (owner == null || IsLocked || entries == null || (entries.Count != 4 && entries.Count != 5)) return false;
+        if (owner == null || IsLocked || entries == null) return false;
         var unique = new HashSet<SkillData>();
         var slots = new HashSet<int>();
         foreach (ClassSkillRule entry in entries)
             if (entry == null || entry.Skill == null || !unique.Add(entry.Skill) || !slots.Add(entry.Slot)
                 || (entry.Slot != 1 && entry.Slot != 2 && entry.Slot != 3 && entry.Slot != 4 && entry.Slot != PlayerActions.FifthSkillSlot)) return false;
-        for (int slot = 1; slot <= 4; slot++) if (!slots.Contains(slot)) return false;
+        int lastRequiredSlot = allowEmptyDF ? 2 : 4;
+        for (int slot = 1; slot <= lastRequiredSlot; slot++) if (!slots.Contains(slot)) return false;
         foreach (ClassSkillRule entry in entries) rules.Add(entry.Skill, entry);
         source = owner;
         basicReward = basic;

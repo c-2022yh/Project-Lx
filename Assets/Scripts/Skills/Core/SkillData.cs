@@ -24,6 +24,8 @@ public abstract class SkillData : ScriptableObject
     public string skillName;
     public Sprite icon;
 
+    public virtual Sprite GetIcon(global::ProjectLx.PlayerRuntime.PlayerActor player = null) => icon;
+
     [TextArea(2, 4)]
     public string description;
 

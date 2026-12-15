@@ -108,12 +108,32 @@ public class PlayerRelicManager : MonoBehaviour
 
     //장착 조건과 신체 최대 5코스트·5개 제한을 검사하고 실패 이유 반환
     public bool CanEquipRelic(RelicData relic, out string reason)
+        => CanEquipRelic(relic, acquiring: false, out reason);
+
+    internal bool CanAcquireAndEquipSupportRelic(RelicData relic, out string reason)
+    {
+        if (relic == null || relic.Category != RelicCategory.Body || relic.IsClassRelic || string.IsNullOrWhiteSpace(relic.RelicId))
+        {
+            reason = "Relic ID가 있는 보조 유물만 선택할 수 있습니다.";
+            return false;
+        }
+
+        if (RunState.Current.IsOwned(relic.RelicId) || ownedRelics.Exists(owned => owned != null && owned.RelicId == relic.RelicId))
+        {
+            reason = "이미 획득한 유물입니다.";
+            return false;
+        }
+
+        return CanEquipRelic(relic, acquiring: true, out reason);
+    }
+
+    private bool CanEquipRelic(RelicData relic, bool acquiring, out string reason)
     {
         reason = null;
         if (relic == null) reason = "유물이 없습니다.";
         else if (player == null) reason = "Player가 없습니다.";
         else if (isChangingRelic || isDestroying) reason = "유물 변경 처리 중입니다.";
-        else if (!HasRelic(relic)) reason = "보유하지 않은 유물입니다.";
+        else if (!acquiring && !HasRelic(relic)) reason = "보유하지 않은 유물입니다.";
         else if (IsRelicEquipped(relic)) reason = "이미 장착한 유물입니다.";
         else if (!CanChangeEquipment()) reason = "행동을 마친 뒤 유물을 변경할 수 있습니다.";
         else if (relic.IsClassRelic && HasEquippedClassRelic()) reason = "클래스 유물은 교체할 수 없습니다.";
@@ -149,8 +169,16 @@ public class PlayerRelicManager : MonoBehaviour
 
     //유물 장착. 검·보주는 기존 유물과 교체하며 새 효과 적용 실패 시 이전 장착 복구 시도
     public bool EquipRelic(RelicData relic)
+        => EquipRelic(relic, acquiringSupport: false);
+
+    internal bool AcquireAndEquipSupportRelic(RelicData relic)
+        => EquipRelic(relic, acquiringSupport: true);
+
+    private bool EquipRelic(RelicData relic, bool acquiringSupport)
     {
-        if (!CanEquipRelic(relic, out string reason))
+        string reason;
+        bool canEquip = acquiringSupport ? CanAcquireAndEquipSupportRelic(relic, out reason) : CanEquipRelic(relic, out reason);
+        if (!canEquip)
         {
             Debug.LogWarning($"[PlayerRelicManager] {reason}");
             return false;
@@ -200,6 +228,7 @@ public class PlayerRelicManager : MonoBehaviour
 
             runtimesByRelic.Add(relic, newRuntimes);
             equippedRelics.Add(relic);
+            if (acquiringSupport) ownedRelics.Add(relic);
             success = true;
         }
         finally

@@ -28,14 +28,16 @@ public partial class OrbHUD
     {
         if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) || !playerEnergy.HasOrb) return 0f;
         // A full Crescent gauge completes a crescent, never a filled disc.
-        float capacity = activeStyle != null && activeStyle.gaugeMode != OrbHUDGaugeMode.Crescent
+        float capacity = !UsesMoonPhase && activeStyle != null && activeStyle.gaugeMode != OrbHUDGaugeMode.Crescent
             && activeStyle.displayEnergyCapacity > 0f ? activeStyle.displayEnergyCapacity : playerEnergy.MaxEnergy;
         return capacity > 0f ? Mathf.Clamp01(playerEnergy.CurrentEnergy / capacity) : 0f;
     }
 
     private bool IsChargeBurstReady()
     {
-        return global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy) && activeStyle != null
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerEnergy)) return false;
+        if (UsesMoonPhase) return playerEnergy.HasOrb && playerEnergy.IsFull;
+        return activeStyle != null
             && OrbHUDAnimation.IsChargeReady(playerEnergy.HasOrb,
                 activeStyle.gaugeMode == OrbHUDGaugeMode.Crescent,
                 playerEnergy.CurrentEnergy, activeStyle.fullChargeEyeEnergy);

@@ -126,15 +126,17 @@ public class AttackEffectHitbox : MonoBehaviour
         GameObject normalEffect, GameObject criticalEffect, Action<IDamageable, DamageInfo> callback,
         Action<Vector2, Vector2, bool> damageApplied, Vector2 visualDirection)
     {
-        EnemyHealth enemyHealth = null;
-        if (damageApplied != null) enemyHealth = target is Enemy enemy ? enemy.Health : target as EnemyHealth;
+        EnemyHealth enemyHealth = target is Enemy enemy ? enemy.Health : target as EnemyHealth;
         float previousHp = enemyHealth != null ? enemyHealth.CurrentHp : 0f;
         target.TakeDamage(damage, new Vector2(direction, 0f));
-        if (enemyHealth != null && enemyHealth.CurrentHp < previousHp)
-            damageApplied?.Invoke(hitPoint, visualDirection, damage.isCritical);
-        CombatFeedback.OnPlayerHit(target, direction, damage.isCritical);
-        GameObject effect = damage.isCritical ? criticalEffect : normalEffect;
-        if (effect != null) Instantiate(effect, hitPoint, Quaternion.identity);
+        if (enemyHealth == null || !enemyHealth.SuppressHitReaction || enemyHealth.IsDead)
+        {
+            if (enemyHealth != null && enemyHealth.CurrentHp < previousHp)
+                damageApplied?.Invoke(hitPoint, visualDirection, damage.isCritical);
+            CombatFeedback.OnPlayerHit(target, direction, damage.isCritical);
+            GameObject effect = damage.isCritical ? criticalEffect : normalEffect;
+            if (effect != null) Instantiate(effect, hitPoint, Quaternion.identity);
+        }
         callback?.Invoke(target, damage);
     }
 }

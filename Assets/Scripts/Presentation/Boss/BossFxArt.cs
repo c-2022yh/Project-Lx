@@ -21,6 +21,9 @@ public static class BossFxArt
     private const string UnlitMaterialPath = "Presentation/M_VfxSprite";
 
     private static Sprite softDot, ring, rays, beam, upFade, fadeLine, bandV, softRect, diamond, ink, white;
+    private static Sprite mistRibbon;
+    private static Sprite straightCut;
+    private static Sprite lowFanWave;
     private static Material unlit;
 
     private delegate float Pixel(float u, float v);   // u, v: -1 ~ 1
@@ -74,6 +77,38 @@ public static class BossFxArt
         float y = Mathf.Clamp01(1f - Mathf.Abs(v));
         return x * y * y;
     });
+
+    public static Sprite MistRibbon => mistRibbon != null ? mistRibbon :
+        mistRibbon = Make("BossFx_MistRibbon", 128, 128, new Vector2(0.5f, 0.5f), (u, v) =>
+        {
+            float taper = Mathf.Pow(Mathf.Clamp01(1f - u * u), 1.35f);
+            float curve = 0.44f * Mathf.Sin(u * 2.6f) - 0.12f * Mathf.Sin(u * 6f);
+            float trail = (v - curve) / Mathf.Lerp(0.04f, 0.17f, taper);
+            float veil = (v - curve + 0.14f) / 0.25f;
+            return taper * (0.74f * Mathf.Exp(-trail * trail) + 0.31f * Mathf.Exp(-veil * veil))
+                * Mathf.Lerp(0.6f, 1f, Mathf.PerlinNoise(u * 4.7f + 8f, v * 6.2f + 8f));
+        });
+
+    public static Sprite StraightCut => straightCut != null ? straightCut :
+        straightCut = Make("BossFx_StraightCut", 128, 128, new Vector2(0.5f, 0.5f), (u, v) =>
+        {
+            float taper = Mathf.Clamp01(1f - u * u);
+            float blade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.025f, 0.105f, Mathf.Abs(v) / Mathf.Max(0.1f, taper)));
+            float glow = Mathf.Exp(-v * v * 48f) * 0.35f;
+            return taper * Mathf.Max(blade, glow);
+        });
+
+    public static Sprite LowFanWave => lowFanWave != null ? lowFanWave :
+        lowFanWave = Make("BossFx_LowFanWave", 192, 96, new Vector2(0.5f, 0.5f), (u, v) =>
+        {
+            float t = (u + 1f) * 0.5f;
+            float swell = Mathf.Pow(Mathf.Clamp01(1f - u * u), 0.65f);
+            float center = -0.38f + 0.78f * t * t;
+            float thickness = 0.47f * swell;
+            float distance = Mathf.Abs(v - center) - thickness;
+            return (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.035f, 0.055f, distance))) *
+                Mathf.InverseLerp(0f, 0.12f, t) * Mathf.InverseLerp(1f, 0.94f, t);
+        });
 
     public static Sprite Diamond => diamond != null ? diamond : diamond = Make("BossFx_Diamond", 64, 64, new Vector2(0.5f, 0.5f), (u, v) =>
         Mathf.Clamp01((0.92f - (Mathf.Abs(u) + Mathf.Abs(v))) * 24f));

@@ -15,6 +15,8 @@ public class RelicSelectionPanelUI : MonoBehaviour
 
     /// <summary>유물 선택창이 떠 있는지. 떠 있는 동안 플레이어 조작과 다른 창 단축키를 막는다.</summary>
     public static bool IsOpen => openPanel != null;
+    private static int lastClosedFrame = -1;
+    public static bool BlocksInput => IsOpen || Time.frameCount == lastClosedFrame;
 
     private int selectedIndex;
     private float openedAt;
@@ -30,6 +32,8 @@ public class RelicSelectionPanelUI : MonoBehaviour
     private readonly List<RelicData> displayedRelics = new();
     private bool isSelectionOpen;
     private bool isSelecting;
+    private PlayerRelicManager selectionManager;
+    private System.Action onSupportAwarded;
 
     public event System.Action OnSelectionClosed;
 
@@ -45,18 +49,22 @@ public class RelicSelectionPanelUI : MonoBehaviour
     //미보유 유물 중 최대 3개를 제시. 후보가 없거나 카드 연결이 부족하면 열지 않음
     public bool OpenSelection(RelicData[] relicPool)
     {
-        if (isSelectionOpen || isSelecting)
+        if (relicManager == null) relicManager = FindFirstObjectByType<PlayerRelicManager>();
+        return OpenSelection(relicPool, relicManager, null);
+    }
+
+    internal bool OpenSupportSelection(RelicData[] relicPool, PlayerRelicManager manager, System.Action onAwarded)
+        => OpenSelection(relicPool, manager, onAwarded);
+
+    private bool OpenSelection(RelicData[] relicPool, PlayerRelicManager manager, System.Action onAwarded)
+    {
+        if (IsOpen || isSelectionOpen || isSelecting)
         {
             Debug.LogWarning("[RelicSelectionPanelUI] 이미 선택창을 사용 중입니다.", this);
             return false;
         }
 
-        if (relicManager == null)
-        {
-            relicManager = FindFirstObjectByType<PlayerRelicManager>();
-        }
-
-        if (relicManager == null)
+        if (manager == null)
         {
             Debug.LogWarning("[RelicSelectionPanelUI] 활성 플레이어의 PlayerRelicManager를 찾지 못했습니다. References를 연결해 주세요.", this);
             return false;
@@ -68,7 +76,7 @@ public class RelicSelectionPanelUI : MonoBehaviour
             return false;
         }
 
-        List<RelicData> validPool = CreateValidPool(relicPool);
+        List<RelicData> validPool = CreateValidPool(relicPool, manager, onAwarded != null);
         int choiceCount = Mathf.Min(ChoiceCount, validPool.Count);
 
         if (choiceCount == 0)
@@ -100,6 +108,8 @@ public class RelicSelectionPanelUI : MonoBehaviour
             return false;
         }
 
+        selectionManager = manager;
+        onSupportAwarded = onAwarded;
         RelicSelectionStyle.Apply(transform);
         ShowRandomRelics(validPool);
         isSelectionOpen = true;
@@ -109,16 +119,21 @@ public class RelicSelectionPanelUI : MonoBehaviour
     }
 
     //빈 데이터, 중복 데이터, 이미 보유한 유물을 선택 후보에서 제외
-    private List<RelicData> CreateValidPool(RelicData[] relicArray)
+    private static List<RelicData> CreateValidPool(RelicData[] relicArray, PlayerRelicManager manager, bool supportChoice)
     {
         List<RelicData> pool = new();
         if (relicArray == null) return pool;
 
+        HashSet<string> supportIds = supportChoice ? new HashSet<string>() : null;
         foreach (RelicData relic in relicArray)
         {
             if (relic == null) continue;
-            if (relicManager.HasRelic(relic)) continue;
-            if (!pool.Contains(relic)) pool.Add(relic);
+            if (supportChoice)
+            {
+                if (manager.CanAcquireAndEquipSupportRelic(relic, out _) && supportIds.Add(relic.RelicId))
+                    pool.Add(relic);
+            }
+            else if (!manager.HasRelic(relic) && !pool.Contains(relic)) pool.Add(relic);
         }
 
         return pool;
@@ -152,14 +167,16 @@ public class RelicSelectionPanelUI : MonoBehaviour
     private void HandleRelicSelected(RelicData selectedRelic)
     {
         if (!isSelectionOpen || isSelecting) return;
-        if (selectedRelic == null || relicManager == null) return;
+        if (selectedRelic == null || selectionManager == null) return;
         if (!displayedRelics.Contains(selectedRelic)) return;
 
         isSelecting = true;
 
         try
         {
-            bool acquired = relicManager.AcquireRelic(selectedRelic);
+            bool acquired = onSupportAwarded != null
+                ? selectionManager.AcquireAndEquipSupportRelic(selectedRelic)
+                : selectionManager.AcquireRelic(selectedRelic);
 
             if (!acquired)
             {
@@ -167,6 +184,7 @@ public class RelicSelectionPanelUI : MonoBehaviour
                 return;
             }
 
+            onSupportAwarded?.Invoke();
             CloseSelection();
         }
         finally
@@ -191,7 +209,10 @@ public class RelicSelectionPanelUI : MonoBehaviour
     private void EndSelection()
     {
         bool wasOpen = isSelectionOpen;
+        if (wasOpen) lastClosedFrame = Time.frameCount;
         isSelectionOpen = false;
+        selectionManager = null;
+        onSupportAwarded = null;
         displayedRelics.Clear();
         EndKeyboardSelection();
         if (wasOpen) OnSelectionClosed?.Invoke();
@@ -236,6 +257,12 @@ public class RelicSelectionPanelUI : MonoBehaviour
 
         Keyboard kb = Keyboard.current;
         if (kb == null || displayedRelics.Count == 0) return;
+
+        if (onSupportAwarded != null && kb.escapeKey.wasPressedThisFrame)
+        {
+            CloseSelection();
+            return;
+        }
 
         if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Select(selectedIndex - 1);
         if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Select(selectedIndex + 1);

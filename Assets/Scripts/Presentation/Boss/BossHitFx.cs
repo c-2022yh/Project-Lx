@@ -19,6 +19,11 @@ public class BossHitFx : MonoBehaviour
 
     private void Start()
     {
+        if (TryGetComponent<GaksiFoxBossController>(out _))
+        {
+            enabled = false;
+            return;
+        }
         health = GetComponent<EnemyHealth>();
         body = GetComponent<SpriteRenderer>();
         if (health == null) { enabled = false; return; }

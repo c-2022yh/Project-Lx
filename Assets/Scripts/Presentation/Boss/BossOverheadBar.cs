@@ -17,6 +17,7 @@ public class BossOverheadBar : MonoBehaviour
     private const float Width = 3.6f;          // 월드 단위
     private const float Height = 0.13f;
     private const float AboveHead = 0.7f;      // 콜라이더 위에서 이만큼 위
+    private const float GaksiFoxAboveHead = 1.55f;
     private const float PixelsPerUnit = 100f;  // 캔버스 1 = 0.01 월드
     private const float FadeSeconds = 0.35f;
     private const float LagDelay = 0.45f;
@@ -36,6 +37,7 @@ public class BossOverheadBar : MonoBehaviour
     private float ratioAtSplit = -1f;   // 갈라지는 순간의 비율
     private float lastMainRatio = 1f;
     private float shown, lagShown, lagWaitUntil;
+    private float headClearance;
     private bool visible;
     private bool placed;
     private readonly List<EnemyHealth> parts = new List<EnemyHealth>();
@@ -47,6 +49,7 @@ public class BossOverheadBar : MonoBehaviour
         BossOverheadBar bar = instance;
         bar.boss = target;
         bar.golem = target.GetComponent<GolemBossController>();
+        bar.headClearance = target.TryGetComponent<GaksiFoxBossController>(out _) ? GaksiFoxAboveHead : AboveHead;
         bar.ratioAtSplit = -1f;
         bar.lastMainRatio = Ratio(target);
         bar.shown = bar.lagShown = bar.lastMainRatio;
@@ -113,7 +116,7 @@ public class BossOverheadBar : MonoBehaviour
             if (!found) { b = hb; found = true; }
             else b.Encapsulate(hb);
         }
-        Vector3 target = new Vector3(b.center.x, b.max.y + AboveHead, 0f);
+        Vector3 target = new Vector3(b.center.x, b.max.y + headClearance, 0f);
         transform.position = placed
             ? Vector3.Lerp(transform.position, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 12f))
             : target;

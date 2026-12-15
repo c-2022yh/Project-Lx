@@ -528,7 +528,9 @@ public class BossRoom : MonoBehaviour
         int ground = SortingLayer.NameToID("Ground");
         foreach (GameObject t in targets)
         {
-            if (t.GetComponent<BossHitFx>() == null && t.GetComponent<EnemyHealth>() != null) t.AddComponent<BossHitFx>();   // 피격 번쩍임·돌가루
+            if (!t.TryGetComponent<GaksiFoxBossController>(out _) &&
+                !t.TryGetComponent<BossHitFx>(out _) && t.TryGetComponent<EnemyHealth>(out _))
+                t.AddComponent<BossHitFx>();
             GolemBossController gc = t.GetComponent<GolemBossController>();
             if (gc != null && GolemRockField != null && GolemRockField.GetValue(gc) == null)
                 GolemRockField.SetValue(gc, BossStageFx.RandomFallRock());   // 낙석 공격: 회색 네모 대신 이끼 낀 돌

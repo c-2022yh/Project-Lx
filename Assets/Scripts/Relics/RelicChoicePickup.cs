@@ -6,11 +6,12 @@ public class RelicChest : MonoBehaviour, IInteractable
     public enum RewardMode
     {
         RandomChoice = 0,
-        FixedRelic = 1
+        FixedRelic = 1,
+        SupportChoice = 2
     }
 
     [Header("Reward")]
-    [Tooltip("RandomChoice: 풀에서 최대 3개 중 선택. FixedRelic: 지정한 유물 하나를 바로 획득.")]
+    [Tooltip("RandomChoice: choose a relic. FixedRelic: grant a specific relic. SupportChoice: choose and equip a Body relic.")]
     [SerializeField] private RewardMode rewardMode = RewardMode.RandomChoice;
     [Tooltip("FixedRelic 방식에서 지급할 유물 SO. 자동 장착하지 않고 보유 목록에 추가합니다.")]
     [SerializeField] private RelicData fixedRelic;
@@ -35,13 +36,14 @@ public class RelicChest : MonoBehaviour, IInteractable
     [SerializeField] private SoundCue fixedOpenSound = new SoundCue();
 
     private bool isOpened;
+    private bool isSelectingSupport;
     private global::ProjectLx.PlayerRuntime.PlayerActor nearbyPlayer;
 
     public string InteractionText => "열기";
 
     private void Awake()
     {
-        if (rewardMode == RewardMode.RandomChoice && relicSelectionPanel == null)
+        if (rewardMode != RewardMode.FixedRelic && relicSelectionPanel == null)
         {
             relicSelectionPanel = FindFirstObjectByType<RelicSelectionPanelUI>(FindObjectsInactive.Include);
         }
@@ -60,13 +62,29 @@ public class RelicChest : MonoBehaviour, IInteractable
 
     public void Interact(global::ProjectLx.PlayerRuntime.PlayerActor player)
     {
-        if (!isActiveAndEnabled || isOpened || player == null) return;
+        if (!isActiveAndEnabled || isOpened || isSelectingSupport || player == null) return;
         if (rewardMode == RewardMode.FixedRelic)
         {
             AcquireFixedRelic(player);
             return;
         }
         if (relicSelectionPanel == null) return;
+
+        if (rewardMode == RewardMode.SupportChoice)
+        {
+            PlayerRelicManager manager = player.GetComponent<PlayerRelicManager>();
+            if (manager == null) return;
+            if (!relicSelectionPanel.OpenSupportSelection(relicPool, manager, ClaimSupportReward))
+            {
+                GameAudio.Play(GameSound.UIReject);
+                return;
+            }
+
+            isSelectingSupport = true;
+            relicSelectionPanel.OnSelectionClosed += HandleSelectionClosed;
+            SetSprite(selectingSprite != null ? selectingSprite : closedSprite);
+            return;
+        }
 
         bool opened = relicSelectionPanel.OpenSelection(relicPool);
         if (!opened) return;
@@ -116,10 +134,18 @@ public class RelicChest : MonoBehaviour, IInteractable
         Debug.Log("Relic Chest Reward Acquired : " + fixedRelic.RelicName, this);
     }
 
+    private void ClaimSupportReward()
+    {
+        isOpened = true;
+        FieldObjectState.MarkDone(this);
+        ClearNearbyPlayer();
+    }
+
     private void HandleSelectionClosed()
     {
         relicSelectionPanel.OnSelectionClosed -= HandleSelectionClosed;
-        SetSprite(openedSprite != null ? openedSprite : selectingSprite);
+        isSelectingSupport = false;
+        SetSprite(isOpened ? (openedSprite != null ? openedSprite : selectingSprite) : closedSprite);
     }
 
     private void SetSprite(Sprite sprite)
@@ -147,6 +173,7 @@ public class RelicChest : MonoBehaviour, IInteractable
 
     private void OnDisable()
     {
+        if (isSelectingSupport && relicSelectionPanel != null) relicSelectionPanel.CloseSelection();
         ClearNearbyPlayer();
     }
 

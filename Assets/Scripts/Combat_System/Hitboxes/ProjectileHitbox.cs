@@ -141,7 +141,9 @@ public class ProjectileHitbox : MonoBehaviour
 
         //히트스탑·카메라 흔들림
         CombatFeedback.OnPlayerHit(target, dir, damageInfo.isCritical);
-        if (effect != null) Instantiate(effect, impactPosition, Quaternion.identity);
+        EnemyHealth enemyHealth = target is Enemy enemy ? enemy.Health : target as EnemyHealth;
+        if (effect != null && (enemyHealth == null || !enemyHealth.SuppressHitReaction || enemyHealth.IsDead))
+            Instantiate(effect, impactPosition, Quaternion.identity);
         OnEnemyHit?.Invoke(impactPosition);
 
 
