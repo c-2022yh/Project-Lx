@@ -119,7 +119,7 @@ public class RelicSlotView : MonoBehaviour,
     private bool isDraggingFrom;
 
     public void Bind(IRelicSlotHost slotHost, RelicData relic, RelicSlotArea area,
-                     RelicCategory category, int row, int column)
+                     RelicCategory category, int row, int column, bool showBodyCost = true)
     {
         host = slotHost;
         Relic = relic;
@@ -161,7 +161,7 @@ public class RelicSlotView : MonoBehaviour,
         if (costText != null)
         {
             // 코스트는 신체 유물에만 의미가 있다. 검/보주는 칸이 하나뿐이라 표시하지 않는다.
-            bool showCost = hasRelic && relic.Category == RelicCategory.Body;
+            bool showCost = showBodyCost && hasRelic && relic.Category == RelicCategory.Body;
             costText.enabled = showCost;
             if (showCost) costText.text = RelicLabels.CostDiamonds(relic.Cost);
         }

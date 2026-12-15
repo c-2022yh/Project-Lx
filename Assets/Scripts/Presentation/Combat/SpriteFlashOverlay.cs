@@ -20,6 +20,7 @@ public class SpriteFlashOverlay : MonoBehaviour
         if (overlay == null)
         {
             var go = new GameObject("번쩍");
+            go.layer = gameObject.layer;
             go.AddComponent<FxOverlayMarker>();
             go.transform.SetParent(transform, false);
             overlay = go.AddComponent<SpriteRenderer>();

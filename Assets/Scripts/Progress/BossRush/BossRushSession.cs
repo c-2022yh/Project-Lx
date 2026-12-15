@@ -13,7 +13,7 @@ public sealed class BossRushSession : MonoBehaviour
     private sealed class Stage
     {
         public string sceneName;
-        [Tooltip("Temporary rewards: Body relics only. Provide at least three eligible rewards for non-final stages.")]
+        [Tooltip("Body relics offered in the next stage's preparation room. Provide at least three eligible rewards for non-final stages.")]
         public RelicData[] rewards;
     }
 
@@ -24,6 +24,7 @@ public sealed class BossRushSession : MonoBehaviour
     public static BossRushSession Instance { get; private set; }
     public BossRushProgress Progress { get; private set; }
     public RelicData SelectedClass { get; private set; }
+    public IReadOnlyList<RelicData> SupportRelics => earnedRewards.AsReadOnly();
     public PlayerActor Player { get; private set; }
     public event Action OnChanged;
     private readonly List<RelicData> earnedRewards = new();
@@ -79,12 +80,9 @@ public sealed class BossRushSession : MonoBehaviour
 
     internal bool BindMap(PlayerActor prefab, Transform spawn, BossRushArena nextArena)
     {
-        if (changing || prefab == null || spawn == null || GameSession.HasSlot) return false;
-        if (Progress.Phase == BossRushPhase.Loading)
-        {
-            if (nextArena == null || nextArena.gameObject.scene.name != stages[Progress.StageIndex].sceneName) return false;
-        }
-        else if (Progress.Phase != BossRushPhase.ChoosingClass) return false;
+        if (changing || prefab == null || spawn == null || nextArena == null || arena != null || GameSession.HasSlot
+            || (Progress.Phase != BossRushPhase.ChoosingClass && Progress.Phase != BossRushPhase.Loading)
+            || nextArena.gameObject.scene.name != stages[Progress.StageIndex].sceneName) return false;
         if (prefab.GetComponent<PlayerRelicManager>() != null)
         {
             Debug.LogError("[BossRush] Use a copied player prefab without PlayerRelicManager; this run has a fixed loadout.", prefab);
@@ -94,7 +92,7 @@ public sealed class BossRushSession : MonoBehaviour
         {
             if (FindFirstObjectByType<PlayerActor>() != null)
             {
-                Debug.LogError("[BossRush] Remove scene players and campaign spawners from the dedicated starting map.", this);
+                Debug.LogError("[BossRush] Remove scene players and campaign spawners from the dedicated run map.", this);
                 return false;
             }
             Player = Instantiate(prefab, spawn.position, spawn.rotation);
@@ -133,10 +131,26 @@ public sealed class BossRushSession : MonoBehaviour
         Player.ClearBufferedActionInputs();
     }
 
+    internal bool OpenClassChoices(PlayerActor player)
+    {
+        if (!CanOpenChoices(player, BossRushPhase.ChoosingClass)) return false;
+        List<RelicData> choices = new();
+        foreach (RelicData relic in classes ?? Array.Empty<RelicData>())
+        {
+            if (relic != null && relic.IsClassRelic && !choices.Contains(relic)) choices.Add(relic);
+        }
+        if (choices.Count == 0)
+        {
+            Debug.LogError("[BossRush] Assign at least one class relic to Classes.", this);
+            return false;
+        }
+        return BossRushRewardPanel.Show(choices, player, "클래스 유물 선택", relic => SelectClass(relic, player));
+    }
+
     public bool SelectClass(RelicData relic, PlayerActor player)
     {
         if (SelectedClass != null || changing || loadout == null || Progress.Phase != BossRushPhase.ChoosingClass
-            || player != Player || !CanChangeLoadout() || relic == null
+            || player != Player || !CanChangeLoadout() || relic == null || !relic.IsClassRelic
             || Array.IndexOf(classes ?? Array.Empty<RelicData>(), relic) < 0) return false;
         changing = true;
         try
@@ -146,6 +160,7 @@ public sealed class BossRushSession : MonoBehaviour
             if (Player.Energy != null && !Player.Energy.HasOrb) Player.Energy.AcquireOrb();
             Player.ClassSkills.RefillAfterSelection();
             Progress.ConfirmClass();
+            arena.SetPreparationLocked(false);
             OnChanged?.Invoke();
             return true;
         }
@@ -155,6 +170,14 @@ public sealed class BossRushSession : MonoBehaviour
     private bool CanChangeLoadout() => Player != null && Player.Health != null && !Player.Health.IsDead
         && (Player.Skill == null || !Player.Skill.IsUsingSkill)
         && (Player.ActionState == null || Player.ActionState.isNormal);
+
+    internal bool CanOpenChoices(PlayerActor player, BossRushPhase phase) => player == Player && arena != null
+        && !changing && !respawning && Progress.Phase == phase && CanChangeLoadout()
+        && !BossRushRewardPanel.IsOpen && !SceneFader.IsPlayerControlBlocked;
+
+    internal bool BeginFight(BossRushArena source) => source == arena && !respawning && Player != null
+        && !Player.Health.IsDead && !SceneFader.IsPlayerControlBlocked && !BossRushRewardPanel.IsOpen
+        && Progress.BeginFight();
 
     public bool CanFight(BossRushArena source) => source == arena && !respawning && Player != null
         && !Player.Health.IsDead && Progress.Phase == BossRushPhase.Fighting
@@ -166,17 +189,17 @@ public sealed class BossRushSession : MonoBehaviour
         Player.Health.FullHeal();
         if (Progress.Phase == BossRushPhase.Completed) StopPlayer();
         OnChanged?.Invoke();
-        if (Progress.Phase == BossRushPhase.ChoosingReward) OpenRewards();
     }
 
-    public bool OpenRewards()
+    private RelicData[] PendingRewards => stages[Progress.StageIndex - 1].rewards ?? Array.Empty<RelicData>();
+
+    internal bool OpenRewards(PlayerActor player)
     {
-        if (changing || !CanChangeLoadout() || Progress.Phase != BossRushPhase.ChoosingReward || arena == null
-            || BossRushRewardPanel.IsOpen || SceneFader.IsPlayerControlBlocked) return false;
+        if (!CanOpenChoices(player, BossRushPhase.ChoosingReward)) return false;
         List<RelicData> eligible = new();
-        foreach (RelicData reward in stages[Progress.StageIndex].rewards ?? Array.Empty<RelicData>())
+        foreach (RelicData reward in PendingRewards)
         {
-            if (reward == null || reward.Category != RelicCategory.Body || reward == SelectedClass
+            if (reward == null || reward.Category != RelicCategory.Body || reward.IsClassRelic
                 || earnedRewards.Contains(reward) || eligible.Contains(reward)) continue;
             eligible.Add(reward);
         }
@@ -185,20 +208,21 @@ public sealed class BossRushSession : MonoBehaviour
             Debug.LogError("[BossRush] A non-final stage needs at least three eligible Body rewards. Include enough alternatives for previously earned rewards.", this);
             return false;
         }
-        return BossRushRewardPanel.Show(eligible, Player, SelectReward);
+        return BossRushRewardPanel.Show(eligible, player, "보조 유물 선택", SelectReward, randomThree: true);
     }
 
     private bool SelectReward(RelicData relic)
     {
         if (changing || !CanChangeLoadout() || Progress.Phase != BossRushPhase.ChoosingReward || relic == null
-            || relic.Category != RelicCategory.Body || relic == SelectedClass || earnedRewards.Contains(relic)
-            || Array.IndexOf(stages[Progress.StageIndex].rewards ?? Array.Empty<RelicData>(), relic) < 0) return false;
+            || relic.Category != RelicCategory.Body || relic.IsClassRelic || earnedRewards.Contains(relic)
+            || Array.IndexOf(PendingRewards, relic) < 0) return false;
         changing = true;
         try
         {
             if (!loadout.Apply(relic, Player)) return false;
             earnedRewards.Add(relic);
             Progress.ResolveReward();
+            arena.SetPreparationLocked(false);
             OnChanged?.Invoke();
             return true;
         }
@@ -207,7 +231,7 @@ public sealed class BossRushSession : MonoBehaviour
 
     public bool EnterNextBoss()
     {
-        if (changing || respawning || !CanChangeLoadout() || Progress.Phase != BossRushPhase.Ready
+        if (changing || respawning || !CanChangeLoadout() || Progress.Phase != BossRushPhase.StageCleared
             || SceneFader.IsPlayerControlBlocked || BossRushRewardPanel.IsOpen) return false;
         Stage next = stages[Progress.StageIndex + 1];
         if (!Application.CanStreamedLevelBeLoaded(next.sceneName))
@@ -215,7 +239,7 @@ public sealed class BossRushSession : MonoBehaviour
             Debug.LogError($"[BossRush] Add scene '{next.sceneName}' to the active Build Profile.", this);
             return false;
         }
-        Progress.EnterNextStage();
+        if (!Progress.EnterNextStage()) return false;
         arena = null;
         Time.timeScale = 1f;
         SceneFader.LoadScene(next.sceneName);

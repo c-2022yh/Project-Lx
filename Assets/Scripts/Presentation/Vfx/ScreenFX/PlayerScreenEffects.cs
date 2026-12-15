@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
 //플레이어의 체력과 각성 상태에 맞춰 화면 비네팅과 가장자리 왜곡을 관리하는 스크립트
 [DisallowMultipleComponent]
-[RequireComponent(typeof(global::ProjectLx.PlayerRuntime.IPlayerHealth), typeof(global::ProjectLx.PlayerRuntime.IPlayerAwakening))]
 public sealed class PlayerScreenEffects : MonoBehaviour
 {
     //비네팅 초기 설정을 가져올 프로필
@@ -34,8 +34,18 @@ public sealed class PlayerScreenEffects : MonoBehaviour
     //왜곡 전체 배율이며 0으로 설정하면 왜곡만 해제
     [Range(0f, 1f)] public float distortionScale = 1f;
 
+    [Header("One Strike Full Energy")]
+    [SerializeField, Range(0f, 0.02f)] private float fullEnergyDistortion = 0.008f;
+    [SerializeField] private Color fullEnergyEdgeColor = new Color(1f, 0.20f, 0.12f);
+    [SerializeField, Range(0f, 1f)] private float fullEnergyEdgeOpacity = 0.65f;
+
     //화면 효과를 제어하는 단일 플레이어와 참조 컴포넌트
     private static PlayerScreenEffects owner;
+    private global::ProjectLx.PlayerRuntime.PlayerActor player;
+    private float fullEnergyWeight;
+    private CanvasGroup fullEnergyEdge;
+    private Material fullEnergyEdgeMaterial;
+    private bool edgeShaderMissing;
     private global::ProjectLx.PlayerRuntime.IPlayerHealth health;
     private global::ProjectLx.PlayerRuntime.IPlayerAwakening awakening;
     private PlayerAwakeningVisual awakeningVisual;
@@ -49,6 +59,15 @@ public sealed class PlayerScreenEffects : MonoBehaviour
     //반복해서 사용하는 셰이더 속성 이름을 ID로 보관
     private static readonly int StrengthId = Shader.PropertyToID("_LxScreenEdgeStrength");
     private static readonly int ClockId = Shader.PropertyToID("_LxScreenEffectTime");
+    private static readonly int FullEnergyWeightId = Shader.PropertyToID("_LxFullEnergyEdgeWeight");
+    private static readonly int FlameColorId = Shader.PropertyToID("_FlameColor");
+    private static readonly int OpacityId = Shader.PropertyToID("_Opacity");
+
+    internal static void Ensure(global::ProjectLx.PlayerRuntime.PlayerActor actor)
+    {
+        if (!actor.TryGetComponent<PlayerScreenEffects>(out _))
+            actor.gameObject.AddComponent<PlayerScreenEffects>();
+    }
 
     //플레이 시작 시 이전 실행의 정적 참조와 셰이더 값을 초기화
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -56,6 +75,7 @@ public sealed class PlayerScreenEffects : MonoBehaviour
     {
         owner = null;
         Shader.SetGlobalFloat(StrengthId, 0f);
+        Shader.SetGlobalFloat(FullEnergyWeightId, 0f);
     }
 
     //플레이어 참조와 실행 중 사용할 비네팅 Volume 생성
@@ -64,6 +84,7 @@ public sealed class PlayerScreenEffects : MonoBehaviour
         health = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
         awakening = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
         awakeningVisual = GetComponent<PlayerAwakeningVisual>();
+        player = GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>();
         //플레이어와 함께 유지되고 제거되는 자식 오브젝트 생성
         var holder = new GameObject("Player Screen Vignette (Runtime)");
         holder.transform.SetParent(transform, false);
@@ -90,7 +111,11 @@ public sealed class PlayerScreenEffects : MonoBehaviour
     private void OnEnable()
     {
         //씬 전환 중 중복 생성된 플레이어가 같은 화면 효과를 제어하지 않도록 방지
-        if (owner != null && owner != this) { enabled = false; return; }
+        if ((owner != null && owner != this) || health == null || awakening == null)
+        {
+            enabled = false;
+            return;
+        }
         owner = this;
         health.OnDamaged += OnDamaged;
         health.OnDied += ResetEffects;
@@ -122,6 +147,8 @@ public sealed class PlayerScreenEffects : MonoBehaviour
             Destroy(runtimeProfile);
         }
         if (volume != null) Destroy(volume.gameObject);
+        if (fullEnergyEdge != null) Destroy(fullEnergyEdge.gameObject);
+        if (fullEnergyEdgeMaterial != null) Destroy(fullEnergyEdgeMaterial);
     }
 
     //실제 피해가 발생했을 때 피격 연출 시간 갱신
@@ -133,11 +160,14 @@ public sealed class PlayerScreenEffects : MonoBehaviour
     private void ResetEffects()
     {
         hitRemaining = awakeningTime = distortion = exitStart = exitTime = 0f;
+        fullEnergyWeight = 0f;
+        UpdateFullEnergyEdge(0f);
         wasAwakened = bossBattle = false;
         baseIntensity = normalVignette;
         vignette.intensity.value = normalVignette;
         vignette.color.value = Color.black;
         Shader.SetGlobalFloat(StrengthId, 0f);
+        Shader.SetGlobalFloat(FullEnergyWeightId, 0f);
     }
 
     //플레이어 상태 처리가 끝난 뒤 이번 프레임의 화면 효과 계산
@@ -181,6 +211,13 @@ public sealed class PlayerScreenEffects : MonoBehaviour
         if (health.IsDead) distortion = 0f;
         wasAwakened = empowered;
 
+        bool fullEnergy = player != null && player.ClassSkills.IsFullEnergyPresentationActive;
+        float fullEnergyTransition = fullEnergy ? entryRise : exitDuration;
+        fullEnergyWeight = Mathf.MoveTowards(fullEnergyWeight, fullEnergy ? 1f : 0f,
+            dt / Mathf.Max(0.01f, fullEnergyTransition));
+        bool awakeningEdgeVisible = followsVisual ? awakeningVisual.ShouldShowScreenEdge : awakening.IsAwakened;
+        UpdateFullEnergyEdge(awakeningEdgeVisible ? 0f : fullEnergyWeight);
+
         //살아 있는 플레이어의 현재 체력 비율로 저체력 판정
         bool low = !health.IsDead && health.CurrentHealth / Mathf.Max(1f, health.MaxHealth) <= lowHealthThreshold;
         //겹치는 지속 상태는 강도를 합산하지 않고 가장 강한 값 선택
@@ -200,6 +237,55 @@ public sealed class PlayerScreenEffects : MonoBehaviour
         hitRemaining = Mathf.Max(0f, hitRemaining - dt);
     }
 
+    private void UpdateFullEnergyEdge(float weight)
+    {
+        bool show = weight > 0.001f && fullEnergyEdgeOpacity > 0f;
+        if (show && fullEnergyEdge == null && !edgeShaderMissing) CreateFullEnergyEdge();
+        if (fullEnergyEdge == null) return;
+
+        if (fullEnergyEdge.gameObject.activeSelf != show)
+            fullEnergyEdge.gameObject.SetActive(show);
+        if (!show) return;
+
+        fullEnergyEdge.alpha = weight;
+        fullEnergyEdgeMaterial.SetColor(FlameColorId, fullEnergyEdgeColor);
+        fullEnergyEdgeMaterial.SetFloat(OpacityId, fullEnergyEdgeOpacity);
+    }
+
+    private void CreateFullEnergyEdge()
+    {
+        if (fullEnergyEdgeMaterial == null)
+        {
+            Shader shader = Resources.Load<Shader>(AwakeningEdgeFlame.ShaderPath);
+            if (shader == null || !shader.isSupported)
+            {
+                edgeShaderMissing = true;
+                return;
+            }
+            fullEnergyEdgeMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
+        }
+
+        var overlay = new GameObject("One Strike Full Energy Edge", typeof(RectTransform),
+            typeof(Canvas), typeof(CanvasGroup));
+        Canvas canvas = overlay.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = -10;
+
+        fullEnergyEdge = overlay.GetComponent<CanvasGroup>();
+        fullEnergyEdge.blocksRaycasts = false;
+        fullEnergyEdge.interactable = false;
+
+        var glow = new GameObject("Edge Flame", typeof(RectTransform), typeof(RawImage));
+        RawImage image = glow.GetComponent<RawImage>();
+        RectTransform rect = image.rectTransform;
+        rect.SetParent(overlay.transform, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        image.raycastTarget = false;
+        image.material = fullEnergyEdgeMaterial;
+    }
+
     //카메라마다 화면 효과 적용 여부와 셰이더 값을 전달
     private void BeginCamera(ScriptableRenderContext context, Camera camera)
     {
@@ -208,7 +294,9 @@ public sealed class PlayerScreenEffects : MonoBehaviour
         bool applies = camera.cameraType == CameraType.Game && marker != null && marker.isActiveAndEnabled;
         //URP가 현재 카메라의 Volume을 계산하기 전에 적용 여부 설정
         volume.enabled = applies;
-        Shader.SetGlobalFloat(StrengthId, applies ? distortion * Mathf.Clamp01(distortionScale) : 0f);
+        float edgeStrength = Mathf.Max(distortion, fullEnergyDistortion * fullEnergyWeight);
+        Shader.SetGlobalFloat(StrengthId, applies ? edgeStrength * Mathf.Clamp01(distortionScale) : 0f);
+        Shader.SetGlobalFloat(FullEnergyWeightId, applies && fullEnergyDistortion > 0f ? fullEnergyWeight : 0f);
         Shader.SetGlobalFloat(ClockId, Time.time);
     }
 
@@ -217,5 +305,6 @@ public sealed class PlayerScreenEffects : MonoBehaviour
     {
         volume.enabled = false;
         Shader.SetGlobalFloat(StrengthId, 0f);
+        Shader.SetGlobalFloat(FullEnergyWeightId, 0f);
     }
 }

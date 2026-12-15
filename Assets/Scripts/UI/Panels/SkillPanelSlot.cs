@@ -2,11 +2,12 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using ProjectLx.PlayerRuntime;
 
 /// <summary>스킬 칸이 속한 영역.</summary>
 public enum SkillSlotArea
 {
-    /// <summary>위쪽 장착칸. X / A / S / D / F 다섯 개.</summary>
+    /// <summary>장착 스킬 및 기본 동작 표시.</summary>
     Equip,
 
     /// <summary>아래쪽 보유 스킬 목록.</summary>
@@ -32,7 +33,7 @@ public class SkillPanelSlot : MonoBehaviour,
     [SerializeField] private Image icon;
     [SerializeField] private Image selectionOutline;
 
-    [Tooltip("장착칸의 키 이름(X, A, S, D, F). 빈 칸 안에 크고 흐리게 보이고, 스킬이 들어오면 숨는다.")]
+    [Tooltip("키 표시. K창에서는 아이콘 아래에 항상 표시한다.")]
     [SerializeField] private TextMeshProUGUI keyText;
 
     [Tooltip("아이콘이 없는 스킬에 이름을 대신 띄운다. 빈 칸으로 오해하지 않게.")]
@@ -68,7 +69,9 @@ public class SkillPanelSlot : MonoBehaviour,
     /// <summary>X칸처럼 플레이어가 바꿀 수 없는 칸.</summary>
     public bool IsLocked { get; private set; }
 
-    public bool IsEmpty => Skill == null;
+    public PlayerActionId? Action { get; private set; }
+
+    public bool IsEmpty => Skill == null && Action != PlayerActionId.Attack && Action != PlayerActionId.Jump;
 
     private ISkillSlotHost host;
     private bool isHovered;
@@ -77,6 +80,7 @@ public class SkillPanelSlot : MonoBehaviour,
                      int slotIndex, string keyLabel, bool locked)
     {
         host = slotHost;
+        Action = null;
         Skill = skill;
         Area = area;
         SlotIndex = slotIndex;
@@ -115,6 +119,7 @@ public class SkillPanelSlot : MonoBehaviour,
 
         if (keyText != null)
         {
+            keyText.text = keyLabel;
             // 스킬 그림이 칸을 채우면 키 글자는 숨긴다 (시안).
             bool showKey = !string.IsNullOrEmpty(keyLabel) && !hasSkill;
             keyText.enabled = showKey;
@@ -128,6 +133,37 @@ public class SkillPanelSlot : MonoBehaviour,
 
         SetSelected(false);
         RefreshBackground();
+    }
+
+    public void BindAction(PlayerActionId action, Sprite actionIcon)
+    {
+        Action = action;
+        if (keyText != null)
+        {
+            keyText.enabled = true;
+            keyText.color = Color.white;
+            keyText.enableAutoSizing = false;
+            keyText.fontSize = 18f;
+            keyText.alignment = TextAlignmentOptions.Center;
+            RectTransform rect = keyText.rectTransform;
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(0f, 24f);
+            rect.anchoredPosition = new Vector2(0f, -4f);
+        }
+        if (action != PlayerActionId.Attack && action != PlayerActionId.Jump) return;
+
+        if (icon != null)
+        {
+            icon.sprite = actionIcon;
+            icon.enabled = actionIcon != null;
+        }
+        if (iconFallbackText != null)
+        {
+            iconFallbackText.enabled = actionIcon == null;
+            iconFallbackText.text = action == PlayerActionId.Attack ? "공격" : "점프";
+        }
     }
 
     public void SetSelected(bool selected)

@@ -1,0 +1,507 @@
+fileFormatVersion: 2
+guid: 3fe85e9165fe55247967dfdf5cbf27f8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2276295439298586815
+    second: Mirage_S_Projectile_3_0
+  - first:
+      213: -2000108431496286319
+    second: Mirage_S_Projectile_3_1
+  - first:
+      213: 7954597026672695306
+    second: Mirage_S_Projectile_3_2
+  - first:
+      213: 1435135883259690648
+    second: Mirage_S_Projectile_3_3
+  - first:
+      213: 2617213805898965843
+    second: Mirage_S_Projectile_3_4
+  - first:
+      213: 8998357315914852412
+    second: Mirage_S_Projectile_3_5
+  - first:
+      213: -1929192680178597985
+    second: Mirage_S_Projectile_3_6
+  - first:
+      213: -6562745167753747138
+    second: Mirage_S_Projectile_3_7
+  - first:
+      213: 3876370130047955616
+    second: Mirage_S_Projectile_3_8
+  - first:
+      213: 4197694435728968942
+    second: Mirage_S_Projectile_3_9
+  - first:
+      213: -8869055687894053346
+    second: Mirage_S_Projectile_3_10
+  - first:
+      213: 5408246415534787367
+    second: Mirage_S_Projectile_3_11
+  - first:
+      213: 4174190566257835419
+    second: Mirage_S_Projectile_3_12
+  - first:
+      213: 2875814417806129814
+    second: Mirage_S_Projectile_3_13
+  - first:
+      213: -5548407176358306168
+    second: Mirage_S_Projectile_3_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_0
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 405
+        width: 87
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb8eb3744a6079f10800000000000000
+      internalID: 2276295439298586815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_1
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 454
+        width: 33
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19f66648aff2e34e0800000000000000
+      internalID: -2000108431496286319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_2
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 387
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a08543ab9d7646e60800000000000000
+      internalID: 7954597026672695306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_3
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 21
+        width: 415
+        height: 381
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89e3c1e6b70aae310800000000000000
+      internalID: 1435135883259690648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_4
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 399
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3532bd10716325420800000000000000
+      internalID: 2617213805898965843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_5
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 396
+        width: 75
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c386421bd4690ec70800000000000000
+      internalID: 8998357315914852412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_6
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 381
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9fbbaa8a712a35e0800000000000000
+      internalID: -1929192680178597985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_7
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 377
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3560a47a027ce4a0800000000000000
+      internalID: -6562745167753747138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_8
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 377
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a2717b6812abc530800000000000000
+      internalID: 3876370130047955616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_9
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 351
+        width: 26
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eec424559d4314a30800000000000000
+      internalID: 4197694435728968942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_10
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 360
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1ecae597d8cae480800000000000000
+      internalID: -8869055687894053346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_11
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 117
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72b0bb7f573fd0b40800000000000000
+      internalID: 5408246415534787367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_12
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 116
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9db5964434bde930800000000000000
+      internalID: 4174190566257835419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_13
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 83
+        width: 29
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69af74de9f1f8e720800000000000000
+      internalID: 2875814417806129814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mirage_S_Projectile_3_14
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 43
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88e5fefd1191003b0800000000000000
+      internalID: -5548407176358306168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mirage_S_Projectile_3_0: 2276295439298586815
+      Mirage_S_Projectile_3_1: -2000108431496286319
+      Mirage_S_Projectile_3_10: -8869055687894053346
+      Mirage_S_Projectile_3_11: 5408246415534787367
+      Mirage_S_Projectile_3_12: 4174190566257835419
+      Mirage_S_Projectile_3_13: 2875814417806129814
+      Mirage_S_Projectile_3_14: -5548407176358306168
+      Mirage_S_Projectile_3_2: 7954597026672695306
+      Mirage_S_Projectile_3_3: 1435135883259690648
+      Mirage_S_Projectile_3_4: 2617213805898965843
+      Mirage_S_Projectile_3_5: 8998357315914852412
+      Mirage_S_Projectile_3_6: -1929192680178597985
+      Mirage_S_Projectile_3_7: -6562745167753747138
+      Mirage_S_Projectile_3_8: 3876370130047955616
+      Mirage_S_Projectile_3_9: 4197694435728968942
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

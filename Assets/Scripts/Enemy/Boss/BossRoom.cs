@@ -358,6 +358,11 @@ public class BossRoom : MonoBehaviour
         TuneBossLook();
         state = State.Fighting;
 
+        GaksiFoxBossController fox = boss.GetComponent<GaksiFoxBossController>();
+        if (fox != null) fox.BeginEncounter(CombatBounds());
+        MaskedDuelistBossController duelist = boss.GetComponent<MaskedDuelistBossController>();
+        if (duelist != null) duelist.BeginEncounter(CombatBounds());
+
         if (moonPresentation)
         {
             BossScreenFx.Darken(0f, 0.8f);
@@ -387,6 +392,8 @@ public class BossRoom : MonoBehaviour
             yield return null;
         }
 
+        while (fox != null && fox.IsPlayingDeath) yield return null;
+        while (duelist != null && duelist.IsPlayingDeath) yield return null;
         yield return ClearRoutine();
     }
 
@@ -547,6 +554,12 @@ public class BossRoom : MonoBehaviour
 
     private void ConfigureCombatArena(GolemBossController controller)
     {
+        Bounds room = CombatBounds();
+        controller.ConfigureArena(room.min.x, room.max.x, room.min.y, room.max.y);
+    }
+
+    private Bounds CombatBounds()
+    {
         Bounds room = RoomBounds();
         Transform leftDoor = null, rightDoor = null;
         if (doors != null)
@@ -562,7 +575,12 @@ public class BossRoom : MonoBehaviour
             left = DoorInnerEdge(leftDoor, true);
             right = DoorInnerEdge(rightDoor, false);
         }
-        controller.ConfigureArena(left, right, room.min.y, room.max.y);
+        if (right > left)
+        {
+            room.SetMinMax(new Vector3(left, room.min.y, room.min.z),
+                new Vector3(right, room.max.y, room.max.z));
+        }
+        return room;
     }
 
     private static float DoorInnerEdge(Transform door, bool isLeft)

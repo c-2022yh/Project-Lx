@@ -156,7 +156,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
         //공격 이펙트 생성 및 히트박스 활성화  
         attackEffectStarted = true;
         Presentation.PlaySound(pattern.attackSound, transform.position, transform);
-        SpawnAttackEffect(pattern, dir, damageInfo, isAirAttack);
+        SpawnAttackEffect(pattern, dir, damageInfo, attackIndex);
         
         //공격 활성 시간
         yield return ActiveAttackPhase(pattern, dir);
@@ -208,7 +208,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
     
 
     //이펙트 보였다 사라지게끔 함수
-    private void SpawnAttackEffect(AttackPattern pattern, float dir, DamageInfo damageInfo, bool isAirAttack)
+    private void SpawnAttackEffect(AttackPattern pattern, float dir, DamageInfo damageInfo, int attackIndex)
     {
         if (pattern.attackEffectPrefab == null) return;
 
@@ -229,12 +229,13 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
 
         //기본공격 이펙트 생성을 알림
         AttackEffectCreated?.Invoke(pattern, spawnPos, rotation, dir, damageInfo.impactAudio);
+        player.ReportBasicAttackEffectReleased(attackIndex, dir);
 
         //공격 히트박스 찾기
         AttackEffectHitbox hitbox = effectObj.GetComponentInChildren<AttackEffectHitbox>();
         if (hitbox != null)
         {
-            hitbox.SetAttackInfo(damageInfo, dir, NotifyAttackHit);
+            hitbox.SetAttackInfo(damageInfo, dir, NotifyAttackHit, player.ReportBasicAttackDamageApplied);
             if (pattern.enableFollowUpHit)
                 hitbox.SetFollowUpHit(CreateDamageInfo(pattern, true), pattern.followUpHitDelay, Owner);
 

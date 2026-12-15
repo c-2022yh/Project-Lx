@@ -28,8 +28,8 @@ public static class SkillUIBuilder
     /// <summary>보유 스킬 격자 열 수.</summary>
     private const int StorageColumns = 13;
 
-    /// <summary>뒤에 깔아둘 빈 칸 틀 개수 (두 줄).</summary>
-    private const int StorageBackdropCells = StorageColumns * 2;
+    /// <summary>뒤에 깔아둘 빈 칸 틀 개수 (한 줄).</summary>
+    private const int StorageBackdropCells = StorageColumns;
 
     [MenuItem("Project Lx/UI/Build Skill Panel In Prefab")]
     public static void BuildInPrefab()
@@ -116,37 +116,39 @@ public static class SkillUIBuilder
         K.Place(equipLine, K.Anchor.TopLeft, 40, -150, 1440, 2);
 
         GameObject equipSlots = K.Obj("EquipSlots", w);
-        // 키 글자는 빈 칸 안에 크게 들어가므로 칸 위 여유는 필요 없다.
-        int slotCount = ProjectLx.PlayerRuntime.PlayerActions.SkillSlotCount;
-        K.Place(equipSlots, K.Anchor.TopCenter, 0, -180, SlotSize * slotCount + EquipGap * (slotCount - 1), SlotSize);
+        const int equipColumns = 4;
+        const float equipRowGap = 36f;
+        K.Place(equipSlots, K.Anchor.TopCenter, 0, -180,
+            SlotSize * equipColumns + EquipGap * (equipColumns - 1), SlotSize * 2 + equipRowGap);
 
-        HorizontalLayoutGroup equipLayout = equipSlots.AddComponent<HorizontalLayoutGroup>();
-        equipLayout.spacing = EquipGap;
+        GridLayoutGroup equipLayout = equipSlots.AddComponent<GridLayoutGroup>();
+        equipLayout.cellSize = new Vector2(SlotSize, SlotSize);
+        equipLayout.spacing = new Vector2(EquipGap, equipRowGap);
+        equipLayout.startCorner = GridLayoutGroup.Corner.UpperLeft;
+        equipLayout.startAxis = GridLayoutGroup.Axis.Horizontal;
         equipLayout.childAlignment = TextAnchor.MiddleCenter;
-        equipLayout.childControlWidth = false;
-        equipLayout.childControlHeight = false;
-        equipLayout.childForceExpandWidth = false;
-        equipLayout.childForceExpandHeight = false;
+        equipLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        equipLayout.constraintCount = equipColumns;
 
         // 보유 스킬
         GameObject storageHeader = K.Text("Header_Storage", w, "보유 스킬", 30, FontStyles.Bold,
             TextAlignmentOptions.Center);
-        K.Place(storageHeader, K.Anchor.TopCenter, 0, -300, 400, 40);
+        K.Place(storageHeader, K.Anchor.TopCenter, 0, -440, 400, 40);
 
         GameObject storageLine = K.Img("Divider_Storage", w, K.Divider);
-        K.Place(storageLine, K.Anchor.TopLeft, 40, -350, 1440, 2);
+        K.Place(storageLine, K.Anchor.TopLeft, 40, -480, 1440, 2);
 
         float storageWidth = StorageColumns * StorageCell + (StorageColumns - 1) * StorageGap;
 
         GameObject storage = K.Obj("StorageContainer", w);
-        K.Place(storage, K.Anchor.TopCenter, 0, -366, storageWidth, StorageCell * 2 + StorageGap);
+        K.Place(storage, K.Anchor.TopCenter, 0, -496, storageWidth, StorageCell);
 
         GridLayoutGroup grid = storage.AddComponent<GridLayoutGroup>();
         grid.cellSize = new Vector2(StorageCell, StorageCell);
         grid.spacing = new Vector2(StorageGap, StorageGap);
         grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
         grid.startAxis = GridLayoutGroup.Axis.Horizontal;
-        grid.childAlignment = TextAnchor.UpperLeft;
+        grid.childAlignment = TextAnchor.MiddleCenter;
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = StorageColumns;
 

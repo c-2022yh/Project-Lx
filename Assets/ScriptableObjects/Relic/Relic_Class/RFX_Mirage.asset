@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e502e02fdfa34adcaa634bcd5cd4129e, type: 3}
+  m_Name: RFX_Mirage
+  m_EditorClassIdentifier: Assembly-CSharp::TorrentRelicEffect
+  ranged:
+    skill: {fileID: 11400000, guid: a48489b794ae19f42811f9bdbcc7d18e, type: 2}
+    energyCost: 8
+  thrust:
+    skill: {fileID: 11400000, guid: 0365e110cc9bbb8469e11766811a2f21, type: 2}
+    energyCost: 8
+  dash:
+    skill: {fileID: 11400000, guid: 7dbf8d55b1758ae4e836fc8d13934942, type: 2}
+    energyCost: 20
+  finisher:
+    skill: {fileID: 11400000, guid: a1e78d805d18a2d4091b9e9b4d9664bf, type: 2}
+    energyCost: 4
+  cooldownReductionSeconds: 1.5
+  attackIncreasePerStack: 0.03
+  finisherEnergy:
+    energyPerHit: 25
+    energyPerCastCap: 25
+  basicAttack:
+    energyPerHit: 1.5
+    energyPerCastCap: 1.5
+  energyRegenerationPerSecond: 2

@@ -7,6 +7,7 @@ Shader "ProjectLx/Skill Starlight"
         _Shape ("Shape: Ribbon / Star / Sprite Edge / Pose", Float) = 0
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
         _EdgePixels ("Edge Width In Pixels", Float) = 3
+        _EdgeAlphaGain ("Edge Alpha Gain", Float) = 1
     }
     SubShader
     {
@@ -27,6 +28,7 @@ Shader "ProjectLx/Skill Starlight"
                 float _Opacity;
                 float _Shape;
                 float _EdgePixels;
+                float _EdgeAlphaGain;
             CBUFFER_END
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -72,7 +74,7 @@ Shader "ProjectLx/Skill Starlight"
                         low=min(low,neighbor);
                         high=max(high,neighbor);
                     }
-                    mask=saturate(alpha-low+(high-alpha)*0.5);
+                    mask=saturate((alpha-low+(high-alpha)*0.5)*_EdgeAlphaGain);
                     if (_Shape>2.5) mask=saturate(mask+alpha*0.16);
                     core=0.0;
                 }

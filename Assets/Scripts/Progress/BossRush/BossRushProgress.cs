@@ -1,13 +1,13 @@
 using System;
 
-public enum BossRushPhase { ChoosingClass, Ready, Loading, Fighting, ChoosingReward, Completed, Retrying, Failed }
+public enum BossRushPhase { ChoosingClass, Ready, Fighting, StageCleared, Loading, ChoosingReward, Completed, Retrying, Failed }
 
-/// <summary>One in-memory run. A reward must be resolved before advancing.</summary>
+/// <summary>One in-memory run, with rewards claimed in the next stage's preparation room.</summary>
 public sealed class BossRushProgress
 {
     public int StageCount { get; }
     public int RemainingRetries { get; private set; }
-    public int StageIndex { get; private set; } = -1;
+    public int StageIndex { get; private set; }
     public BossRushPhase Phase { get; private set; } = BossRushPhase.ChoosingClass;
 
     public BossRushProgress(int stageCount, int retryCount = 2)
@@ -27,7 +27,7 @@ public sealed class BossRushProgress
 
     public bool EnterNextStage()
     {
-        if (Phase != BossRushPhase.Ready || StageIndex + 1 >= StageCount) return false;
+        if (Phase != BossRushPhase.StageCleared || StageIndex + 1 >= StageCount) return false;
         StageIndex++;
         Phase = BossRushPhase.Loading;
         return true;
@@ -36,6 +36,13 @@ public sealed class BossRushProgress
     public bool Arrive()
     {
         if (Phase != BossRushPhase.Loading) return false;
+        Phase = BossRushPhase.ChoosingReward;
+        return true;
+    }
+
+    public bool BeginFight()
+    {
+        if (Phase != BossRushPhase.Ready) return false;
         Phase = BossRushPhase.Fighting;
         return true;
     }
@@ -43,7 +50,7 @@ public sealed class BossRushProgress
     public bool ClearBoss()
     {
         if (Phase != BossRushPhase.Fighting) return false;
-        Phase = StageIndex + 1 == StageCount ? BossRushPhase.Completed : BossRushPhase.ChoosingReward;
+        Phase = StageIndex + 1 == StageCount ? BossRushPhase.Completed : BossRushPhase.StageCleared;
         return true;
     }
 
@@ -69,7 +76,7 @@ public sealed class BossRushProgress
     public bool ResumeFight()
     {
         if (Phase != BossRushPhase.Retrying) return false;
-        Phase = BossRushPhase.Fighting;
+        Phase = BossRushPhase.Ready;
         return true;
     }
 }

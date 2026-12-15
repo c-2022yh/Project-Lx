@@ -36,7 +36,7 @@ public sealed class OneStrikeRelicEffect : RelicEffect
             new ClassSkillRule(4, projectile?.skill, projectile?.energy, 1),
             new ClassSkillRule(PlayerActions.FifthSkillSlot, finishingSlash, null, 0, true)
         };
-        return new ClassRelicRuntime(player, rules, basicAttack);
+        return new ClassRelicRuntime(player, rules, basicAttack, showFullEnergyEffects: true);
     }
 
 

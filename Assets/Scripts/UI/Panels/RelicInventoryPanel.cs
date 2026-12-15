@@ -94,6 +94,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
     private readonly List<RelicSlotView> spawnedSlots = new();
 
     private PlayerRelicManager relicManager;
+    private BossRushSession bossRush;
     private RelicData selected;
 
     /// <summary>보관함에서 보여줄 계열. 비어 있으면 전체.</summary>
@@ -122,9 +123,17 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
             return;
         }
 
-        relicManager = FindAnyObjectByType<PlayerRelicManager>();
+        Unsubscribe();
+        bossRush = BossRushSession.Instance;
+        relicManager = bossRush == null ? FindAnyObjectByType<PlayerRelicManager>() : null;
 
-        if (relicManager == null)
+        if (bossRush != null)
+        {
+            bossRush.OnChanged += Refresh;
+            focusRow = RowOrb;
+            focusColumn = 0;
+        }
+        else if (relicManager == null)
         {
             Debug.LogWarning("[RelicInventoryPanel] 씬에서 PlayerRelicManager를 찾지 못했습니다. 플레이어가 없는 씬인가요?");
         }
@@ -142,7 +151,8 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
         Refresh();
 
-        if (!ShrineAccess.CanEditLoadout) SetHint(ShrineAccess.ViewOnlyMessage);
+        if (bossRush != null) SetHint("유물은 보스러시 상자에서 선택합니다.");
+        else if (!ShrineAccess.CanEditLoadout) SetHint(ShrineAccess.ViewOnlyMessage);
     }
 
     private void OnDisable()
@@ -156,9 +166,8 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
     private void Unsubscribe()
     {
-        if (relicManager == null) return;
-
-        relicManager.OnRelicsChanged -= Refresh;
+        if (bossRush != null) bossRush.OnChanged -= Refresh;
+        if (relicManager != null) relicManager.OnRelicsChanged -= Refresh;
     }
 
     // ── 다시 그리기 ────────────────────────
@@ -173,18 +182,21 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
         ClearSlots();
 
-        IReadOnlyList<RelicData> equipped = relicManager != null
-            ? relicManager.EquippedRelics
-            : new List<RelicData>();
-
-        UpdateFilterButtons();
-
-        BuildEquipRow(swordSlotContainer, equipped, RelicCategory.Sword, RowSword);
-        BuildEquipRow(orbSlotContainer, equipped, RelicCategory.Orb, RowOrb);
-        BuildBodyRow(equipped);
-        BuildStorage(equipped);
-
-        UpdateCostText(equipped);
+        IReadOnlyList<RelicData> equipped = CurrentEquipped();
+        if (bossRush != null)
+        {
+            BuildBossRushSlots();
+            if (bodyCostText != null) bodyCostText.text = "";
+        }
+        else
+        {
+            UpdateFilterButtons();
+            BuildEquipRow(swordSlotContainer, equipped, RelicCategory.Sword, RowSword);
+            BuildEquipRow(orbSlotContainer, equipped, RelicCategory.Orb, RowOrb);
+            BuildBodyRow(equipped);
+            BuildStorage(equipped);
+            UpdateCostText(equipped);
+        }
         UpdateDescription(equipped);
 
         RestoreFocus();
@@ -195,9 +207,49 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
     {
         // 다시 열 때 칸이 중복 생성되지 않도록 먼저 비운다.
         foreach (RelicSlotView slot in spawnedSlots)
-            if (slot != null) Destroy(slot.gameObject);
+        {
+            if (slot == null) continue;
+            slot.gameObject.SetActive(false);
+            Destroy(slot.gameObject);
+        }
 
         spawnedSlots.Clear();
+    }
+
+    private void BuildBossRushSlots()
+    {
+        RectTransform classContainer = (swordSlotContainer != null ? swordSlotContainer : orbSlotContainer) as RectTransform;
+        RectTransform bodyContainer = bodySlotContainer as RectTransform;
+        if (classContainer != null)
+        {
+            RelicSlotView classSlot = SpawnSlot(classContainer, bossRush.SelectedClass, RelicSlotArea.Equip,
+                RelicCategory.Orb, RowOrb, 0, EquipPrefab(), SwordSlotSize);
+            if (classSlot != null && bodyContainer != null && classSlot.transform is RectTransform rect)
+            {
+                Vector3 bodyCenter = classContainer.InverseTransformPoint(bodyContainer.TransformPoint(bodyContainer.rect.center));
+                LayoutElement layout = rect.GetComponent<LayoutElement>();
+                if (layout == null) layout = rect.gameObject.AddComponent<LayoutElement>();
+                layout.ignoreLayout = true;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = new Vector2(bodyCenter.x - classContainer.rect.center.x, 0f);
+            }
+        }
+
+        if (bodyContainer == null) return;
+        IReadOnlyList<RelicData> rewards = bossRush.SupportRelics;
+        int count = bossRush.Progress.StageCount - 1;
+        if (count == 0) return;
+
+        float slotSize = BodySlotSize;
+        HorizontalLayoutGroup group = bodyContainer.GetComponent<HorizontalLayoutGroup>();
+        if (group != null && bodyContainer.rect.width > 0f)
+        {
+            float availableWidth = bodyContainer.rect.width - group.padding.horizontal - group.spacing * (count - 1);
+            slotSize = Mathf.Clamp(availableWidth / count, 1f, BodySlotSize);
+        }
+        for (int i = 0; i < count; i++)
+            SpawnSlot(bodyContainer, i < rewards.Count ? rewards[i] : null, RelicSlotArea.Equip,
+                RelicCategory.Body, RowBody, i, EquipPrefab(), slotSize);
     }
 
     /// <summary>검 / 보주: 칸이 하나. 비어 있으면 빈 칸을 그린다.</summary>
@@ -325,6 +377,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
     public void OnToggleSort()
     {
+        if (bossRush != null) return;
         sortByName = !sortByName;
         GameAudio.Play(GameSound.UITabChange);
 
@@ -334,6 +387,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
     private void SetFilter(RelicCategory? category)
     {
+        if (bossRush != null) return;
         // 같은 버튼을 다시 누르면 전체로 돌아온다.
         RelicCategory? previousFilter = storageFilter;
         storageFilter = storageFilter == category ? null : category;
@@ -383,9 +437,9 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
     /// 칸 하나를 만든다. 장착칸은 원형 프리팹을 쓰고 계열마다 크기가 달라서
     /// 프리팹과 크기를 밖에서 정해 넘긴다. size가 0이면 프리팹 크기를 그대로 쓴다.
     /// </summary>
-    private void SpawnSlot(Transform parent, RelicData relic, RelicSlotArea area,
-                           RelicCategory category, int row, int column,
-                           GameObject prefab, float size)
+    private RelicSlotView SpawnSlot(Transform parent, RelicData relic, RelicSlotArea area,
+                                    RelicCategory category, int row, int column,
+                                    GameObject prefab, float size)
     {
         if (prefab == null) prefab = slotPrefab;
 
@@ -405,13 +459,15 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
         if (view == null)
         {
             Debug.LogWarning("[RelicInventoryPanel] slotPrefab에 RelicSlotView가 없습니다.");
-            return;
+            Destroy(go);
+            return null;
         }
 
-        view.Bind(this, relic, area, category, row, column);
+        view.Bind(this, relic, area, category, row, column, showBodyCost: bossRush == null);
         view.SetSelected(relic != null && relic == selected);
 
         spawnedSlots.Add(view);
+        return view;
     }
 
     // ── 마우스: 툴팁 / 클릭 ────────────────
@@ -419,7 +475,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
     public void OnSlotHoverEnter(RelicSlotView slot)
     {
         if (slot == null || slot.IsEmpty) return;
-        if (tooltip != null) tooltip.Show(slot.Relic);
+        if (tooltip != null) tooltip.Show(slot.Relic, bossRush != null);
     }
 
     public void OnSlotHoverExit(RelicSlotView slot)
@@ -444,6 +500,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
         SetFocus(slot);
         Select(slot.Relic);
+        if (bossRush != null) return;
 
         if (slot.Area == RelicSlotArea.Equip) TryUnequip(slot.Relic);
         else TryEquip(slot.Relic);
@@ -697,6 +754,12 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
             return;
         }
 
+        if (bossRush != null)
+        {
+            if (!slot.IsEmpty) Select(slot.Relic);
+            return;
+        }
+
         if (carried == null)
         {
             if (slot.IsEmpty) return;
@@ -877,7 +940,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
         // 키보드로 옮겨 다닐 때도 툴팁이 따라오게 한다.
         if (tooltip == null) return;
 
-        if (focused != null && !focused.IsEmpty) tooltip.Show(focused.Relic);
+        if (focused != null && !focused.IsEmpty) tooltip.Show(focused.Relic, bossRush != null);
         else tooltip.Hide();
     }
 
@@ -906,7 +969,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
         if (descMeta != null)
         {
-            descMeta.text = has ? RelicLabels.MetaLine(selected) : "";
+            descMeta.text = has ? RelicLabels.MetaLine(selected, bossRush != null) : "";
         }
 
         if (descText != null)
@@ -916,12 +979,13 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
             equipButton.interactable = has && relicManager != null;
 
         if (equipButtonLabel != null)
-            equipButtonLabel.text = has && Contains(equipped, selected) ? "해제" : "장착";
+            equipButtonLabel.text = bossRush != null ? "" : has && Contains(equipped, selected) ? "해제" : "장착";
     }
 
     /// <summary>제단 밖이면 안내하고 false. 바꾸는 동작마다 맨 앞에서 부른다.</summary>
     private bool CheckShrine()
     {
+        if (bossRush != null) return false;
         if (ShrineAccess.CanEditLoadout) return true;
 
         Reject(ShrineAccess.LockedHint);
@@ -944,7 +1008,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
     private IReadOnlyList<RelicData> CurrentEquipped()
     {
-        return relicManager != null ? relicManager.EquippedRelics : new List<RelicData>();
+        return relicManager != null ? relicManager.EquippedRelics : System.Array.Empty<RelicData>();
     }
 
     private bool IsEquipped(RelicData relic)

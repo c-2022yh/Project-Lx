@@ -58,7 +58,7 @@ Transform:
   m_GameObject: {fileID: 2056732829808191594}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.05, y: -0.42, z: 0}
   m_LocalScale: {x: 1, y: 0.75, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -167,6 +167,7 @@ GameObject:
   - component: {fileID: 870000000000000002}
   - component: {fileID: 870000000000000003}
   - component: {fileID: 870000000000000004}
+  - component: {fileID: 6204041153303977387}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -254,7 +255,7 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.1}
+  m_Offset: {x: 0, y: -0.5}
   m_Size: {x: 0.7, y: 2.5}
   m_Direction: 0
 --- !u!114 &4329258634847844620
@@ -288,7 +289,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
-  m_Actions: {fileID: -944628639613478452, guid: 794ffd3c4c2846f1af7cf18390177a5f, type: 3}
+  m_Actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_NotificationBehavior: 0
   m_UIInputModule: {fileID: 0}
   m_DeviceLostEvent:
@@ -319,9 +320,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRelicManager
   player: {fileID: 4329258634847844620}
-  startingOwnedRelics: []
-  startingRelics:
+  startingOwnedRelics:
+  - {fileID: 11400000, guid: e3465e37588deb6428e40887092988b7, type: 2}
   - {fileID: 11400000, guid: 1a542b8064a8cc14fb2ea1ab16adbc52, type: 2}
+  startingRelics: []
 --- !u!114 &327711697826805450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -352,6 +354,9 @@ MonoBehaviour:
   entrySettle: 0.45
   exitDuration: 0.25
   distortionScale: 1
+  fullEnergyDistortion: 0.008
+  fullEnergyEdgeColor: {r: 1, g: 0.2, b: 0.12, a: 1}
+  fullEnergyEdgeOpacity: 0.65
 --- !u!114 &748219306312450001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1054,6 +1059,73 @@ MonoBehaviour:
   weapon:
     animator: {fileID: 0}
     drawnKeepTime: 1.2
+--- !u!114 &6204041153303977387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3993503971577391545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c071accd68b4e709068057eae49ea58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMotionAfterimage
+  source: {fileID: 0}
+  includeSkills: 1
+  enableFrontSweep: 1
+  sweepTint: {r: 0.7971698, g: 0.91769207, b: 1, a: 0.627451}
+  sweepDuration: 0.2
+  sweepSortingOffset: 1
+  enableAttackSparks: 1
+  sparkTint: {r: 0.9411765, g: 0.9411765, b: 1, a: 0.9019608}
+  sparkCount: 28
+  sparkSize: 0.4
+  sparkLifetime: 0.5
+  sparkSpeed: 7
+  sparkAngle: 10
+  sparkSpread: 30
+  firstGroundAttack:
+    overrideSharedSettings: 0
+    tint: {r: 0.64, g: 0.85, b: 1, a: 1}
+    count: 28
+    size: 0.24
+    lifetime: 0.23
+    speed: 5.5
+    angle: 30
+    spread: 10
+  secondGroundAttack:
+    overrideSharedSettings: 0
+    tint: {r: 0.64, g: 0.85, b: 1, a: 1}
+    count: 28
+    size: 0.24
+    lifetime: 0.23
+    speed: 5.5
+    angle: 0
+    spread: 50
+  airAttack:
+    overrideSharedSettings: 0
+    tint: {r: 0.64, g: 0.85, b: 1, a: 1}
+    count: 28
+    size: 0.24
+    lifetime: 0.23
+    speed: 5.5
+    angle: 0
+    spread: 50
+  enableJumpRing: 1
+  jumpRingTint: {r: 0.62, g: 0.87, b: 1, a: 0.9}
+  jumpRingCount: 32
+  jumpRingRadius: 0.3
+  jumpRingSpeed: 5
+  jumpRingSize: 0.18
+  jumpRingLifetime: 0.25
+  enableAfterimages: 1
+  blurShader: {fileID: 4800000, guid: 54ad527171a94e46b3375731f4908a95, type: 3}
+  tint: {r: 0.6179246, g: 0.7883096, b: 1, a: 0.39215687}
+  interval: 0.04
+  lifetime: 0.12
+  blurPixels: 4
+  minimumGroundSpeed: 0.12
 --- !u!1 &4178418756845537253
 GameObject:
   m_ObjectHideFlags: 0
