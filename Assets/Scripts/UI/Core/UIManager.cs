@@ -238,6 +238,12 @@ public class UIManager : MonoBehaviour
             return;
         }
 
+        // 보스러시 중 보스 쪽 씬: 닫을 창이 없으면 일시정지 대신 대기실로 간다 (12.15).
+        // 일시정지가 열려 있으면 위 순서대로 먼저 닫히고(아래 TogglePause), 스토리 모드·대기실에서는 false라 평소대로.
+        if (!isPaused && (gameOverPanel == null || !gameOverPanel.gameObject.activeSelf)
+            && BossRushRoute.TryEscapeToLobby())
+            return;
+
         TogglePause();
     }
 

@@ -2,6 +2,9 @@ using ProjectLx.PlayerRuntime;
 using UnityEngine;
 
 /// <summary>
+/// (12.15부터 꺼 둠) 보스러시에서 대기실로 돌아가는 건 Esc가 한다 (BossRushRoute.TryEscapeToLobby).
+/// 씬의 포탈 물체는 지우지 않고, 여기서 늘 꺼지게 했다. 다시 쓰려면 UseReturnPortal을 true로.
+///
 /// 스토리 맵 보스 아레나 안에 두는 "대기실로" 포탈. 보스러시 모드에서만 보이고, 스토리 모드에서는 통째로 꺼진다.
 /// 상호작용(↑)하면 대기실로 돌아간다. 연속 도전 중이면 지금 보스를 깬 것으로 치고 다음 순번으로 넘긴다
 /// (보스 싸움 장치가 아직 없어서 임시로. 보스가 생기면 보스를 깬 뒤에만 열리게 바꾼다).
@@ -10,6 +13,9 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public sealed class BossRushReturnPortal : MonoBehaviour, IInteractable
 {
+    /// <summary>false면 보스러시에서도 포탈을 꺼 둔다 (Esc로 대기실에 간다).</summary>
+    public static readonly bool UseReturnPortal = false;
+
     private PlayerActor nearbyPlayer;
 
     public string InteractionText
@@ -25,7 +31,7 @@ public sealed class BossRushReturnPortal : MonoBehaviour, IInteractable
 
     private void Awake()
     {
-        if (!BossRushRoute.IsActive) gameObject.SetActive(false);
+        if (!UseReturnPortal || !BossRushRoute.IsActive) gameObject.SetActive(false);
     }
 
     public void Interact(PlayerActor player)

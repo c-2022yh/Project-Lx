@@ -1,0 +1,525 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.Cinemachine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
+
+/// <summary>
+/// 맵5 · 맵6 (업두꺼비 창고성) 빌더가 같이 쓰는 작은 도구. 맵4 빌더(Map04InnerHouseBuilder)의 도구를 옮겨 왔다.
+/// 좌표는 모두 월드 칸. 땅 타일맵은 (1,1) 밀려 있어서 WorldToCell로 바꾼다. "윗면 t" = 서는 높이 t (타일은 t-1까지).
+/// 로컬 도구라 git에 올리지 않는다 (.git/info/exclude).
+/// </summary>
+public static class ToadMapKit
+{
+    public const string Obj = "Assets/Sprites/Story/Objects/";
+    public const string Temp = "Assets/Sprites/Story/Temp/";
+    /// <summary>방마다 뽑을 근경 벽 그림. 방 크기에 맞춰 늘려 그린다 (같은 이름으로 바꿔 끼우면 크기 그대로).</summary>
+    public const string Near = "Assets/Sprites/Story/Near/";
+
+    public static Tilemap ground, plat;
+    public static TileBase groundTile, platTile;
+    public static string tag = "[창고성]";
+
+    // ───────────────────────── 시작 · 끝 ─────────────────────────
+
+    public static string Begin(Scene scene, List<string> log)
+    {
+        Transform grid = scene.GetRootGameObjects().First(g => g.name == "Grid").transform;
+        ground = grid.Find("Tilemap_Ground").GetComponent<Tilemap>();
+        plat = grid.Find("TIleMap_Platform").GetComponent<Tilemap>();
+        var grass = grid.Find("Tilemap_Grass")?.GetComponent<Tilemap>();
+        var spike = grid.Find("Tilemap_Spike")?.GetComponent<Tilemap>();
+        groundTile = MostUsed(ground) ?? groundTile;
+        platTile = MostUsed(plat) ?? platTile;
+        if (groundTile == null) return tag + " 땅 타일을 못 찾았어요 (이미 비어 있음). 백업 씬에서 타일을 가져와 주세요.";
+        if (platTile == null) platTile = groundTile;
+        Undo.RegisterCompleteObjectUndo(new Object[] { ground, plat }, tag);
+        ground.ClearAllTiles(); plat.ClearAllTiles();
+        if (grass != null) grass.ClearAllTiles();
+        if (spike != null) spike.ClearAllTiles();
+        GroundSettings(log);
+        return null;
+    }
+
+    /// <summary>타일을 지우지 않고 땅 · 발판 타일맵만 잡는다 (일부만 다시 깔 때).</summary>
+    public static string Attach(Scene scene)
+    {
+        Transform grid = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Grid")?.transform;
+        if (grid == null) return tag + " Grid가 없어요.";
+        ground = grid.Find("Tilemap_Ground")?.GetComponent<Tilemap>();
+        plat = grid.Find("TIleMap_Platform")?.GetComponent<Tilemap>();
+        if (ground == null) return tag + " Tilemap_Ground가 없어요.";
+        groundTile = MostUsed(ground) ?? groundTile;
+        if (plat != null) platTile = MostUsed(plat) ?? platTile;
+        if (groundTile == null) return tag + " 땅 타일을 못 찾았어요.";
+        if (platTile == null) platTile = groundTile;
+        Undo.RegisterCompleteObjectUndo(plat != null ? new Object[] { ground, plat } : new Object[] { ground }, tag);
+        return null;
+    }
+
+    static void GroundSettings(List<string> log)
+    {
+        var tc = ground.GetComponent<TilemapCollider2D>();
+        var cc = ground.GetComponent<CompositeCollider2D>();
+        var tr = ground.GetComponent<TilemapRenderer>();
+        if (tc != null) tc.compositeOperation = Collider2D.CompositeOperation.Merge;
+        if (cc != null) { cc.geometryType = CompositeCollider2D.GeometryType.Polygons; cc.generationType = CompositeCollider2D.GenerationType.Synchronous; }
+        if (tr != null) tr.mode = TilemapRenderer.Mode.Chunk;
+        var sc = ground.GetComponent<ShadowCaster2D>();
+        if (sc != null && cc != null)
+        {
+            var so = new SerializedObject(sc);
+            var p = so.FindProperty("m_ShadowShape2DComponent");
+            if (p != null) { p.objectReferenceValue = cc; so.ApplyModifiedProperties(); }
+        }
+        log.Add("땅: Merge · Polygons · Chunk");
+    }
+
+    public static void RefreshColliders(Scene scene)
+    {
+        var kit = new StoryMapKit { scene = scene, ground = ground, platform = plat };
+        kit.RefreshColliders();
+    }
+
+    public static Transform Root(Scene scene, string name)
+    {
+        Transform root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == name)?.transform;
+        if (root != null) Object.DestroyImmediate(root.gameObject);
+        root = new GameObject(name).transform;
+        SceneManager.MoveGameObjectToScene(root.gameObject, scene);
+        return root;
+    }
+
+    public static void HideOld(Scene scene, List<string> log, params string[] names)
+    {
+        foreach (var g in scene.GetRootGameObjects())
+            if (names.Contains(g.name) && g.activeSelf) { g.SetActive(false); log.Add("끔: " + g.name); }
+    }
+
+    // ───────────────────────── 타일 ─────────────────────────
+
+    public static void SetG(int x, int y, TileBase t) => ground.SetTile(ground.WorldToCell(new Vector3(x + .5f, y + .5f)), t);
+    public static void SetP(int x, int y, TileBase t) => plat.SetTile(plat.WorldToCell(new Vector3(x + .5f, y + .5f)), t);
+    public static void G(int x0, int x1, int y0, int y1) { for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) SetG(x, y, groundTile); }
+    public static void Erase(int x0, int x1, int y0, int y1) { for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) SetG(x, y, null); }
+    /// <summary>한쪽 발판: 윗면 top</summary>
+    public static void P(int x0, int x1, int top) { for (int x = x0; x <= x1; x++) SetP(x, top - 1, platTile); }
+
+    public static int CountGround()
+    {
+        ground.CompressBounds();
+        int n = 0;
+        foreach (var p in ground.cellBounds.allPositionsWithin) if (ground.GetTile(p) != null) n++;
+        return n;
+    }
+
+    public static bool SolidAt(int x, int y) => ground.GetTile(ground.WorldToCell(new Vector3(x + .5f, y + .5f))) != null;
+
+    static TileBase MostUsed(Tilemap tm)
+    {
+        tm.CompressBounds();
+        var count = new Dictionary<TileBase, int>();
+        foreach (var p in tm.cellBounds.allPositionsWithin)
+        {
+            var t = tm.GetTile(p);
+            if (t == null) continue;
+            count.TryGetValue(t, out int c); count[t] = c + 1;
+        }
+        return count.Count == 0 ? null : count.OrderByDescending(k => k.Value).First().Key;
+    }
+
+    // ───────────────────────── 연결 · 방 자리 · 카메라 ─────────────────────────
+
+    public static void MoveIn(Scene scene, string rootName, string child, Vector2 pos, List<string> log)
+    {
+        Transform r = scene.GetRootGameObjects().FirstOrDefault(g => g.name == rootName)?.transform;
+        Transform t = r != null ? r.Find(child) : null;
+        if (t == null) { log.Add("없음: " + child); return; }
+        t.position = pos;
+    }
+
+    public static void CameraBounds(Scene scene, Rect rect)
+    {
+        var conf = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BoxCollider2D>(true)).FirstOrDefault(c => c.name == "CameraConfiner");
+        if (conf == null) return;
+        conf.offset = rect.center - (Vector2)conf.transform.position;
+        conf.size = rect.size;
+        foreach (var c in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<CinemachineConfiner2D>(true)))
+            c.InvalidateBoundingShapeCache();
+    }
+
+    /// <summary>방 카메라 범위: inner = 방 빈 공간(들어왔는지), bounds = 카메라가 비출 범위.</summary>
+    public static void RoomCamera(Transform parent, string name, Rect inner, Rect bounds)
+    {
+        var go = new GameObject("방 카메라 · " + name, typeof(BoxCollider2D), typeof(RoomCameraZone));
+        go.transform.SetParent(parent, false);
+        go.transform.position = inner.center;
+        Trigger(go, inner.size);
+        var b = new GameObject("카메라 범위", typeof(BoxCollider2D));
+        b.transform.SetParent(go.transform, false);
+        b.transform.position = bounds.center;
+        var bc = b.GetComponent<BoxCollider2D>();
+        bc.isTrigger = true; bc.size = bounds.size;
+        b.layer = 2;   // Ignore Raycast: 다른 물체와 부딪히지 않게
+        go.GetComponent<RoomCameraZone>().bounds = bc;
+    }
+
+    // ───────────────────────── 배경 ─────────────────────────
+
+    public static void Zone(Transform parent, string label, string art, Rect area, int order)
+    {
+        var z = new GameObject("구역 배경 · " + label, typeof(ZoneFade));
+        z.transform.SetParent(parent, false);
+        var zf = z.GetComponent<ZoneFade>();
+        zf.useArea = true; zf.area = area; zf.feather = 6f;
+        var pic = new GameObject(art, typeof(SpriteRenderer));
+        pic.transform.SetParent(z.transform, false);
+        pic.transform.position = new Vector3(area.center.x, area.center.y, 0f);
+        var sr = pic.GetComponent<SpriteRenderer>();
+        sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Temp + art + ".png");
+        if (sr.sprite == null) Debug.LogWarning(tag + " 배경 없음: " + art);
+        sr.sortingLayerName = "BackGround"; sr.sortingOrder = order;
+        var pb = pic.AddComponent<ParallaxBackdrop>();
+        pb.single = true; pb.fitView = true;
+    }
+
+    /// <summary>근경 벽 한 장을 rect(월드 칸)에 꽉 차게 늘려 깐다. 그림을 바꿔 끼워도 크기는 그대로.</summary>
+    public static GameObject NearWall(Transform parent, string art, Rect rect, int order)
+    {
+        var go = new GameObject(art, typeof(SpriteRenderer));
+        go.transform.SetParent(parent, false);
+        go.transform.position = new Vector3(rect.center.x, rect.center.y, 0f);
+        var sr = go.GetComponent<SpriteRenderer>();
+        sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Near + art + ".png");
+        if (sr.sprite == null) Debug.LogWarning(tag + " 근경 벽 없음: " + art);
+        sr.drawMode = SpriteDrawMode.Sliced;
+        sr.size = rect.size;
+        sr.sortingLayerName = "BackGround"; sr.sortingOrder = order;
+        return go;
+    }
+
+    // ───────────────────────── 물건 ─────────────────────────
+
+    public static Transform Group(Transform root, string n) { var t = new GameObject(n).transform; t.SetParent(root, false); return t; }
+
+    /// <summary>Objects 폴더 그림을 발 밑 pos에 높이 height칸으로 세운다 (height 0이면 width로).</summary>
+    public static GameObject Sprite(Transform parent, string name, string art, Vector2 pos, float height, string layer, int order, float width = 0f)
+    {
+        var go = new GameObject(name, typeof(SpriteRenderer), typeof(FitToCells));
+        go.transform.SetParent(parent, false);
+        go.transform.position = pos;
+        var sr = go.GetComponent<SpriteRenderer>();
+        sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Obj + art + ".png");
+        if (sr.sprite == null) Debug.LogWarning(tag + " 그림 없음: " + art);
+        sr.sortingLayerName = layer; sr.sortingOrder = order;
+        var fit = go.GetComponent<FitToCells>();
+        fit.height = height; fit.width = width;
+        if (sr.sprite != null)
+        {
+            Vector2 size = sr.sprite.bounds.size;
+            float k = height > 0f ? height / size.y : width / size.x;
+            go.transform.localScale = new Vector3(k, k, 1f);
+        }
+        return go;
+    }
+
+    public static void Trigger(GameObject go, Vector2 size)
+    {
+        var b = go.GetComponent<BoxCollider2D>();
+        b.isTrigger = true;
+        b.size = new Vector2(size.x / Mathf.Abs(go.transform.lossyScale.x), size.y / Mathf.Abs(go.transform.lossyScale.y));
+    }
+
+    public static GameObject Prefab(Transform parent, string path, Vector2 pos)
+    {
+        var p = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (p == null) { Debug.LogWarning(tag + " 프리팹 없음: " + path); return null; }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(p, parent.gameObject.scene);
+        go.transform.SetParent(parent, false);
+        go.transform.position = pos;
+        return go;
+    }
+
+    public static GameObject Mob(Transform parent, string prefab, string role, Vector2 pos)
+    {
+        var go = Prefab(parent, "Assets/Prefabs/Enemies/" + prefab + ".prefab", pos);
+        if (go != null) go.name = role + " · " + prefab;
+        return go;
+    }
+
+    /// <summary>제단 (세이브 · 정화). pos = 바닥 윗면.</summary>
+    public static GameObject Shrine(Transform parent, string name, Vector2 floor)
+    {
+        var s = Prefab(parent, "Assets/Prefabs/Field_Object/Shrine.prefab", floor + new Vector2(0f, 2.4f));
+        if (s != null) s.name = name;
+        return s;
+    }
+
+    public static void Lamp(Transform parent, string name, Vector2 pos, Color color, float intensity, float radius)
+    {
+        var go = new GameObject(name, typeof(Light2D));
+        go.transform.SetParent(parent, false);
+        go.transform.position = pos;
+        var l = go.GetComponent<Light2D>();
+        l.lightType = Light2D.LightType.Point; l.color = color; l.intensity = intensity;
+        l.pointLightOuterRadius = radius; l.pointLightInnerRadius = 0.5f;
+        l.shadowsEnabled = false;
+    }
+
+    public static readonly Color LampYellow = new Color(1f, 0.82f, 0.45f);
+
+    public static void HangLamp(Transform parent, string name, Vector2 hangFrom)
+    {
+        Sprite(parent, name, "Obj_Storehouse_HangingLamp_A", hangFrom + new Vector2(0f, -1.6f), 1.6f, "BackGround", 60);
+        Lamp(parent, name + " 빛", hangFrom + new Vector2(0f, -1.0f), LampYellow, 0.75f, 7f);
+    }
+
+    public static void Title(Transform parent, string name, Vector2 pos, Vector2 size, string id, string title, string subtitle)
+    {
+        var go = new GameObject(name, typeof(BoxCollider2D), typeof(AreaTitleZone));
+        go.transform.SetParent(parent, false);
+        go.transform.position = pos;
+        Trigger(go, size);
+        var a = go.GetComponent<AreaTitleZone>(); a.id = id; a.title = title; a.subtitle = subtitle;
+    }
+
+    public static ClueSpot Clue(GameObject art, string id, string title, string summary, string quote, string body, Vector2 area)
+    {
+        var holder = new GameObject("관찰 범위", typeof(BoxCollider2D), typeof(ClueSpot), typeof(KeyPrompt));
+        holder.layer = LayerMask.NameToLayer("FieldObject");
+        holder.transform.SetParent(art.transform.parent, false);
+        holder.transform.position = art.transform.position + new Vector3(0f, area.y * 0.5f);
+        holder.transform.SetParent(art.transform, true);
+        Trigger(holder, area);
+        var c = holder.GetComponent<ClueSpot>();
+        c.id = id; c.title = title; c.summary = summary; c.quote = quote; c.body = body;
+        c.photoOffset = Vector3.zero;
+        holder.GetComponent<KeyPrompt>().offset = new Vector3(0f, area.y * 0.5f + 0.8f, 0f);
+        return c;
+    }
+
+    public static StoryTalkZone Talk(Transform parent, string name, Rect area, string flag, DialogueData.Line[] lines, bool lockPlayer = false, string needFlag = "", string blockFlag = "")
+    {
+        var go = new GameObject("대사 · " + name, typeof(BoxCollider2D), typeof(StoryTalkZone));
+        go.transform.SetParent(parent, false);
+        go.transform.position = area.center;
+        Trigger(go, area.size);
+        var t = go.GetComponent<StoryTalkZone>();
+        t.flag = flag; t.lines = lines; t.lockPlayer = lockPlayer; t.needFlag = needFlag; t.blockFlag = blockFlag;
+        return t;
+    }
+
+    public static GameObject Marker(Transform parent, string name, Vector2 bottom, Vector2 size, Color color)
+    {
+        var go = new GameObject("[" + name + "]", typeof(StoryMarker));
+        go.transform.SetParent(parent, false);
+        go.transform.position = bottom;
+        var m = go.GetComponent<StoryMarker>(); m.kind = StoryMarker.Kind.Npc; m.note = name; m.size = size;
+        var fill = new GameObject("Fill", typeof(SpriteRenderer));
+        fill.transform.SetParent(go.transform, false);
+        fill.transform.localPosition = new Vector3(0f, size.y * 0.5f, 0f);
+        var sr = fill.GetComponent<SpriteRenderer>();
+        sr.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+        sr.drawMode = SpriteDrawMode.Sliced; sr.size = size; sr.color = color;
+        sr.sortingLayerName = "Ground"; sr.sortingOrder = 5;
+        return go;
+    }
+
+    public static BoxCollider2D Solid(Transform parent, string name, Rect r)
+    {
+        var go = new GameObject(name, typeof(BoxCollider2D));
+        go.layer = LayerMask.NameToLayer("Ground");
+        go.transform.SetParent(parent, false);
+        go.transform.position = r.center;
+        var b = go.GetComponent<BoxCollider2D>();
+        b.size = r.size;
+        return b;
+    }
+
+    /// <summary>↑로 여는 문 · 뚜껑. solid(막는 상자) + panel(그림) + 열기 범위(StoryDoor). 열기 범위를 문 한쪽에만 두면 그쪽에서만 열린다.</summary>
+    public static StoryDoor Door(Transform parent, string name, string id, string text, Rect solidRect, string art, Rect artRect, Rect openArea, Vector3 openOffset, bool fitWidth = false)
+    {
+        var root = new GameObject(name).transform;
+        root.SetParent(parent, false);
+        var solid = Solid(root, "막는 벽", solidRect);
+        var panel = new GameObject("문짝").transform;
+        panel.SetParent(root, false);
+        panel.position = new Vector3(artRect.center.x, artRect.yMin);
+        Sprite(panel, "그림", art, new Vector2(artRect.center.x, artRect.yMin), fitWidth ? 0f : artRect.height, "Ground", 8, fitWidth ? artRect.width : 0f);
+
+        var opener = new GameObject("열기 범위", typeof(BoxCollider2D), typeof(StoryDoor), typeof(KeyPrompt));
+        opener.layer = LayerMask.NameToLayer("FieldObject");
+        opener.transform.SetParent(root, false);
+        opener.transform.position = openArea.center;
+        Trigger(opener, openArea.size);
+        var d = opener.GetComponent<StoryDoor>();
+        d.id = id; d.interactionText = text; d.panel = panel; d.solid = solid; d.openOffset = openOffset; d.openAlpha = 0.25f;
+        var kp = opener.GetComponent<KeyPrompt>(); kp.label = text; kp.offset = new Vector3(0f, openArea.height * 0.5f + 0.6f, 0f);
+        return d;
+    }
+
+    /// <summary>열쇠가 있어야 여는 문: Door를 만들고 열기 범위를 꺼 둔 뒤, 같은 자리에 잠김 안내(StoryKeyLock)를 둔다.</summary>
+    public static void KeyDoor(Transform parent, string name, string id, string keyFlag, Rect doorCells, Rect openArea, DialogueData.Line[] lockedLines)
+    {
+        var d = Door(parent, name, id, "열쇠로 열기", doorCells, "Obj_ToadCastle_KeyDoor_A", doorCells, openArea, new Vector3(0f, doorCells.height - 0.3f, 0f));
+        GameObject opener = d.gameObject;
+        opener.SetActive(false);
+        var lockGo = new GameObject("잠김 안내", typeof(BoxCollider2D), typeof(StoryKeyLock), typeof(KeyPrompt));
+        lockGo.layer = LayerMask.NameToLayer("FieldObject");
+        lockGo.transform.SetParent(opener.transform.parent, false);
+        lockGo.transform.position = openArea.center;
+        Trigger(lockGo, openArea.size);
+        var k = lockGo.GetComponent<StoryKeyLock>();
+        k.keyFlag = keyFlag; k.opener = opener; k.lockedLines = lockedLines;
+        var kp = lockGo.GetComponent<KeyPrompt>(); kp.label = "살피기"; kp.offset = new Vector3(0f, openArea.height * 0.5f + 0.6f, 0f);
+    }
+
+    public static void FallReturn(Transform parent, string name, Rect area, Vector2 back, int damage = 20)
+    {
+        var go = new GameObject(name, typeof(BoxCollider2D), typeof(DeepWaterReturn));
+        go.transform.SetParent(parent, false);
+        go.transform.position = area.center;
+        Trigger(go, area.size);
+        var point = new GameObject("돌아갈 자리").transform;
+        point.SetParent(go.transform, false);
+        point.position = back;
+        var r = go.GetComponent<DeepWaterReturn>();
+        r.returnPoint = point; r.damage = damage;
+    }
+
+    public static Transform Point(Transform parent, string name, Vector2 pos)
+    {
+        var t = new GameObject(name).transform;
+        t.SetParent(parent, false);
+        t.position = pos;
+        return t;
+    }
+
+    public static DialogueData.Line L(string speaker, string text) => new DialogueData.Line { speaker = speaker, text = text };
+
+    // ───────────────────────── 임시 그림 (그레이 박스) ─────────────────────────
+
+    /// <summary>Objects 폴더의 없는 그림만 회색 상자로 만든다. kind 1 물건 · 2 사람 · 3 단서.</summary>
+    public static int EnsureObjects(IEnumerable<(string name, int w, int h, int kind)> list)
+    {
+        int made = 0;
+        foreach (var p in list)
+        {
+            string path = Obj + p.name + ".png";
+            if (File.Exists(path)) continue;
+            File.WriteAllBytes(path, Draw(p.w, p.h, p.kind));
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            made++;
+        }
+        return made;
+    }
+
+    /// <summary>먼 배경(Temp 폴더, 16:9)의 없는 것만 회색 판으로 만든다.</summary>
+    public static int EnsureFar(params string[] names)
+    {
+        int made = 0;
+        foreach (var n in names)
+        {
+            string path = Temp + n + ".png";
+            if (File.Exists(path)) continue;
+            File.WriteAllBytes(path, Draw(1456, 816, 0));
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            made++;
+        }
+        return made;
+    }
+
+    /// <summary>근경 벽 그림(Near 폴더)의 없는 것만 회색 판으로 만든다. 가운데 기준점 · Full Rect (늘려 그리기용). 1칸 = 32px.</summary>
+    public static int EnsureNear(IEnumerable<(string name, int wCells, int hCells)> list)
+    {
+        if (!Directory.Exists(Near)) { Directory.CreateDirectory(Near); AssetDatabase.Refresh(); }
+        int made = 0;
+        foreach (var p in list)
+        {
+            string path = Near + p.name + ".png";
+            if (File.Exists(path)) continue;
+            File.WriteAllBytes(path, Draw(p.wCells * 32, p.hCells * 32, 0));
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            NearImport(path);
+            made++;
+        }
+        return made;
+    }
+
+    /// <summary>Near 폴더 그림 설정: 가운데 기준점 · Full Rect · 1칸 32px (늘려 그리기용).</summary>
+    public static void NearImport(string path)
+    {
+        {
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (ti == null) { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); ti = (TextureImporter)AssetImporter.GetAtPath(path); }
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            var s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            s.spriteAlignment = (int)SpriteAlignment.Center;
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            s.spritePixelsPerUnit = 32f;
+            ti.SetTextureSettings(s);
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.maxTextureSize = 4096;
+            ti.SaveAndReimport();
+        }
+    }
+
+    static byte[] Draw(int w, int h, int kind)
+    {
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        var px = new Color32[w * h];
+        Color baseC = kind switch
+        {
+            0 => new Color(0.42f, 0.40f, 0.36f),
+            2 => new Color(0.62f, 0.55f, 0.50f),
+            3 => new Color(0.80f, 0.68f, 0.30f),
+            _ => new Color(0.58f, 0.56f, 0.52f),
+        };
+        int border = Mathf.Max(3, Mathf.Min(w, h) / 40);
+        for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            float u = x / (float)(w - 1), v = y / (float)(h - 1);
+            bool edge = x < border || y < border || x >= w - border || y >= h - border;
+            bool diag = Mathf.Abs(u - v) < 0.004f * Mathf.Max(1f, w / (float)h) || Mathf.Abs(u - (1f - v)) < 0.004f * Mathf.Max(1f, w / (float)h);
+            Color c;
+            if (kind == 0)
+            {
+                c = Color.Lerp(baseC * 0.75f, baseC * 1.1f, v); c.a = 1f;
+                if ((x / 32 + y / 32) % 2 == 0) c = Color.Lerp(c, Color.black, 0.06f);   // 1칸 = 32px 바둑판
+                if (diag) c = Color.Lerp(c, Color.white, 0.2f);
+                if (edge) c = baseC * 0.45f;
+            }
+            else if (kind == 2)
+            {
+                const float cx = 0.5f, headY = 0.84f, headR = 0.11f;
+                float dx = (u - cx) * (w / (float)h), dy = v - headY;
+                bool head = dx * dx + dy * dy < headR * headR;
+                float half = Mathf.Lerp(0.42f, 0.22f, v / 0.72f);
+                bool body = v < 0.72f && Mathf.Abs(u - cx) < half;
+                c = head || body ? baseC : new Color(baseC.r, baseC.g, baseC.b, 0.12f);
+                if (edge) c = new Color(baseC.r * 0.5f, baseC.g * 0.5f, baseC.b * 0.5f, 0.9f);
+            }
+            else
+            {
+                c = new Color(baseC.r, baseC.g, baseC.b, 0.6f);
+                if (diag) c = new Color(1f, 1f, 1f, 0.6f);
+                if (edge) c = new Color(baseC.r * 0.45f, baseC.g * 0.45f, baseC.b * 0.45f, 0.95f);
+            }
+            px[y * w + x] = c;
+        }
+        tex.SetPixels32(px);
+        tex.Apply();
+        byte[] png = tex.EncodeToPNG();
+        Object.DestroyImmediate(tex);
+        return png;
+    }
+}

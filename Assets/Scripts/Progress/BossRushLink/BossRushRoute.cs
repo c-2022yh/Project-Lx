@@ -9,9 +9,11 @@ using UnityEngine.SceneManagement;
 ///
 /// 흐름
 ///   타이틀 "게임하기 → 보스러시" → 대기실(BossRush_Lobby)
-///   대기실 문: 보스 하나 골라 가기(Single) / 연속 도전(Run: 신목 → 각시여우 → 이무기 → 서린)
-///   아레나 안 "대기실로" 포탈 → 대기실. 연속 도전 중이면 다음 보스로 한 칸 나아간다.
-///   (지금은 보스 싸움 장치가 없어서 포탈로 돌아오면 깬 것으로 친다. 보스가 생기면 NotifyBossCleared를 부르면 된다.)
+///   대기실 문: 보스 하나 골라 가기(Single) / 연속 도전(Run: 신목 → 각시여우 → 서린)
+///   이무기는 보스러시에서 빠졌다 (12.15). 서린은 맵10(Test_Map10_Imugi) 이무기 아레나를 빌려 쓴다
+///   (아레나 안 BossRushBossSwap이 보스러시 서린일 때만 이무기 자리를 서린 자리로 바꾼다. 스토리 모드는 그대로).
+///   보스 쪽에서 Esc → 대기실 (12.15, "대기실로" 포탈 대신. 포탈은 지우지 않고 꺼 둔다). 연속 도전 중이면 다음 보스로 한 칸 나아간다.
+///   (지금은 보스 싸움 장치가 없어서 Esc로 돌아오면 깬 것으로 친다. 보스가 생기면 NotifyBossCleared를 부르면 된다.)
 ///
 /// 세이브 슬롯 없이 메모리에서만 돈다. 타이틀로 가면 꺼진다.
 /// 정환 님의 BossRushSession(클래스 상자·보상)과는 아직 이어 붙이지 않았다. 보스가 생기면 그때 연결한다.
@@ -46,11 +48,20 @@ public static class BossRushRoute
         new BossStop(Boss.GaksiFox, "각시여우", "WT_04",            "BR_Arrive_GaksiFox"),
         new BossStop(Boss.Toad,     "업두꺼비", "WT_06",            "BR_Arrive_Toad"),
         new BossStop(Boss.Imugi,    "이무기",   "Test_Map10_Imugi", "BR_Arrive_Imugi"),
-        new BossStop(Boss.Serin,    "서린",     "WT_Final",         "BR_Arrive_Serin"),
+        // 서린: WT_Final 빈 꽃방 대신 맵10 이무기 아레나를 빌려 쓴다 (도착 지점도 이무기 것을 같이 쓴다).
+        new BossStop(Boss.Serin,    "서린",     "Test_Map10_Imugi", "BR_Arrive_Imugi"),
     };
 
+    /// <summary>보스러시에서 뺀 보스 (대기실 문도 꺼지고 연속 도전 순서에도 없다). 이무기 아레나는 서린이 쓴다.</summary>
+    public static readonly Boss[] Excluded = { Boss.Imugi };
+
+    public static bool IsSelectable(Boss boss) => System.Array.IndexOf(Excluded, boss) < 0;
+
+    /// <summary>보스러시로 이 보스에게 와 있는가 (스토리 모드면 늘 false).</summary>
+    public static bool IsFighting(Boss boss) => IsActive && Current == boss;
+
     /// <summary>연속 도전 순서 (업두꺼비는 지금 맵만 있어서 빠져 있다).</summary>
-    public static readonly Boss[] RunOrder = { Boss.Shinmok, Boss.GaksiFox, Boss.Imugi, Boss.Serin };
+    public static readonly Boss[] RunOrder = { Boss.Shinmok, Boss.GaksiFox, Boss.Serin };
 
     /// <summary>보스러시 모드인가. 스토리 모드면 false.</summary>
     public static bool IsActive { get; private set; }
@@ -105,7 +116,7 @@ public static class BossRushRoute
     }
 
     /// <summary>대기실에서 보스 하나를 골라 간다.</summary>
-    public static bool GoToBoss(Boss boss) => Travel(boss, false);
+    public static bool GoToBoss(Boss boss) => IsSelectable(boss) && Travel(boss, false);
 
     /// <summary>연속 도전: 처음부터 다시 시작하거나 이어서 다음 보스로 간다.</summary>
     public static bool GoToNextRunBoss()
@@ -133,6 +144,19 @@ public static class BossRushRoute
         SceneTransitionData.TargetSpawnId = LobbySpawnId;
         SceneFader.LoadScene(LobbySceneName);
         return true;
+    }
+
+    /// <summary>
+    /// 보스러시 중 Esc (UIManager가 열린 창이 하나도 없을 때만 부른다).
+    /// 보스 쪽 씬이면 대기실로 돌아가고 true. 스토리 모드이거나 대기실 안이면 false라서 평소처럼 일시정지가 열린다.
+    /// 옛 "대기실로" 포탈과 같이, 연속 도전 중이면 지금 보스를 깬 것으로 친다.
+    /// </summary>
+    public static bool TryEscapeToLobby()
+    {
+        if (!IsActive || SceneManager.GetActiveScene().name == LobbySceneName) return false;
+        if (SceneFader.IsTransitioning) return true;   // 이미 넘어가는 중: 일시정지도 열지 않는다
+        NotifyBossCleared();
+        return ReturnToLobby();
     }
 
     private static bool Travel(Boss boss, bool run)

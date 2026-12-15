@@ -35,7 +35,8 @@ public sealed class BossRushDoor : MonoBehaviour, IInteractable
 
     private void Awake()
     {
-        if (!BossRushRoute.IsActive) gameObject.SetActive(false);
+        // 스토리 모드거나, 보스러시에서 뺀 보스(이무기)의 문이면 끈다.
+        if (!BossRushRoute.IsActive || (kind == Kind.Boss && !BossRushRoute.IsSelectable(boss))) gameObject.SetActive(false);
     }
 
     private void Start() => RefreshLabel();
