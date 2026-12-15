@@ -26,13 +26,18 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     [SerializeField, Range(0.01f, 0.99f)] private float phaseTwoHealth = 0.5f;
     [SerializeField, Min(0.01f)] private float parryStagger = 0.8f;
 
-    [Header("Double Jump")]
+    [Header("Jump")]
+    [SerializeField, Min(0.1f)] private float jumpInterval = 2.6f;
+    [SerializeField, Min(0.1f)] private float jumpDistance = 1.45f;
+    [SerializeField, Min(0.1f)] private float jumpHeight = 0.85f;
+    [SerializeField, Min(0.1f)] private float jumpDuration = 0.42f;
     [SerializeField, Min(0.1f)] private float doubleJumpHeight = 1.6f;
     [SerializeField, Min(0.1f)] private float doubleJumpDuration = 0.52f;
 
     [Header("Attacks")]
     [SerializeField, Min(0.1f)] private float meleeRange = 1.7f;
     [SerializeField, Min(0.1f)] private float dashRange = 5f;
+    [SerializeField, Min(0f)] private float dashCooldown = 4.5f;
     [SerializeField, Min(0.1f)] private float castRange = 8f;
     [SerializeField, Min(0.1f)] private float castHeight = 0.6f;
     [SerializeField, Min(0.1f)] private float castSpeed = 10f;
@@ -50,15 +55,25 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         damageType = DamageType.Magical, damageMultiplier = 1f, canBeParried = true
     };
 
+    [Header("Sound")]
+    [SerializeField] private SoundCue swordSwingSound = new();
+    [SerializeField] private SoundCue dashWarningSound = new();
+    [SerializeField] private SoundCue dashReleaseSound = new();
+    [SerializeField] private SoundCue jumpSound = new();
+    [SerializeField] private SoundCue phaseTwoSound = new();
+    [SerializeField] private SoundCue parryStaggerSound = new();
+
     private readonly float[] readyAt = new float[5];
     private readonly RaycastHit2D[] blockingHits = new RaycastHit2D[8];
     private EnemyHealth health;
     private EnemyStats stats;
     private Rigidbody2D body;
     private CapsuleCollider2D capsule;
+    private SeorinAuraFx aura;
     private IPlayerHealth player;
     private Coroutine action;
     private GolemBossArea area;
+    private SeorinDashFx dashTrace;
     private AttackParryContext parryContext;
     private AttackParryContext waveParryContext;
     private EnemyProjectile swordWave;
@@ -70,6 +85,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     private int facing = 1;
     private string visualState;
     private float nextSearch;
+    private float nextJumpAt;
 
     public bool IsPlayingDeath { get; private set; }
 
@@ -87,11 +103,13 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         stats = GetComponent<EnemyStats>();
         body = GetComponent<Rigidbody2D>();
         capsule = GetComponent<CapsuleCollider2D>();
+        if (spriteRenderer != null) aura = new SeorinAuraFx(spriteRenderer);
     }
 
     private void OnEnable()
     {
         health.DeathPresentationRequested += HandleDeath;
+        aura?.SetOutline(phaseTwo: false);
         if (autoBegin) Begin(null);
     }
 
@@ -117,6 +135,8 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         phaseTwo = false;
         lastPattern = Pattern.None;
         Array.Clear(readyAt, 0, readyAt.Length);
+        readyAt[(int)Pattern.PiercingDash] = Time.time + 2f;
+        nextJumpAt = Time.time + 1.2f;
         Play("Idle");
     }
 
@@ -126,6 +146,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (staggerPending)
         {
             CancelAction();
+            GameAudio.Play(parryStaggerSound, body.position, transform);
             action = StartCoroutine(Pause("Hit", parryStagger));
             return;
         }
@@ -147,6 +168,9 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (!phaseTwo && health.CurrentHp <= health.MaxHp * phaseTwoHealth)
         {
             phaseTwo = true;
+            Bounds shape = capsule.bounds;
+            aura?.EnterPhaseTwo(new Vector3(shape.center.x, shape.min.y + 0.04f, shape.center.z));
+            GameAudio.Play(phaseTwoSound, body.position, transform);
             action = StartCoroutine(Pause("Idle", 0.7f));
             onPhaseTwo.Invoke();
             return;
@@ -154,11 +178,13 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
 
         Vector2 delta = TargetCenter - (Vector2)capsule.bounds.center;
         Face(delta.x);
+        if (Time.time >= nextJumpAt && TryStartMovementJump(delta.x)) return;
+
         Pattern pattern = SelectPattern(delta);
         if (pattern != Pattern.None)
         {
             lastPattern = pattern;
-            readyAt[(int)pattern] = Time.time + 2.5f;
+            readyAt[(int)pattern] = Time.time + (pattern == Pattern.PiercingDash ? dashCooldown : 2.5f);
             action = StartCoroutine(RunPattern(pattern));
         }
         else if (Mathf.Abs(delta.x) > meleeRange * 0.8f)
@@ -232,6 +258,34 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
 
         Play("Idle");
         yield return new WaitForSeconds(recovery);
+        if (pattern == Pattern.PiercingDash)
+            readyAt[(int)pattern] = Time.time + dashCooldown;
+        action = null;
+    }
+
+    private bool TryStartMovementJump(float horizontalDistance)
+    {
+        float distance = Mathf.Abs(horizontalDistance);
+        float travel = distance > meleeRange
+            ? Mathf.Min(jumpDistance, distance - meleeRange * 0.75f)
+            : -jumpDistance;
+        float startX = capsule.bounds.center.x;
+        if (!TryGetJumpLanding(startX + facing * travel, out Vector2 landing) &&
+            !TryGetJumpLanding(startX, out landing))
+        {
+            nextJumpAt = Time.time + 0.35f;
+            return false;
+        }
+
+        nextJumpAt = Time.time + jumpInterval;
+        action = StartCoroutine(MovementJump(landing));
+        return true;
+    }
+
+    private IEnumerator MovementJump(Vector2 landing)
+    {
+        yield return Jump(landing, doubleJump: false);
+        Play("Idle");
         action = null;
     }
 
@@ -244,7 +298,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (crossOver)
         {
             if (!TryGetDoubleJumpLanding(out Vector2 landing)) yield break;
-            yield return DoubleJump(landing);
+            yield return Jump(landing, doubleJump: true);
             if (staggerPending || !HasPlayer ||
                 Mathf.Abs(body.position.x - landing.x) > 0.08f ||
                 Mathf.Abs(body.position.y - landing.y) > 0.08f) yield break;
@@ -268,10 +322,16 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (forward <= 0f || forward > meleeRange || Mathf.Abs(target.y - center.y) > attackHeight)
             return false;
 
-        float landingX = target.x + facing * meleeRange * 0.65f;
+        return TryGetJumpLanding(target.x + facing * meleeRange * 0.65f, out landing);
+    }
+
+    private bool TryGetJumpLanding(float landingX, out Vector2 landing)
+    {
+        landing = default;
+        Bounds shape = capsule.bounds;
+        Vector2 center = shape.center;
         if (arena is Bounds room &&
-            (landingX - shape.extents.x < room.min.x || landingX + shape.extents.x > room.max.x ||
-             shape.max.y + doubleJumpHeight > room.max.y))
+            (landingX - shape.extents.x < room.min.x || landingX + shape.extents.x > room.max.x))
             return false;
 
         const float floorProbeHeight = 0.16f;
@@ -286,26 +346,23 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         return true;
     }
 
-    private IEnumerator DoubleJump(Vector2 landing)
+    private IEnumerator Jump(Vector2 landing, bool doubleJump)
     {
+        float duration = doubleJump ? doubleJumpDuration : jumpDuration;
+        float height = doubleJump ? doubleJumpHeight : jumpHeight;
         Vector2 start = body.position;
         ContactFilter2D filter = new() { useTriggers = false };
         filter.SetLayerMask(solidLayers);
         var fixedStep = new WaitForFixedUpdate();
-        Play("DoubleJump", true);
+        Play(doubleJump ? "DoubleJump" : "Jump", true);
+        GameAudio.Play(jumpSound, start, transform);
         float elapsed = 0f;
-        while (elapsed < doubleJumpDuration)
+        while (elapsed < duration)
         {
-            elapsed = Mathf.Min(elapsed + Time.fixedDeltaTime, doubleJumpDuration);
-            float progress = elapsed / doubleJumpDuration;
+            elapsed = Mathf.Min(elapsed + Time.fixedDeltaTime, duration);
+            float progress = elapsed / duration;
             Vector2 next = Vector2.Lerp(start, landing, progress);
-            const float boostTime = 0.42f;
-            const float boostHeight = 0.42f;
-            bool beforeBoost = progress < boostTime;
-            float segment = beforeBoost ? progress / boostTime : (progress - boostTime) / (1f - boostTime);
-            float baseline = beforeBoost ? boostHeight * segment : boostHeight * (1f - segment);
-            float lift = beforeBoost ? 0.3f : 0.76f;
-            next.y += (baseline + 4f * lift * segment * (1f - segment)) * doubleJumpHeight;
+            next.y += height * (doubleJump ? DoubleJumpArc(progress) : Mathf.Sin(progress * Mathf.PI));
             Vector2 movement = next - body.position;
             float distance = movement.magnitude;
             if (distance > 0.001f)
@@ -323,6 +380,17 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         }
     }
 
+    private static float DoubleJumpArc(float progress)
+    {
+        const float boostTime = 0.42f;
+        const float boostHeight = 0.42f;
+        bool beforeBoost = progress < boostTime;
+        float segment = beforeBoost ? progress / boostTime : (progress - boostTime) / (1f - boostTime);
+        float baseline = beforeBoost ? boostHeight * segment : boostHeight * (1f - segment);
+        float lift = beforeBoost ? 0.3f : 0.76f;
+        return baseline + 4f * lift * segment * (1f - segment);
+    }
+
     private IEnumerator PiercingDash()
     {
         float travel = ClearTravel(dashRange);
@@ -334,9 +402,21 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     {
         float reach = dash ? range : ClearTravel(range);
         if (reach < 0.05f) yield break;
+        if (dash) GameAudio.Play(dashWarningSound, body.position, transform);
         yield return Warn(state, capsule.bounds.center, reach, attackHeight, windup, spec);
-        if (dash) MoveInstantly(reach);
-        area.Commit(CreateDamage(spec), playerLayers, 0.1f, null);
+        GameAudio.Play(dash ? dashReleaseSound : swordSwingSound, body.position, transform);
+        DamageInfo damage = CreateDamage(spec);
+        if (dash)
+        {
+            Vector3 start = capsule.bounds.center;
+            float initialX = body.position.x;
+            MoveInstantly(reach);
+            Vector3 end = start + Vector3.right * (body.position.x - initialX);
+            dashTrace = SeorinDashFx.Trace(start, end);
+            if (dashTrace != null && damage.parryContext != null)
+                damage.parryContext.OnParried += ShatterDashTrace;
+        }
+        area.Commit(damage, playerLayers, 0.1f, null);
         yield return new WaitForSeconds(0.1f);
         ClearArea();
     }
@@ -379,6 +459,13 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     }
 
     private void HandleParry(PlayerActor _) => staggerPending = true;
+
+    private void ShatterDashTrace(PlayerActor playerActor)
+    {
+        if (dashTrace == null) return;
+        dashTrace.Shatter(playerActor.transform.position);
+        dashTrace = null;
+    }
 
     private void Face(float delta)
     {
@@ -433,6 +520,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         CancelAction();
         engaged = false;
         IsPlayingDeath = true;
+        aura?.SetOutline(phaseTwo: false, visible: false);
         action = StartCoroutine(Death(finishDeath));
     }
 
@@ -447,8 +535,13 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
 
     private void ClearArea()
     {
-        if (parryContext != null) parryContext.OnParried -= HandleParry;
+        if (parryContext != null)
+        {
+            parryContext.OnParried -= HandleParry;
+            parryContext.OnParried -= ShatterDashTrace;
+        }
         parryContext = null;
+        dashTrace = null;
         if (area == null) return;
         area.gameObject.SetActive(false);
         Destroy(area.gameObject);

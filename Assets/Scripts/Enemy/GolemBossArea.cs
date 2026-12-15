@@ -15,6 +15,12 @@ public class GolemBossArea : MonoBehaviour
     public Vector2 Center { get; private set; }
     public Vector2 Size { get; private set; }
     public bool IsCommitted { get; private set; }
+    public bool HasRootImpact => rootSprite != null;
+    private Sprite rootSprite;
+    private ShinmokRootBurst rootEffect;
+    private float rootCommittedAt;
+
+    public void SetRootImpact(Sprite sprite) => rootSprite = sprite;
     private SpriteRenderer fill;
     private readonly List<SpriteRenderer> borders = new List<SpriteRenderer>();
     private readonly List<Collider2D> overlaps = new List<Collider2D>();
@@ -115,7 +121,8 @@ public class GolemBossArea : MonoBehaviour
         borders.Add(border);
     }
 
-    public void SetProgress(float progress, bool brightenBorder = false, float minimumFillAlpha = 0.18f)
+    public void SetProgress(float progress, bool brightenBorder = false, float minimumFillAlpha = 0.18f,
+        float remainingWarningTime = float.PositiveInfinity)
     {
         if (IsCommitted || fill == null) return;
         Color color = warningColor;
@@ -123,6 +130,11 @@ public class GolemBossArea : MonoBehaviour
         fill.color = color;
         color.a = brightenBorder ? Mathf.Lerp(0.6f, 1f, Mathf.InverseLerp(0.75f, 1f, progress)) : 0.9f;
         foreach (var border in borders) border.color = color;
+        if (HasRootImpact && remainingWarningTime <= ShinmokRootBurst.RiseTime)
+        {
+            if (rootEffect == null) rootEffect = ShinmokRootBurst.Create(rootSprite, Center, Size);
+            rootEffect.SetRiseProgress(1f - remainingWarningTime / ShinmokRootBurst.RiseTime);
+        }
         if (fallingRock != null)
         {
             fallingRock.enabled = progress >= 0.65f;
@@ -142,6 +154,12 @@ public class GolemBossArea : MonoBehaviour
         impactPrefab = impact;
         fill.color = new Color(1f, 0.65f, 0.15f, 0.65f);
         foreach (var border in borders) border.enabled = false;
+        if (HasRootImpact)
+        {
+            if (rootEffect == null) rootEffect = ShinmokRootBurst.Create(rootSprite, Center, Size);
+            rootCommittedAt = Time.time;
+            rootEffect.Commit(lifetime);
+        }
         if (impactPrefab != null)
         {
             GameObject effect = Instantiate(impactPrefab, Center, Quaternion.identity);
@@ -155,7 +173,14 @@ public class GolemBossArea : MonoBehaviour
     {
         if (!IsCommitted) return;
         if (damage.attacker == null) { Destroy(gameObject); return; }
+        // Root visuals and their damage window use the same scaled clock.
+        if (HasRootImpact && Time.time - rootCommittedAt >= lifetime)
+        {
+            Destroy(gameObject);
+            return;
+        }
         DealDamage();
+        if (HasRootImpact) return;
         elapsed += Time.fixedDeltaTime;
         if (elapsed >= lifetime) Destroy(gameObject);
     }
@@ -183,5 +208,10 @@ public class GolemBossArea : MonoBehaviour
     public void CancelWarning()
     {
         if (!IsCommitted) Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (!IsCommitted && rootEffect != null) Destroy(rootEffect.gameObject);
     }
 }

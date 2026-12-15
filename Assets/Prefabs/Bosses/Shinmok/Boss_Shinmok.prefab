@@ -393,7 +393,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   offense:
-    physicalAttack: 20
+    physicalAttack: 15
     magicalAttack: 1
     physicalPenetration: 0
     magicalPenetration: 0
@@ -428,7 +428,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 28000
+  maxHp: 24000
   healthBar: {fileID: 0}
   damagePopupPrefab: {fileID: 4418119550550923920, guid: f9203d53f7bdee24b9be1417d4647687, type: 3}
   damagePopupOffset: {x: 0, y: 6.2, z: 0}
@@ -751,14 +751,12 @@ MonoBehaviour:
       useFallback: 0
       fallbackSound: 5
   rockCount: 5
-  rockInterval: 0.45
-  rockSprite: {fileID: 0}
+  rockInterval: 0.5
+  rockSprite: {fileID: 21300000, guid: 3da78809dd0d67e43aeb4952b20ceba7, type: 3}
   rockSprites:
-  - {fileID: 21300000, guid: c452ad5a9e404b66ba508c0568bb549c, type: 3}
-  - {fileID: 21300000, guid: 497b3a91792b4bea85a289484b6e1c0e, type: 3}
-  - {fileID: 21300000, guid: ba212720e1164961a58c719b71e715a9, type: 3}
-  - {fileID: 21300000, guid: 6cc244803169487d8c821d293bfef039, type: 3}
-  - {fileID: 21300000, guid: ce8cd25f4e764bc58c11644ad32bc5e1, type: 3}
+  - {fileID: 21300000, guid: 3da78809dd0d67e43aeb4952b20ceba7, type: 3}
+  slamRootSprite: {fileID: 21300000, guid: 996d1a4ed37387f49aa9f2eee1c9356b, type: 3}
+  crushRootSprite: {fileID: 21300000, guid: 4244affa3ff6535458b9994234e4db88, type: 3}
   rockDropHeight: 13
   phaseTwoHealth: 0.5
   phaseChangeTime: 1.6

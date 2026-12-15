@@ -9,6 +9,59 @@ public static class GolemBossSetup
     public const string ShinmokPrefabPath = "Assets/Prefabs/Bosses/Shinmok/Boss_Shinmok.prefab";
     public const string PlaceholderPath = "Assets/Prefabs/Bosses/GolemPlaceholder.asset";
 
+    [MenuItem("Project Lx/Boss/Apply Root Slams to Shinmok Prefab")]
+    public static void ApplyShinmokRootSlams()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        AssetDatabase.Refresh();
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(ShinmokPrefabPath) == null)
+            throw new System.InvalidOperationException("Shinmok prefab is missing: " + ShinmokPrefabPath);
+        GameObject root = PrefabUtility.LoadPrefabContents(ShinmokPrefabPath);
+        try
+        {
+            var controller = root.GetComponent<GolemBossController>();
+            if (controller == null)
+                throw new System.InvalidOperationException("Shinmok prefab is missing GolemBossController.");
+            Sprite slamRoot = ImportShinmokSprite("char_shinmok_root_slam", 100f, new Vector2(0.5f, 0.5f));
+            Sprite crushRoot = ImportShinmokSprite("char_shinmok_root_crush", 100f, new Vector2(0.5f, 0.5f));
+            var attacks = new SerializedObject(controller);
+            attacks.FindProperty("slamRootSprite").objectReferenceValue = slamRoot;
+            attacks.FindProperty("crushRootSprite").objectReferenceValue = crushRoot;
+            attacks.ApplyModifiedPropertiesWithoutUndo();
+            Selection.activeObject = PrefabUtility.SaveAsPrefabAsset(root, ShinmokPrefabPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Shinmok] Root slam sprites applied.");
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+
+    [MenuItem("Project Lx/Boss/Apply Falling Branch to Shinmok Prefab")]
+    public static void ApplyShinmokFallingBranch()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        AssetDatabase.Refresh();
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(ShinmokPrefabPath) == null)
+            throw new System.InvalidOperationException("Shinmok prefab is missing: " + ShinmokPrefabPath);
+
+        GameObject root = PrefabUtility.LoadPrefabContents(ShinmokPrefabPath);
+        try
+        {
+            var controller = root.GetComponent<GolemBossController>();
+            if (controller == null)
+                throw new System.InvalidOperationException("Shinmok prefab is missing GolemBossController.");
+
+            Sprite branch = ImportShinmokSprite("char_shinmok_falling_branch_pointed", 100f, new Vector2(0.5f, 0.5f));
+            var attacks = new SerializedObject(controller);
+            attacks.FindProperty("rockSprite").objectReferenceValue = branch;
+            SetSpriteArray(attacks.FindProperty("rockSprites"), branch);
+            attacks.ApplyModifiedPropertiesWithoutUndo();
+            Selection.activeObject = PrefabUtility.SaveAsPrefabAsset(root, ShinmokPrefabPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Shinmok] Falling branch applied: " + ShinmokPrefabPath);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+
     [MenuItem("Project Lx/Boss/Apply Shinmok Art to Shinmok Prefab")]
     public static void ApplyShinmokArt()
     {
