@@ -46,9 +46,18 @@ public partial class OrbHUD
         };
     }
 
+    private bool UsesMoonPhase => classState?.MoonSword != null;
+
+    private void RefreshMoonPhase()
+    {
+        hasAppliedStyle = false;
+        RefreshOrbDesign();
+    }
+
     private void RefreshOrbDesign()
     {
-        RelicData relic = relicManager != null ? relicManager.EquippedOrbRelic : null;
+        RelicData relic = classState?.MoonOrbDesign
+            ?? (relicManager != null ? relicManager.EquippedOrbRelic : null);
         // Ownership changes also emit this event; do not restart an unchanged equipped orb.
         if (hasAppliedStyle && displayedRelic == relic) return;
 
@@ -99,7 +108,7 @@ public partial class OrbHUD
             awakeningEndEffectInstance = CreateAwakeningEndImage();
         fullChargeBurstInstance = CreateRelicEffect(style.fullChargeBurstPrefab, style.fullChargeBurstLayer);
         if (fullChargeBurstInstance == null && style.fullChargeBurstPrefab == null
-            && style.playFullChargeBurst)
+            && (style.playFullChargeBurst || UsesMoonPhase))
             fullChargeBurstInstance = CreateFallbackChargeBurst();
         UpdateEnergyTarget();
         // A reduced capacity must never retain a previously full visual gauge.

@@ -12,16 +12,19 @@ public sealed class ClassRelicRuntime : IRelicRuntime
     private readonly bool fillOnSelection, fillOnRetry;
     private readonly bool showFullEnergyEffects;
     private readonly float? mirageAttackIncreasePerStack;
+    private readonly bool allowEmptyDF;
 
     public ClassRelicRuntime(PlayerActor player, ClassSkillRule[] rules, ClassEnergyReward basic,
         float regeneration = 0f, bool fillOnSelection = false, bool fillOnRetry = false,
-        bool showFullEnergyEffects = false, float? mirageAttackIncreasePerStack = null)
+        bool showFullEnergyEffects = false, float? mirageAttackIncreasePerStack = null,
+        bool allowEmptyDF = false)
     {
         this.player = player; this.rules = rules; this.basic = basic;
         this.regeneration = regeneration;
         this.fillOnSelection = fillOnSelection; this.fillOnRetry = fillOnRetry;
         this.showFullEnergyEffects = showFullEnergyEffects;
         this.mirageAttackIncreasePerStack = mirageAttackIncreasePerStack;
+        this.allowEmptyDF = allowEmptyDF;
     }
 
     public void Equip()
@@ -29,17 +32,18 @@ public sealed class ClassRelicRuntime : IRelicRuntime
         if (equipped) return;
         if (player == null || player.Skill == null || player.Skill.IsUsingSkill || player.ClassSkills.IsLocked)
             throw new InvalidOperationException("[ClassRelic] A player with an unassigned class is required.");
-        if (rules == null || (rules.Length != 4 && rules.Length != 5))
-            throw new InvalidOperationException("[ClassRelic] Assign ASDF and optionally Q.");
+        if (rules == null)
+            throw new InvalidOperationException("[ClassRelic] Assign the required skills.");
         var unique = new System.Collections.Generic.HashSet<SkillData>();
         var slots = new System.Collections.Generic.HashSet<int>();
         foreach (ClassSkillRule rule in rules)
             if (rule == null || rule.Skill == null || rule.Skill is ParrySkillData || rule.Skill is VitalConversionSkillData
                 || !unique.Add(rule.Skill) || !slots.Add(rule.Slot)
                 || (rule.Slot < 1 || rule.Slot > 4) && rule.Slot != PlayerActions.FifthSkillSlot)
-                throw new InvalidOperationException("[ClassRelic] Assign distinct ASDF skills and optionally Q.");
-        for (int slot = 1; slot <= 4; slot++)
-            if (!slots.Contains(slot)) throw new InvalidOperationException("[ClassRelic] ASDF are required.");
+                throw new InvalidOperationException("[ClassRelic] Assign distinct, valid class skills.");
+        int lastRequiredSlot = allowEmptyDF ? 2 : 4;
+        for (int slot = 1; slot <= lastRequiredSlot; slot++)
+            if (!slots.Contains(slot)) throw new InvalidOperationException("[ClassRelic] A required skill slot is empty.");
 
         IPlayerSkill skills = player.Skill;
         previousSlots = skills.CaptureSlots();
@@ -57,7 +61,7 @@ public sealed class ClassRelicRuntime : IRelicRuntime
             foreach (ClassSkillRule rule in rules) skills.equippedSkills[rule.Slot] = rule.Skill;
             skills.RestoreSlots((SkillData[])skills.equippedSkills.Clone());
             if (!player.ClassSkills.Bind(this, rules, basic, regeneration, fillOnSelection, fillOnRetry,
-                showFullEnergyEffects, mirageAttackIncreasePerStack))
+                showFullEnergyEffects, mirageAttackIncreasePerStack, allowEmptyDF))
                 throw new InvalidOperationException("[ClassRelic] Class is already assigned.");
             if (showFullEnergyEffects) PlayerScreenEffects.Ensure(player);
             equipped = true;

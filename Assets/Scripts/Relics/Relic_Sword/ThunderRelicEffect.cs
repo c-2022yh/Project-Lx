@@ -61,6 +61,9 @@ public class ThunderRelicEffect : RelicEffect
     [SerializeField] private SoundCue impactSound = new SoundCue();
 
     public override IRelicRuntime CreateRuntime(global::ProjectLx.PlayerRuntime.PlayerActor p)
+        => CreateThunderRuntime(p, triggerOnCritical: true);
+
+    internal ThunderRelicRuntime CreateThunderRuntime(global::ProjectLx.PlayerRuntime.PlayerActor p, bool triggerOnCritical)
     {
         return new ThunderRelicRuntime(
             p,
@@ -74,11 +77,11 @@ public class ThunderRelicEffect : RelicEffect
             chainDelay,
             targetLayer,
             chainLightningPrefab,
-            thunderHitEffectPrefab, this
+            thunderHitEffectPrefab, this, triggerOnCritical
         );
     }
 
-    private sealed class ThunderRelicRuntime : IRelicRuntime
+    internal sealed class ThunderRelicRuntime : IRelicRuntime
     {
         private readonly ThunderRelicEffect audioSettings;
         private readonly global::ProjectLx.PlayerRuntime.PlayerActor player;
@@ -101,6 +104,7 @@ public class ThunderRelicEffect : RelicEffect
         private global::ProjectLx.PlayerRuntime.IPlayerStats playerStats;
 
         private bool isEquipped;
+        private readonly bool triggerOnCritical;
 
         public ThunderRelicRuntime(
              global::ProjectLx.PlayerRuntime.PlayerActor player,
@@ -114,10 +118,11 @@ public class ThunderRelicEffect : RelicEffect
              float chainDelay,
              LayerMask targetLayer,
              ChainLightningEffect chainLightningPrefab,
-             GameObject thunderHitEffectPrefab, ThunderRelicEffect audioSettings)
+             GameObject thunderHitEffectPrefab, ThunderRelicEffect audioSettings, bool triggerOnCritical)
         {
             this.player = player;
             this.audioSettings = audioSettings;
+            this.triggerOnCritical = triggerOnCritical;
 
             this.damageType = damageType;
             this.damageMultiplier = damageMultiplier;
@@ -150,7 +155,7 @@ public class ThunderRelicEffect : RelicEffect
 
             isEquipped = true;
 
-            playerAttack.OnAttackHit += HandleAttackHit;
+            if (triggerOnCritical) playerAttack.OnAttackHit += HandleAttackHit;
 
             Debug.Log("[Thunder] ³úÀü À¯¹° ÀåÂø ¿Ï·á");
         }
@@ -159,7 +164,7 @@ public class ThunderRelicEffect : RelicEffect
         {
             isEquipped = false;
 
-            if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack))
+            if (triggerOnCritical && global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerAttack))
             {
                 playerAttack.OnAttackHit -= HandleAttackHit;
             }
@@ -176,8 +181,12 @@ public class ThunderRelicEffect : RelicEffect
             if (target == null) return;
 
             // Ä¡¸íÅ¸°¡ ¾Æ´Ï¸é ³úÀü ¹ßµ¿ X
-            if (!originalDamageInfo.isCritical) return;
-            player.StartCoroutine(ChainLightning(target));
+            if (originalDamageInfo.isCritical) Trigger(target);
+        }
+
+        internal void Trigger(IDamageable target)
+        {
+            if (isEquipped && target != null) player.StartCoroutine(ChainLightning(target));
         }
 
         //³úÀü ¿¬¼â °ø°Ý

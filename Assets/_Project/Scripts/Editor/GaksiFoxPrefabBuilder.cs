@@ -7,80 +7,6 @@ using Object = UnityEngine.Object;
 
 public static class GaksiFoxPrefabBuilder
 {
-    [InitializeOnLoadMethod]
-    private static void ApplyPendingTestTuning()
-    {
-        const string request = ".codex-work/gaksi-tuning-request";
-        if (!File.Exists(request)) return;
-        EditorApplication.delayCall += Apply;
-
-        static void Apply()
-        {
-            const string result = ".codex-work/gaksi-tuning-result";
-            if (!File.Exists(request)) return;
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
-            {
-                EditorApplication.playModeStateChanged += ApplyInEditMode;
-                return;
-            }
-            File.Delete(request);
-            try
-            {
-                var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-                if (scene.path != "Assets/Scenes/Test/Test_BossCombat.unity")
-                    throw new InvalidOperationException("Test_BossCombat is not active.");
-
-                GaksiFoxBossController fox = null;
-                foreach (var candidate in Object.FindObjectsByType<GaksiFoxBossController>(FindObjectsInactive.Include))
-                {
-                    if (candidate.gameObject.scene != scene) continue;
-                    if (fox != null) throw new InvalidOperationException("Multiple fox bosses found.");
-                    fox = candidate;
-                }
-                if (fox == null) throw new InvalidOperationException("No Gaksi Fox in the test scene.");
-
-                Undo.IncrementCurrentGroup();
-                int group = Undo.GetCurrentGroup();
-                Undo.SetCurrentGroupName("Tune Gaksi Fox combat test");
-                var health = new SerializedObject(fox.GetComponent<EnemyHealth>());
-                health.FindProperty("maxHp").floatValue = 10000f;
-                health.ApplyModifiedProperties();
-
-                var setup = new SerializedObject(fox);
-                setup.FindProperty("openingDelay").floatValue = 0.1f;
-                setup.FindProperty("moveSpeed").floatValue = 5f;
-                setup.FindProperty("fanRange").floatValue = 3.8f;
-                setup.FindProperty("fanHitboxScale").floatValue = 2.25f;
-                setup.FindProperty("fanRecovery").floatValue = 0.1f;
-                setup.FindProperty("fanCooldown").floatValue = 0.15f;
-                setup.FindProperty("parryStagger").floatValue = 0.3f;
-                setup.FindProperty("fanDamage.canBeParried").boolValue = true;
-                setup.FindProperty("bellRadius").floatValue = 2.3f;
-                setup.FindProperty("bellRecovery").floatValue = 0.12f;
-                setup.FindProperty("bellCooldown").floatValue = 2f;
-                var origin = (Transform)setup.FindProperty("fanAttackOrigin").objectReferenceValue;
-                setup.ApplyModifiedProperties();
-                Undo.RecordObject(origin, "Move test fan hitbox origin");
-                origin.localPosition = new Vector3(1.75f, 1.2f, 0f);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(origin);
-                Undo.CollapseUndoOperations(group);
-                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
-                File.WriteAllText(result, "OK HP=10000 fanRange=3.8 fanScale=2.25 parry=true bellRadius=2.3");
-            }
-            catch (Exception error)
-            {
-                File.WriteAllText(result, error.ToString());
-            }
-        }
-
-        static void ApplyInEditMode(PlayModeStateChange change)
-        {
-            if (change != PlayModeStateChange.EnteredEditMode) return;
-            EditorApplication.playModeStateChanged -= ApplyInEditMode;
-            Apply();
-        }
-    }
-
     private const string Folder = "Assets/Prefabs/Bosses/GaksiFox";
     private const string Art = "Assets/Sprites/FoxBoss";
     private const string Generated = ".codex-work/generated";
@@ -95,6 +21,8 @@ public static class GaksiFoxPrefabBuilder
         var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (existing != null)
         {
+            var animator = existing.GetComponentInChildren<Animator>();
+            EnsureChop((AnimatorController)animator.runtimeAnimatorController);
             Validate(existing);
             Selection.activeObject = existing;
             return;
@@ -122,6 +50,7 @@ public static class GaksiFoxPrefabBuilder
         AnimationClip death = Clip("Death", false, 0.8f, Frame("Hit/char_gaksi_fox_death_01.png", 0f));
 
         var animatorController = BuildAnimator(idle, fan, bell, hit, death);
+        EnsureChop(animatorController);
         var slash = GeneratedSprite("GaksiFoxFanSlash", "tex_gaksi_fox_fan_slash.png", new Vector2(0.5f, 0.5f));
         EnemyAttackHitbox hitbox = BuildHitbox(slash);
         Sprite idleSprite = (Sprite)AnimationUtility.GetObjectReferenceCurve(idle, SpriteBinding())[0].value;
@@ -210,6 +139,23 @@ public static class GaksiFoxPrefabBuilder
         return controller;
     }
 
+    private static void EnsureChop(AnimatorController controller)
+    {
+        var machine = controller.layers[0].stateMachine;
+        foreach (var state in machine.states)
+            if (state.state.name == "FanChop") return;
+
+        Sprite raised = GeneratedSprite("GaksiFoxFanRaised", "char_gaksi_fox_fan_chop_01.png", FootPivot);
+        Sprite strike = GeneratedSprite("GaksiFoxFanSwing", "char_gaksi_fox_fan_attack_03_v3.png", FootPivot);
+        const float windup = GaksiFoxBossController.FanChopWindup;
+        AnimationClip clip = Clip("FanChop", false, windup + 0.16f, (raised, 0f), (strike, windup));
+        AnimatorState chop = machine.AddState("FanChop");
+        chop.motion = clip;
+        EditorUtility.SetDirty(chop);
+        EditorUtility.SetDirty(machine);
+        AssetDatabase.SaveAssets();
+    }
+
     private static EnemyAttackHitbox BuildHitbox(Sprite slash)
     {
         string path = Folder + "/GaksiFoxFanHitbox.prefab";
@@ -294,7 +240,7 @@ public static class GaksiFoxPrefabBuilder
         var animator = (Animator)setup.FindProperty("animator").objectReferenceValue;
         var controller = (AnimatorController)animator.runtimeAnimatorController;
         var machine = controller.layers[0].stateMachine;
-        if (machine.defaultState.name != "Idle" || machine.states.Length != 5)
+        if (machine.defaultState.name != "Idle" || !System.Array.Exists(machine.states, state => state.state.name == "FanChop"))
             throw new InvalidDataException("Gaksi Fox animator states are incomplete.");
         foreach (var state in machine.states)
         {

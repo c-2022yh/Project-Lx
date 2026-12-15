@@ -11,24 +11,36 @@ public sealed class GaksiFoxBossController : MonoBehaviour
 {
     private static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
     private static readonly int FanAttack = Animator.StringToHash("Base Layer.FanAttack");
+    private const float FanStrikeClipTime = 0.4f;
+    private static readonly int FanChop = Animator.StringToHash("Base Layer.FanChop");
+    public const float FanChopWindup = 0.72f;
+    private const float FanChopActiveTime = 0.16f;
+    private const float FanChopRecovery = 0.6f;
     private static readonly int BellCast = Animator.StringToHash("Base Layer.BellCast");
     private static readonly int Hit = Animator.StringToHash("Base Layer.Hit");
     private static readonly int Death = Animator.StringToHash("Base Layer.Death");
+    private static readonly int Brightness = Shader.PropertyToID("_Brightness");
+    private static readonly int AuraStrength = Shader.PropertyToID("_AuraStrength");
+    private static Material bodyMaterial;
 
     [Header("Visual")]
     [SerializeField] private Animator animator;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField, Min(0f)] private float bobHeight = 0.1f;
     [SerializeField, Min(0f)] private float bobFrequency = 1f;
-    [SerializeField, Min(0.01f)] private float hitDuration = 0.15f;
     [SerializeField, Min(0.01f)] private float deathDuration = 0.8f;
     [SerializeField, Min(0f)] private float deathDrop = 0.6f;
+    [SerializeField, Range(0f, 1f)] private float foregroundMistOpacity = 0.42f;
+    [SerializeField, Range(1f, 2f)] private float spriteBrightness = 1.25f;
+    [SerializeField, Range(0f, 1f)] private float bodyAuraStrength = 0.72f;
 
     [Header("Encounter")]
     [SerializeField] private bool autoBegin;
     [SerializeField] private Vector2 standaloneArenaSize = new(14f, 8f);
     [SerializeField, Min(0f)] private float openingDelay = 0.5f;
-    [SerializeField, Min(0f)] private float moveSpeed = 2f;
+    [SerializeField, Min(0f)] private float patternPause = 0.4f;
+    [SerializeField, Min(0f)] private float moveSpeed = 3.5f;
+    [SerializeField, Min(0f)] private float idleDriftSpeed = 1.35f;
     [SerializeField] private LayerMask landingObstacles;
 
     [Header("Fan")]
@@ -37,16 +49,28 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     [SerializeField, Min(0.01f)] private float fanRange = 1.75f;
     [SerializeField, Min(0.01f)] private float fanHitboxScale = 1f;
     [SerializeField, Min(0.01f)] private float fanWindup = 0.4f;
+    [SerializeField, Min(0.1f)] private float parryWarningTime = 0.85f;
     [SerializeField, Min(0.01f)] private float fanActiveTime = 0.12f;
     [SerializeField, Min(0f)] private float fanRecovery = 0.4f;
     [SerializeField, Min(0f)] private float fanCooldown = 1.4f;
-    [SerializeField, Min(0.01f)] private float parryStagger = 0.65f;
+    [SerializeField, Min(0.01f)] private float parryPunishTime = 1.3f;
+    [SerializeField, Min(0f)] private float parryKnockbackDistance = 0.85f;
+    [SerializeField, Min(0.01f)] private float parryKnockbackTime = 0.16f;
     [SerializeField] private AttackDamageSpec fanDamage = new()
     {
         damageType = DamageType.Physical,
         damageMultiplier = 1f,
         canBeParried = true
     };
+
+    [Header("Fan Slash Visual")]
+    [SerializeField, Min(0.01f)] private float fanSlashScale = 1f;
+    [SerializeField] private bool flipFanSlashArtwork = true;
+    [SerializeField, Tooltip("Visual offset in world units. Positive X follows the attack direction.")]
+    private Vector2 fanSlashOffset;
+    [SerializeField, Min(0.01f)] private float chopSlashScale = 1.4f;
+    [SerializeField, Tooltip("Visual offset in world units. Positive X follows the attack direction.")]
+    private Vector2 chopSlashOffset;
 
     [Header("Bell")]
     [SerializeField] private SoundCue bellSound = new();
@@ -57,15 +81,36 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     [SerializeField, Min(0.05f)] private float bellWarningTime = 0.75f;
     [SerializeField, Min(0.02f)] private float bellBurstTime = 0.12f;
     [SerializeField, Min(0f)] private float bellDamage = 12f;
+    [SerializeField, Min(0.05f)] private float bellRepeatInterval = 0.35f;
     [SerializeField] private LayerMask bellTargetLayers = 1 << 7;
 
-    [Header("Wall Escape")]
-    [SerializeField, Min(0f)] private float wallDistance = 1f;
-    [SerializeField, Min(0f)] private float pressureDistance = 2f;
+    [Header("Safe Zone Bell")]
+    [SerializeField, Range(0.05f, 0.95f)] private float safeZoneHealthThreshold = 0.5f;
+    [SerializeField, Min(0.05f)] private float safeZoneWarningTime = 1.5f;
+    [SerializeField, Min(0.1f)] private float safeZoneDomeRadius = 2.1f;
+    [SerializeField, Range(1, 120)] private int safeZoneBladeCount = 48;
+    [SerializeField, Min(0.1f)] private float safeZoneBladeThickness = 1.8f;
+    [SerializeField, Min(0f)] private float safeZoneOffset = 3.5f;
+    [SerializeField, Min(0f)] private float safeZoneDamage = 35f;
+    [SerializeField, Min(0f)] private float safeZoneRecovery = 0.9f;
+    [SerializeField, Min(0.01f)] private float safeZoneCooldown = 13f;
+
+    [Header("Ground Fan Wave")]
+    [SerializeField, Min(0.1f)] private float groundWaveSpeed = 6f;
+    [SerializeField, Min(0.1f)] private float groundWaveWarningTime = 0.95f;
+    [SerializeField, Min(0.1f)] private float groundWaveWidth = 1.2f;
+    [SerializeField, Min(0.1f)] private float groundWaveHeight = 0.55f;
+    [SerializeField, Min(0f)] private float groundWaveDamage = 18f;
+    [SerializeField, Min(0f)] private float groundWaveRecovery = 0.55f;
+    [SerializeField, Min(0.01f)] private float groundWaveCooldown = 7f;
+
+    [Header("Close Teleport")]
+    [SerializeField, Min(0.05f)] private float teleportTriggerDistance = 1.15f;
     [SerializeField, Min(0.01f)] private float behindOffset = 2f;
-    [SerializeField, Min(0.01f)] private float vanishDuration = 0.18f;
+    [SerializeField, Min(0.1f)] private float minimumRetreatDistance = 4f;
+    [SerializeField, Min(0.01f)] private float teleportHiddenTime = 0.52f;
     [SerializeField, Min(0.01f)] private float teleportRecovery = 0.35f;
-    [SerializeField, Min(0.01f)] private float teleportCooldown = 6f;
+    [SerializeField, Min(0.01f)] private float closeTeleportCooldown = 2.4f;
 
     private readonly List<Collider2D> overlaps = new();
     private EnemyHealth health;
@@ -76,18 +121,29 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private Bounds arena;
     private Vector3 visualRestPosition;
     private Color visualRestColor;
+    private MaterialPropertyBlock bodyProperties;
+    private float appliedBrightness = -1f;
+    private float appliedAuraStrength = -1f;
+    private GaksiFoxAura aura;
     private Coroutine action;
     private EnemyAttackHitbox activeHitbox;
     private GolemBossArea fanWarning;
-    private GolemBossArea bellArea;
+    private readonly List<(GolemBossArea Area, float MarkedAt)> bellAreas = new(2);
+    private GaksiFoxSafeZoneFx safeZoneWarning;
+    private float? previousAnimationSpeed;
     private AttackParryContext activeParry;
     private bool engaged;
     private bool damageSuppressedByTeleport;
     private int facing = 1;
     private float actionReadyAt;
     private float fanReadyAt;
+    private bool nextFanIsChop;
     private float bellReadyAt;
+    private float safeZoneReadyAt;
+    private float groundWaveReadyAt;
     private float teleportReadyAt;
+    private bool lastTeleportWasBehind;
+    private bool retreatAttackPending;
     private float nextPlayerSearch;
 
     public bool IsPlayingDeath { get; private set; }
@@ -104,6 +160,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<EnemyHealth>();
+        health.SuppressHitReaction = true;
         stats = GetComponent<EnemyStats>();
         body = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<CapsuleCollider2D>();
@@ -116,18 +173,29 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         }
 
         visualRestPosition = animator.transform.localPosition;
-        visualRestColor = spriteRenderer.color;
+        visualRestColor = new Color(1f, 1f, 1f, spriteRenderer.color.a);
+        if (bodyMaterial == null)
+        {
+            Shader shader = Resources.Load<Shader>("Presentation/Boss/GaksiFoxBody");
+            bodyMaterial = shader != null && shader.isSupported
+                ? new Material(shader) { name = "Gaksi Fox Body", hideFlags = HideFlags.DontSave }
+                : BossFxArt.Unlit;
+        }
+        spriteRenderer.sharedMaterial = bodyMaterial;
+        UpdateBodyMaterial();
+        aura = new GaksiFoxAura(spriteRenderer);
+        aura.SetForegroundOpacity(foregroundMistOpacity);
     }
 
     private void OnEnable()
     {
-        health.Damaged += HandleDamage;
         health.DeathPresentationRequested += HandleDeath;
         spriteRenderer.enabled = true;
         spriteRenderer.color = visualRestColor;
         animator.transform.localPosition = visualRestPosition;
         SetFacing(1);
         Play(Idle);
+        aura.Play();
 
         if (autoBegin)
             BeginEncounter(new Bounds(transform.position,
@@ -136,9 +204,9 @@ public sealed class GaksiFoxBossController : MonoBehaviour
 
     private void OnDisable()
     {
-        health.Damaged -= HandleDamage;
         health.DeathPresentationRequested -= HandleDeath;
         CancelAction();
+        aura?.Stop(true);
         engaged = false;
         IsPlayingDeath = false;
         player = null;
@@ -152,13 +220,34 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         engaged = true;
         actionReadyAt = Time.time + openingDelay;
         fanReadyAt = bellReadyAt = teleportReadyAt = actionReadyAt;
+        safeZoneReadyAt = actionReadyAt;
+        groundWaveReadyAt = actionReadyAt + 2f;
+        nextFanIsChop = false;
+        lastTeleportWasBehind = false;
+        retreatAttackPending = false;
     }
 
     private void LateUpdate()
     {
+        UpdateBodyMaterial();
+        aura.SyncSorting(spriteRenderer);
+        aura.SetForegroundOpacity(foregroundMistOpacity);
         if (health.IsDead) return;
         float bob = Mathf.Sin(Time.time * bobFrequency * (2f * Mathf.PI)) * bobHeight;
         animator.transform.localPosition = visualRestPosition + Vector3.up * bob;
+    }
+
+    private void UpdateBodyMaterial()
+    {
+        if (Mathf.Approximately(appliedBrightness, spriteBrightness) &&
+            Mathf.Approximately(appliedAuraStrength, bodyAuraStrength)) return;
+        bodyProperties ??= new MaterialPropertyBlock();
+        spriteRenderer.GetPropertyBlock(bodyProperties);
+        bodyProperties.SetFloat(Brightness, spriteBrightness);
+        bodyProperties.SetFloat(AuraStrength, bodyAuraStrength);
+        spriteRenderer.SetPropertyBlock(bodyProperties);
+        appliedBrightness = spriteBrightness;
+        appliedAuraStrength = bodyAuraStrength;
     }
 
     private void FixedUpdate()
@@ -176,48 +265,188 @@ public sealed class GaksiFoxBossController : MonoBehaviour
             {
                 CancelAction();
                 spriteRenderer.enabled = true;
+                aura.Play();
                 Play(Idle);
             }
             return;
         }
 
-        if (action != null || Time.time < actionReadyAt) return;
+        if (action != null) return;
 
         Vector2 toPlayer = (Vector2)player.transform.position - body.position;
         FacePlayer(toPlayer.x);
 
         float horizontalDistance = Mathf.Abs(toPlayer.x);
-        if (Time.time >= teleportReadyAt && IsUnderWallPressure(toPlayer) && TryGetLanding(out _))
+        bool chop = nextFanIsChop && animator.HasState(0, FanChop);
+        float attackRange = chop ? fanRange * 0.8f : fanRange;
+        bool canSwing = fanHitboxPrefab != null && fanAttackOrigin != null && Time.time >= fanReadyAt;
+        Bounds bodyBounds = bodyCollider.bounds;
+        Collider2D playerCollider = player.GetComponent<Collider2D>();
+        Bounds playerBounds = playerCollider != null ? playerCollider.bounds : new Bounds(player.transform.position, Vector3.zero);
+        float bodyGap = Mathf.Max(0f, Mathf.Abs(playerBounds.center.x - bodyBounds.center.x) -
+            bodyBounds.extents.x - playerBounds.extents.x);
+        bool playerIsClose = bodyGap <= teleportTriggerDistance &&
+            playerBounds.min.y <= bodyBounds.max.y + 0.3f && playerBounds.max.y >= bodyBounds.min.y - 0.3f;
+        if (playerIsClose && Time.time >= teleportReadyAt && TryGetLanding(out _, out _))
+        {
             action = StartCoroutine(Teleport());
-        else if (fanHitboxPrefab != null && fanAttackOrigin != null &&
-                 Time.time >= fanReadyAt && horizontalDistance <= fanRange)
-            action = StartCoroutine(SwingFan());
+            return;
+        }
+
+        if (Time.time < actionReadyAt)
+        {
+            DriftWhileIdle(toPlayer.x, attackRange);
+            return;
+        }
+
+        if (playerIsClose)
+        {
+            if (canSwing && horizontalDistance <= attackRange)
+            {
+                retreatAttackPending = false;
+                action = StartCoroutine(SwingFan(chop));
+                return;
+            }
+            DriftWhileIdle(toPlayer.x, attackRange);
+            return;
+        }
+
+        if (retreatAttackPending)
+        {
+            retreatAttackPending = false;
+            if (Time.time >= groundWaveReadyAt && TryGetGroundWave(out Vector2 retreatStart, out Vector2 retreatEnd,
+                    out Vector3 retreatScale))
+                action = StartCoroutine(SweepGround(retreatStart, retreatEnd, retreatScale));
+            else
+                action = StartCoroutine(ShakeBell());
+            return;
+        }
+
+        if (Time.time >= safeZoneReadyAt && health.CurrentHp <= health.MaxHp * safeZoneHealthThreshold &&
+            arena.size.x > 0.2f && arena.size.y > 0.2f)
+            action = StartCoroutine(CastSafeZone());
+        else if (canSwing && horizontalDistance <= attackRange)
+            action = StartCoroutine(SwingFan(chop));
+        else if (horizontalDistance > attackRange && Time.time >= groundWaveReadyAt &&
+                 TryGetGroundWave(out Vector2 waveStart, out Vector2 waveEnd, out Vector3 waveScale))
+            action = StartCoroutine(SweepGround(waveStart, waveEnd, waveScale));
         else if (Time.time >= bellReadyAt)
             action = StartCoroutine(ShakeBell());
-        else if (horizontalDistance > fanRange)
-            MoveTowardPlayer(toPlayer.x);
+        else
+            DriftWhileIdle(toPlayer.x, attackRange);
     }
 
-    private void MoveTowardPlayer(float horizontalDistance)
+    private bool TryGetGroundWave(out Vector2 start, out Vector2 end, out Vector3 scale)
+    {
+        start = end = default;
+        scale = Vector3.one;
+        if (fanHitboxPrefab == null || !fanHitboxPrefab.TryGetComponent(out BoxCollider2D area) ||
+            area.size.x <= 0f || area.size.y <= 0f)
+            return false;
+
+        float startX = body.position.x + facing * 0.7f;
+        float endX = facing > 0 ? arena.max.x : arena.min.x;
+        if ((endX - startX) * facing <= groundWaveWidth) return false;
+
+        var origin = new Vector2(startX, bodyCollider.bounds.center.y);
+        var ground = Physics2D.Raycast(origin, Vector2.down, Mathf.Max(2f, arena.size.y), LayerMask.GetMask("Ground"));
+        if (ground.collider == null) return false;
+
+        float centerY = ground.point.y + groundWaveHeight * 0.5f;
+        start = new Vector2(startX, centerY);
+        end = new Vector2(endX - facing * groundWaveWidth * 0.5f, centerY);
+        scale = new Vector3(facing * groundWaveWidth / area.size.x, groundWaveHeight / area.size.y, 1f);
+        return true;
+    }
+
+    private IEnumerator SweepGround(Vector2 start, Vector2 end, Vector3 scale)
+    {
+        int direction = facing;
+        float travel = Mathf.Abs(end.x - start.x);
+        Vector2 size = new Vector2(travel + groundWaveWidth, groundWaveHeight);
+        fanWarning = GolemBossArea.Create((start + end) * 0.5f, size,
+            GolemBossArea.DefaultAttackWarningColor, null, null);
+        fanWarning.name = "Gaksi Fox Ground Wave Warning";
+        fanWarning.SetProgress(0f, minimumFillAlpha: 0.32f);
+
+        Play(FanAttack);
+        SetTemporaryAnimationSpeed(FanStrikeClipTime / groundWaveWarningTime);
+        float startedAt = Time.time;
+        do
+        {
+            yield return null;
+            if (fanWarning != null)
+                fanWarning.SetProgress((Time.time - startedAt) / groundWaveWarningTime, minimumFillAlpha: 0.32f);
+        } while (Time.time - startedAt < groundWaveWarningTime);
+
+        RestoreAnimationSpeed();
+        animator.Play(FanAttack, 0, FanStrikeClipTime / 0.52f);
+        CloseFanWarning();
+        BoxCollider2D prefabArea = fanHitboxPrefab.GetComponent<BoxCollider2D>();
+        Vector2 pivotOffset = Vector2.Scale(prefabArea.offset, scale);
+        activeHitbox = Instantiate(fanHitboxPrefab, start - pivotOffset, Quaternion.identity);
+        activeHitbox.transform.localScale = scale;
+        var trail = GaksiFoxAttackFx.GroundTrail(activeHitbox.transform, prefabArea.offset, prefabArea.size);
+        var waveBody = activeHitbox.GetComponent<Rigidbody2D>();
+        if (waveBody == null) waveBody = activeHitbox.gameObject.AddComponent<Rigidbody2D>();
+        waveBody.bodyType = RigidbodyType2D.Kinematic;
+        waveBody.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+        var attack = new AttackDamageSpec { damageType = DamageType.Magical, flatDamage = groundWaveDamage };
+        DamageInfo damage = DamageInfo.Create(stats.Offense, attack, gameObject);
+        activeHitbox.Init(damage, Vector2.right * direction, travel / groundWaveSpeed + 2f * Time.fixedDeltaTime);
+
+        Vector2 destination = end - pivotOffset;
+        var nextStep = new WaitForFixedUpdate();
+        while (activeHitbox != null && (waveBody.position - destination).sqrMagnitude > 0.0001f)
+        {
+            waveBody.MovePosition(Vector2.MoveTowards(waveBody.position, destination, groundWaveSpeed * Time.fixedDeltaTime));
+            yield return nextStep;
+        }
+
+        GaksiFoxAttackFx.FinishGroundTrail(trail);
+        CloseFanHitbox();
+        groundWaveReadyAt = Time.time + groundWaveRecovery + groundWaveCooldown;
+        yield return new WaitForSeconds(groundWaveRecovery);
+        FinishAction();
+    }
+
+    private void DriftWhileIdle(float toPlayerX, float attackRange)
+    {
+        float distance = Mathf.Abs(toPlayerX);
+        float desiredDistance = attackRange * (0.78f + 0.12f * Mathf.Sin(Time.time * 2.4f));
+        float speed = distance > attackRange + 1f ? moveSpeed : idleDriftSpeed;
+        if (Time.time < actionReadyAt) speed = Mathf.Min(speed, idleDriftSpeed);
+        float adjustment = Mathf.Clamp(distance - desiredDistance, -speed * Time.fixedDeltaTime, speed * Time.fixedDeltaTime);
+        if (Mathf.Abs(adjustment) > 0.001f) MoveHorizontally(facing * adjustment);
+    }
+
+    private bool MoveHorizontally(float distance)
     {
         Bounds shape = bodyCollider.bounds;
-        float step = Mathf.Min(moveSpeed * Time.fixedDeltaTime, Mathf.Abs(horizontalDistance) - fanRange * 0.9f);
-        Vector2 nextPosition = body.position + Vector2.right * (facing * step);
+        Vector2 nextPosition = body.position + Vector2.right * distance;
         float centerX = nextPosition.x + shape.center.x - body.position.x;
-        if (centerX - shape.extents.x < arena.min.x || centerX + shape.extents.x > arena.max.x) return;
-        if (IsSpaceClear(nextPosition)) body.MovePosition(nextPosition);
+        if (centerX - shape.extents.x < arena.min.x || centerX + shape.extents.x > arena.max.x ||
+            !IsSpaceClear(nextPosition))
+            return false;
+        body.MovePosition(nextPosition);
+        return true;
     }
 
-    private IEnumerator SwingFan()
+    private IEnumerator SwingFan(bool chop)
     {
         int attackFacing = facing;
         AttackDamageSpec attack = fanDamage;
+        if (chop) attack.canBeParried = false;
+        float windup = chop ? FanChopWindup : attack.canBeParried ? parryWarningTime : fanWindup;
+        float activeTime = chop ? FanChopActiveTime : fanActiveTime;
+        float recovery = chop ? FanChopRecovery : fanRecovery;
         Vector3 offset = fanAttackOrigin.position - transform.position;
         offset.x *= attackFacing;
         Vector3 attackPosition = transform.position + offset;
         Vector3 scale = fanHitboxPrefab.transform.localScale;
-        scale.x *= attackFacing * fanHitboxScale;
-        scale.y *= fanHitboxScale;
+        scale.x *= attackFacing * fanHitboxScale * (chop ? 0.7f : 1f);
+        scale.y *= fanHitboxScale * (chop ? 1.45f : 1f);
 
         if (fanHitboxPrefab.TryGetComponent(out BoxCollider2D area))
         {
@@ -226,28 +455,42 @@ public sealed class GaksiFoxBossController : MonoBehaviour
             Color color = GolemBossArea.AttackWarningColor(attack, GolemBossArea.DefaultAttackWarningColor);
             fanWarning = GolemBossArea.Create(center, size, color, null, null);
             fanWarning.name = "Gaksi Fox Fan Warning";
+            if (attack.canBeParried) fanWarning.SetProgress(0f, minimumFillAlpha: 0.34f);
         }
 
-        Play(FanAttack);
+        Play(chop ? FanChop : FanAttack);
+        if (!chop) SetTemporaryAnimationSpeed(FanStrikeClipTime / windup);
         float startedAt = Time.time;
         do
         {
             yield return null;
-            if (fanWarning != null) fanWarning.SetProgress((Time.time - startedAt) / fanWindup);
-        } while (Time.time - startedAt < fanWindup);
+            if (fanWarning != null)
+                fanWarning.SetProgress((Time.time - startedAt) / windup,
+                    minimumFillAlpha: attack.canBeParried ? 0.34f : 0.18f);
+        } while (Time.time - startedAt < windup);
 
+        if (!chop)
+        {
+            RestoreAnimationSpeed();
+            animator.Play(FanAttack, 0, FanStrikeClipTime / 0.52f);
+        }
         CloseFanWarning();
         DamageInfo damage = DamageInfo.Create(stats.Offense, attack, gameObject);
         activeParry = damage.parryContext;
         if (activeParry != null) activeParry.OnParried += HandleParry;
         activeHitbox = Instantiate(fanHitboxPrefab, attackPosition, Quaternion.identity);
         activeHitbox.transform.localScale = scale;
-        activeHitbox.Init(damage, Vector2.right * attackFacing, fanActiveTime);
-        yield return new WaitForSeconds(fanActiveTime);
+        Vector2 slashOffset = chop ? chopSlashOffset : fanSlashOffset;
+        slashOffset.x *= attackFacing;
+        GaksiFoxFanEffect.Play(activeHitbox, activeTime, chop, chop ? chopSlashScale : fanSlashScale,
+            slashOffset, !chop && flipFanSlashArtwork);
+        nextFanIsChop = !chop;
+        activeHitbox.Init(damage, Vector2.right * attackFacing, activeTime);
+        yield return new WaitForSeconds(activeTime);
 
         CloseFanHitbox();
-        fanReadyAt = Time.time + fanRecovery + fanCooldown;
-        yield return new WaitForSeconds(fanRecovery);
+        fanReadyAt = Time.time + recovery + fanCooldown;
+        yield return new WaitForSeconds(recovery);
         FinishAction();
     }
 
@@ -261,47 +504,182 @@ public sealed class GaksiFoxBossController : MonoBehaviour
             yield break;
         }
 
-        GameAudio.Play(bellSound, transform.position, transform);
-        Collider2D playerBody = player.GetComponent<Collider2D>();
-        Vector2 center = playerBody != null ? playerBody.bounds.center : player.transform.position;
-        bellArea = GolemBossArea.CreateCircle(center, bellRadius, GolemBossArea.DefaultAttackWarningColor);
-        bellArea.name = "Gaksi Fox Bell Warning";
-        float startedAt = Time.time;
-        do
+        int burstCount = health.CurrentHp <= health.MaxHp * safeZoneHealthThreshold ? 2 : 1;
+        MarkBellArea();
+        int nextBurst = 0;
+        while (nextBurst < burstCount)
         {
             yield return null;
-            bellArea.SetProgress((Time.time - startedAt) / bellWarningTime);
-        } while (Time.time - startedAt < bellWarningTime);
+            if (!HasPlayer)
+            {
+                CloseBellAreas();
+                FinishAction();
+                yield break;
+            }
 
-        var attack = new AttackDamageSpec { damageType = DamageType.Magical, flatDamage = bellDamage };
-        bellArea.Commit(DamageInfo.Create(stats.Offense, attack, gameObject), bellTargetLayers, bellBurstTime, null);
+            if (bellAreas.Count < burstCount && Time.time - bellAreas[0].MarkedAt >= bellRepeatInterval)
+            {
+                animator.Play(BellCast, 0, 0.25f / 0.7f);
+                MarkBellArea();
+            }
+
+            for (int i = nextBurst; i < bellAreas.Count; i++)
+            {
+                var (area, markedAt) = bellAreas[i];
+                float elapsed = Time.time - markedAt;
+                area.SetProgress(elapsed / bellWarningTime);
+                if (elapsed < bellWarningTime) continue;
+
+                var attack = new AttackDamageSpec { damageType = DamageType.Magical, flatDamage = bellDamage };
+                GaksiFoxAttackFx.BellBurst(area.Center, area.Size.x * 0.5f);
+                area.Commit(DamageInfo.Create(stats.Offense, attack, gameObject), bellTargetLayers, bellBurstTime, null);
+                nextBurst++;
+            }
+        }
         yield return new WaitForSeconds(bellBurstTime);
-        CloseBellArea();
+        CloseBellAreas();
         bellReadyAt = Time.time + bellRecovery + bellCooldown;
         yield return new WaitForSeconds(bellRecovery);
         FinishAction();
     }
 
-    private bool IsUnderWallPressure(Vector2 toPlayer)
+    private void MarkBellArea()
     {
-        if (toPlayer.sqrMagnitude > pressureDistance * pressureDistance) return false;
-        Bounds shape = bodyCollider.bounds;
-        return (shape.min.x - arena.min.x <= wallDistance && toPlayer.x > 0f) ||
-               (arena.max.x - shape.max.x <= wallDistance && toPlayer.x < 0f);
+        GameAudio.Play(bellSound, transform.position, transform);
+        aura.RingBell(facing);
+        var area = GolemBossArea.CreateCircle(PlayerBodyCenter(), bellRadius, GolemBossArea.DefaultAttackWarningColor);
+        area.name = "Gaksi Fox Bell Warning";
+        bellAreas.Add((area, Time.time));
     }
 
-    private bool TryGetLanding(out Vector2 destination)
+    private IEnumerator CastSafeZone()
     {
-        PlayerActor actor = player.transform.GetComponentInParent<PlayerActor>();
-        if (actor != null)
+        float playerX = PlayerBodyCenter().x;
+        float radius = Mathf.Min(safeZoneDomeRadius, arena.size.x * 0.25f);
+        float direction = playerX <= arena.center.x ? 1f : -1f;
+        float centerX = Mathf.Clamp(playerX + direction * safeZoneOffset,
+            arena.min.x + radius, arena.max.x - radius);
+        var groundOrigin = new Vector2(centerX, bodyCollider.bounds.center.y);
+        var ground = Physics2D.Raycast(groundOrigin, Vector2.down, arena.size.y, LayerMask.GetMask("Ground"));
+        float floorY = ground.collider != null ? ground.point.y : arena.min.y;
+        safeZoneWarning = GaksiFoxSafeZoneFx.Create(new Vector2(centerX, floorY), radius);
+
+        Play(BellCast);
+        animator.Update(0f);
+        SetTemporaryAnimationSpeed(0f);
+        aura.GatherBellSparks(facing, safeZoneWarningTime);
+
+        float startedAt = Time.time;
+        do
         {
-            float behindX = player.transform.position.x + (actor.isFacingRight ? -behindOffset : behindOffset);
-            destination = new Vector2(behindX, body.position.y);
-            if (IsSafeLanding(destination)) return true;
+            yield return null;
+            float progress = (Time.time - startedAt) / safeZoneWarningTime;
+            safeZoneWarning.SetProgress(progress);
+        } while (Time.time - startedAt < safeZoneWarningTime);
+
+        RestoreAnimationSpeed();
+        animator.Play(BellCast, 0, 0.25f / 0.7f);
+        GameAudio.Play(bellSound, transform.position, transform);
+        aura.RingBell(facing);
+        float barrageDuration = safeZoneWarning.PlayBarrage(arena, Mathf.Max(1, safeZoneBladeCount), safeZoneBladeThickness);
+        if (HasPlayer)
+        {
+            Vector2 playerCenter = PlayerBodyCenter();
+            if (!safeZoneWarning.Contains(playerCenter))
+            {
+                var attack = new AttackDamageSpec { damageType = DamageType.Magical, flatDamage = safeZoneDamage };
+                DamageInfo damage = DamageInfo.Create(stats.Offense, attack, gameObject);
+                player.TakeDamage(damage, (playerCenter - body.position).normalized);
+            }
         }
 
-        destination = new Vector2(arena.center.x, body.position.y);
-        return IsSafeLanding(destination);
+        yield return new WaitForSeconds(barrageDuration);
+        CloseSafeZoneWarning();
+        safeZoneReadyAt = Time.time + safeZoneRecovery + safeZoneCooldown;
+        yield return new WaitForSeconds(safeZoneRecovery);
+        FinishAction();
+    }
+
+    private Vector2 PlayerBodyCenter()
+    {
+        Collider2D playerBody = player.GetComponent<Collider2D>();
+        return playerBody != null ? playerBody.bounds.center : player.transform.position;
+    }
+
+    private void SetTemporaryAnimationSpeed(float speed)
+    {
+        previousAnimationSpeed ??= animator.speed;
+        animator.speed = speed;
+    }
+
+    private void RestoreAnimationSpeed()
+    {
+        if (!previousAnimationSpeed.HasValue) return;
+        animator.speed = previousAnimationSpeed.Value;
+        previousAnimationSpeed = null;
+    }
+
+    private bool TryGetLanding(out Vector2 destination, out bool retreat)
+    {
+        destination = default;
+        retreat = false;
+        float playerX = player.transform.position.x;
+        Bounds shape = bodyCollider.bounds;
+        float minX = body.position.x + arena.min.x - shape.min.x + 0.02f;
+        float maxX = body.position.x + arena.max.x - shape.max.x - 0.02f;
+        if (minX >= maxX) return false;
+
+        if (lastTeleportWasBehind && TryGetRetreatLanding(playerX, minX, maxX, out destination))
+        {
+            retreat = true;
+            return true;
+        }
+
+        PlayerActor actor = player.transform.GetComponentInParent<PlayerActor>();
+        if (actor != null && TryGetBehindLanding(playerX, actor.isFacingRight ? -1 : 1, minX, maxX,
+                shape.extents.x, out destination))
+            return true;
+
+        retreat = !lastTeleportWasBehind && TryGetRetreatLanding(playerX, minX, maxX, out destination);
+        return retreat;
+    }
+
+    private bool TryGetBehindLanding(float playerX, int direction, float minX, float maxX, float halfBodyWidth,
+        out Vector2 destination)
+    {
+        destination = default;
+        float clearance = Mathf.Max(0.85f, halfBodyWidth + 0.45f);
+        float behindX = Mathf.Clamp(playerX + direction * Mathf.Max(behindOffset, clearance), minX, maxX);
+        float available = (behindX - playerX) * direction;
+        if (available < clearance) return false;
+
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            float distance = Mathf.Lerp(available, clearance, attempt * 0.5f);
+            destination = new Vector2(playerX + direction * distance, body.position.y);
+            if (Mathf.Abs(destination.x - body.position.x) >= 0.35f && IsSafeLanding(destination)) return true;
+        }
+        return false;
+    }
+
+    private bool TryGetRetreatLanding(float playerX, float minX, float maxX, out Vector2 destination)
+    {
+        destination = default;
+        float direction = playerX <= (minX + maxX) * 0.5f ? 1f : -1f;
+        for (int side = 0; side < 2; side++, direction *= -1f)
+        {
+            float edge = direction > 0f ? maxX : minX;
+            float available = (edge - playerX) * direction;
+            if (available < minimumRetreatDistance) continue;
+
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                float distance = Mathf.Lerp(available, minimumRetreatDistance, attempt / 3f);
+                destination = new Vector2(playerX + direction * distance, body.position.y);
+                if (Mathf.Abs(destination.x - body.position.x) >= 0.35f && IsSafeLanding(destination)) return true;
+            }
+        }
+        return false;
     }
 
     private bool IsSafeLanding(Vector2 destination)
@@ -331,20 +709,25 @@ public sealed class GaksiFoxBossController : MonoBehaviour
 
     private IEnumerator Teleport()
     {
-        teleportReadyAt = Time.time + teleportCooldown;
+        teleportReadyAt = Time.time + closeTeleportCooldown;
+        GaksiFoxAttackFx.TeleportDeparture(bodyCollider.bounds.center);
         spriteRenderer.enabled = false;
+        aura.Stop(true);
         damageSuppressedByTeleport = !health.IsDamageSuppressed;
         health.IsDamageSuppressed = true;
-        yield return new WaitForSeconds(vanishDuration);
+        yield return new WaitForSeconds(teleportHiddenTime);
 
-        if (HasPlayer && TryGetLanding(out Vector2 destination))
+        if (HasPlayer && TryGetLanding(out Vector2 destination, out bool retreat))
         {
             body.position = destination;
+            lastTeleportWasBehind = !retreat;
+            retreatAttackPending = retreat;
             FacePlayer(player.transform.position.x - destination.x);
         }
 
         EndTeleport();
         spriteRenderer.enabled = true;
+        aura.Reappear();
         yield return new WaitForSeconds(teleportRecovery);
         FinishAction();
     }
@@ -356,22 +739,35 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         damageSuppressedByTeleport = false;
     }
 
-    private void HandleDamage()
-    {
-        if (engaged && action == null) action = StartCoroutine(PlayHit(hitDuration));
-    }
-
-    private void HandleParry(PlayerActor _)
+    private void HandleParry(PlayerActor parryingPlayer)
     {
         CancelAction();
-        fanReadyAt = Time.time + parryStagger + fanCooldown;
-        action = StartCoroutine(PlayHit(parryStagger));
+        float offset = body.position.x - parryingPlayer.transform.position.x;
+        int direction = Mathf.Abs(offset) > 0.01f ? (offset > 0f ? 1 : -1) : -facing;
+        action = StartCoroutine(PlayParryStagger(direction));
     }
 
-    private IEnumerator PlayHit(float duration)
+    private IEnumerator PlayParryStagger(int direction)
     {
         Play(Hit);
-        yield return new WaitForSeconds(duration);
+        float startedAt = Time.time;
+        float pushDuration = parryKnockbackTime;
+        float moved = 0f;
+        if (parryKnockbackDistance > 0f)
+        {
+            var fixedStep = new WaitForFixedUpdate();
+            while (Time.time - startedAt < pushDuration)
+            {
+                yield return fixedStep;
+                float progress = Mathf.Clamp01((Time.time - startedAt) / pushDuration);
+                float target = parryKnockbackDistance * (1f - (1f - progress) * (1f - progress));
+                if (!MoveHorizontally(direction * (target - moved))) break;
+                moved = target;
+            }
+            if (moved > 0f) yield return fixedStep;
+        }
+        yield return new WaitForSeconds(parryPunishTime);
+        fanReadyAt = Time.time + fanCooldown;
         FinishAction();
     }
 
@@ -381,6 +777,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         engaged = false;
         IsPlayingDeath = true;
         spriteRenderer.enabled = true;
+        aura.Stop(false);
         action = StartCoroutine(PlayDeath(finishDeath));
     }
 
@@ -416,10 +813,20 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     {
         if (action != null) StopCoroutine(action);
         action = null;
+        RestoreAnimationSpeed();
+        CloseSafeZoneWarning();
         CloseFanWarning();
-        CloseBellArea();
+        CloseBellAreas();
         CloseFanHitbox();
         EndTeleport();
+    }
+
+    private void CloseSafeZoneWarning()
+    {
+        if (safeZoneWarning == null) return;
+        safeZoneWarning.gameObject.SetActive(false);
+        Destroy(safeZoneWarning.gameObject);
+        safeZoneWarning = null;
     }
 
     private void CloseFanWarning()
@@ -430,17 +837,21 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         fanWarning = null;
     }
 
-    private void CloseBellArea()
+    private void CloseBellAreas()
     {
-        if (bellArea == null) return;
-        bellArea.gameObject.SetActive(false);
-        Destroy(bellArea.gameObject);
-        bellArea = null;
+        foreach (var (area, _) in bellAreas)
+        {
+            if (area == null) continue;
+            area.gameObject.SetActive(false);
+            Destroy(area.gameObject);
+        }
+        bellAreas.Clear();
     }
 
     private void FinishAction()
     {
         Play(Idle);
+        actionReadyAt = Time.time + patternPause;
         action = null;
     }
 

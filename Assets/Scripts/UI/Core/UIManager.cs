@@ -122,7 +122,7 @@ public class UIManager : MonoBehaviour
         if (Keyboard.current == null) return;
 
         // 획득 알림창·유물 선택창·대화창이 떠 있으면 키는 그 창 몫이다. 맵만 손을 떼면 내린다.
-        if (AcquirePopup.BlocksInput || RelicSelectionPanelUI.IsOpen || BossRushRewardPanel.IsOpen
+        if (AcquirePopup.BlocksInput || RelicSelectionPanelUI.BlocksInput || BossRushRewardPanel.IsOpen
             || DialogueBox.BlocksInput || IntroCutscene.IsPlaying)
         {
             if (Keyboard.current.tabKey.wasReleasedThisFrame) SetMapVisible(false);

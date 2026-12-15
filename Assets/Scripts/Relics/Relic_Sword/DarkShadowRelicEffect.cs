@@ -37,6 +37,17 @@ public class DarkShadowRelicEffect : RelicEffect
 
 
     //암영 유물 런타임 클래스
+    internal void PlayExecuteEffect(Vector3 position, Transform source)
+    {
+        SpawnExecuteEffect(executeEffectPrefab, position + executeEffectOffset);
+        GameAudio.Play(executeSound, position, source);
+    }
+
+    private static void SpawnExecuteEffect(GameObject prefab, Vector3 position)
+    {
+        if (prefab != null) Object.Instantiate(prefab, position, Quaternion.identity);
+    }
+
     private sealed class DarkShadowRelicRuntime : IRelicRuntime
     {
         private readonly DarkShadowRelicEffect audioSettings;
@@ -145,13 +156,7 @@ public class DarkShadowRelicEffect : RelicEffect
         //처형 이펙트 생성
         private void SpawnExecuteEffect(Vector3 targetPosition)
         {
-            if (executeEffectPrefab == null) return;
-
-            Object.Instantiate(
-                executeEffectPrefab,
-                targetPosition + executeEffectOffset,
-                Quaternion.identity
-            );
+            DarkShadowRelicEffect.SpawnExecuteEffect(executeEffectPrefab, targetPosition + executeEffectOffset);
         }
     }
 }

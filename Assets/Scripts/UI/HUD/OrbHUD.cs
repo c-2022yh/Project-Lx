@@ -6,6 +6,7 @@ using UnityEngine.Serialization;
 public partial class OrbHUD : MonoBehaviour
 {
     private global::ProjectLx.PlayerRuntime.IPlayerEnergy playerEnergy;
+    private global::ProjectLx.PlayerRuntime.PlayerClassState classState;
     private PlayerRelicManager relicManager;
     private global::ProjectLx.PlayerRuntime.IPlayerAwakening playerAwakening;
     private global::ProjectLx.PlayerRuntime.IPlayerSkill playerSkill;
@@ -80,6 +81,8 @@ public partial class OrbHUD : MonoBehaviour
         }
 
         playerEnergy.OnEnergyChanged += UpdateEnergyTarget;
+        classState = playerEnergy.GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>()?.ClassSkills;
+        if (classState != null) classState.MoonPhaseChanged += RefreshMoonPhase;
 
         relicManager = playerEnergy.GetComponent<PlayerRelicManager>();
         playerAwakening = playerEnergy.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerAwakening>();
@@ -102,6 +105,7 @@ public partial class OrbHUD : MonoBehaviour
     private void OnDestroy()
     {
         Canvas.willRenderCanvases -= UpdateEnergyFill;
+        if (classState != null) classState.MoonPhaseChanged -= RefreshMoonPhase;
         UnsubscribeAwakeningEvents();
         DestroyRelicEffects();
         if (relicManager != null)

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 401b9aac377b50045afed3e4e33008ac, type: 3}
+  m_Name: RFX_MoonBlade
+  m_EditorClassIdentifier: Assembly-CSharp::MoonSwordRelicEffect
+  slotA: {fileID: 11400000, guid: 3a5ab567ab6580e4f9037a70163c7265, type: 2}
+  slotS: {fileID: 11400000, guid: 71745c386ca7697419fafe83c0b55f3b, type: 2}
+  slotD: {fileID: 0}
+  slotF: {fileID: 0}
+  twilight: {fileID: 11400000, guid: 78db5ed177d702b4692ac04d85efbf47, type: 2}
+  thunder: {fileID: 11400000, guid: 5a760d9be9d666c42b9ea41df7f302ba, type: 2}
+  darkShadow: {fileID: 11400000, guid: 0ba304b785459824bb020ee793ac29f8, type: 2}
+  darkMoonBonusDamage:
+    damageType: 0
+    canBeParried: 0
+    damageMultiplier: 0.5
+    flatDamage: 0
+    canCritical: 0
+    bonusPenetration: 0
+    bonusDamageAmplification: 0
+  fullMoonOrbDesign: {fileID: 11400000, guid: b77c839046af69f49b6dbdab13c7325f, type: 2}
+  fullMoonOrbColor: {r: 1, g: 0.83137256, b: 0.45882353, a: 1}
+  darkMoonOrbDesign: {fileID: 11400000, guid: 9cdf442e82c7c324aa3798f20cc13aa0, type: 2}
+  darkMoonOrbColor: {r: 0.65, g: 0.47, b: 1, a: 1}

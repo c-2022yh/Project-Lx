@@ -166,7 +166,9 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
             return null;
         }
 
-        view.Bind(this, skill, area, slotIndex, keyLabel, locked);
+        var actor = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
+            ? playerSkill.GetPlayerService<PlayerActor>() : null;
+        view.Bind(this, skill, area, slotIndex, keyLabel, locked, actor);
         view.SetSelected(skill != null && skill == selected);
 
         spawnedSlots.Add(view);
@@ -359,8 +361,10 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
 
         if (descIcon != null)
         {
-            descIcon.sprite = has ? skill.icon : null;
-            descIcon.enabled = has && skill.icon != null;
+            var actor = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
+                ? playerSkill.GetPlayerService<PlayerActor>() : null;
+            descIcon.sprite = has ? skill.GetIcon(actor) : null;
+            descIcon.enabled = descIcon.sprite != null;
         }
 
         if (descName != null) descName.text = has ? NameOf(skill) : "스킬을 선택하세요";
