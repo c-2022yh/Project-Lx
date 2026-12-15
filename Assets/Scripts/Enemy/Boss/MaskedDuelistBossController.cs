@@ -9,7 +9,7 @@ using UnityEngine.Events;
 [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
 public sealed class MaskedDuelistBossController : MonoBehaviour
 {
-    private enum Pattern { None, Combo, PiercingDash, Cast, ApproachCombo, CastDash }
+    private enum Pattern { None, Combo, PiercingDash, Cast, DoubleJumpCombo }
 
     [Header("Presentation")]
     [SerializeField] private Animator animator;
@@ -25,6 +25,10 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     [SerializeField, Min(0.01f)] private float attackHeight = 1f;
     [SerializeField, Range(0.01f, 0.99f)] private float phaseTwoHealth = 0.5f;
     [SerializeField, Min(0.01f)] private float parryStagger = 0.8f;
+
+    [Header("Double Jump")]
+    [SerializeField, Min(0.1f)] private float doubleJumpHeight = 1.6f;
+    [SerializeField, Min(0.1f)] private float doubleJumpDuration = 0.52f;
 
     [Header("Attacks")]
     [SerializeField, Min(0.1f)] private float meleeRange = 1.7f;
@@ -46,7 +50,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         damageType = DamageType.Magical, damageMultiplier = 1f, canBeParried = true
     };
 
-    private readonly float[] readyAt = new float[6];
+    private readonly float[] readyAt = new float[5];
     private readonly RaycastHit2D[] blockingHits = new RaycastHit2D[8];
     private EnemyHealth health;
     private EnemyStats stats;
@@ -191,8 +195,8 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
             Mathf.Abs(delta.y) <= castHeight * 0.5f;
         bool dash = range > meleeRange && range <= dashRange && ClearTravel(dashRange) >= range - 0.15f;
         bool combo = range <= meleeRange;
-        if (phaseTwo && cast && range > dashRange && Ready(Pattern.CastDash)) return Pattern.CastDash;
-        if (phaseTwo && dash && Ready(Pattern.ApproachCombo)) return Pattern.ApproachCombo;
+        if (phaseTwo && combo && Ready(Pattern.DoubleJumpCombo) &&
+            TryGetDoubleJumpLanding(out _)) return Pattern.DoubleJumpCombo;
         if (combo && Ready(Pattern.Combo)) return Pattern.Combo;
         if (dash && Ready(Pattern.PiercingDash)) return Pattern.PiercingDash;
         if (cast && Ready(Pattern.Cast)) return Pattern.Cast;
@@ -210,20 +214,8 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         float recovery = 0.55f;
         switch (pattern)
         {
-            case Pattern.ApproachCombo:
-                Play("Dash");
-                yield return new WaitForSeconds(0.16f);
-                if (HasPlayer)
-                {
-                    MoveInstantly(Mathf.Clamp((TargetCenter.x - capsule.bounds.center.x) * facing - meleeRange * 0.65f, 0f, dashRange));
-                    Vector2 remaining = TargetCenter - (Vector2)capsule.bounds.center;
-                    if (Mathf.Abs(remaining.x) <= meleeRange && Mathf.Abs(remaining.y) <= attackHeight)
-                    {
-                        Face(remaining.x);
-                        yield return Combo();
-                    }
-                }
-                recovery = 0.65f;
+            case Pattern.DoubleJumpCombo:
+                yield return Combo(crossOver: true);
                 break;
             case Pattern.Combo:
                 yield return Combo();
@@ -233,24 +225,8 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
                 recovery = 0.65f;
                 break;
             case Pattern.Cast:
-            case Pattern.CastDash:
                 yield return Cast();
                 recovery = 0.75f;
-                if (pattern == Pattern.CastDash)
-                {
-                    yield return new WaitForSeconds(0.25f);
-                    if (HasPlayer)
-                    {
-                        Vector2 delta = TargetCenter - (Vector2)capsule.bounds.center;
-                        Face(delta.x);
-                        if (Mathf.Abs(delta.x) <= dashRange && Mathf.Abs(delta.y) <= attackHeight &&
-                            ClearTravel(dashRange) >= Mathf.Abs(delta.x) - 0.15f)
-                        {
-                            yield return PiercingDash();
-                            recovery = 0.85f;
-                        }
-                    }
-                }
                 break;
         }
 
@@ -259,12 +235,92 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         action = null;
     }
 
-    private IEnumerator Combo()
+    private IEnumerator Combo(bool crossOver = false)
     {
         yield return Strike("Attack1", swordDamage, meleeRange, 0.34f, false);
         yield return new WaitForSeconds(0.1f);
-        if (!staggerPending)
-            yield return Strike("Attack2", swordDamage, meleeRange, 0.31f, false);
+        if (staggerPending || !HasPlayer) yield break;
+
+        if (crossOver)
+        {
+            if (!TryGetDoubleJumpLanding(out Vector2 landing)) yield break;
+            yield return DoubleJump(landing);
+            if (staggerPending || !HasPlayer ||
+                Mathf.Abs(body.position.x - landing.x) > 0.08f ||
+                Mathf.Abs(body.position.y - landing.y) > 0.08f) yield break;
+        }
+
+        Vector2 delta = TargetCenter - (Vector2)capsule.bounds.center;
+        if (Mathf.Abs(delta.x) > meleeRange || Mathf.Abs(delta.y) > attackHeight ||
+            (crossOver ? delta.x * facing >= 0f : delta.x * facing < 0f)) yield break;
+
+        Face(delta.x);
+        yield return Strike("Attack2", swordDamage, meleeRange, 0.31f, false);
+    }
+
+    private bool TryGetDoubleJumpLanding(out Vector2 landing)
+    {
+        landing = default;
+        Bounds shape = capsule.bounds;
+        Vector2 center = shape.center;
+        Vector2 target = TargetCenter;
+        float forward = (target.x - center.x) * facing;
+        if (forward <= 0f || forward > meleeRange || Mathf.Abs(target.y - center.y) > attackHeight)
+            return false;
+
+        float landingX = target.x + facing * meleeRange * 0.65f;
+        if (arena is Bounds room &&
+            (landingX - shape.extents.x < room.min.x || landingX + shape.extents.x > room.max.x ||
+             shape.max.y + doubleJumpHeight > room.max.y))
+            return false;
+
+        const float floorProbeHeight = 0.16f;
+        Vector2 floorProbe = new(center.x, shape.min.y + floorProbeHeight);
+        RaycastHit2D startFloor = Physics2D.Raycast(floorProbe, Vector2.down, floorProbeHeight * 2f, solidLayers);
+        floorProbe.x = landingX;
+        RaycastHit2D endFloor = Physics2D.Raycast(floorProbe, Vector2.down, floorProbeHeight * 2f, solidLayers);
+        if (startFloor.collider == null || endFloor.collider == null ||
+            startFloor.normal.y < 0.7f || endFloor.normal.y < 0.7f) return false;
+
+        landing = body.position + new Vector2(landingX - center.x, endFloor.point.y - shape.min.y + 0.02f);
+        return true;
+    }
+
+    private IEnumerator DoubleJump(Vector2 landing)
+    {
+        Vector2 start = body.position;
+        ContactFilter2D filter = new() { useTriggers = false };
+        filter.SetLayerMask(solidLayers);
+        var fixedStep = new WaitForFixedUpdate();
+        Play("DoubleJump", true);
+        float elapsed = 0f;
+        while (elapsed < doubleJumpDuration)
+        {
+            elapsed = Mathf.Min(elapsed + Time.fixedDeltaTime, doubleJumpDuration);
+            float progress = elapsed / doubleJumpDuration;
+            Vector2 next = Vector2.Lerp(start, landing, progress);
+            const float boostTime = 0.42f;
+            const float boostHeight = 0.42f;
+            bool beforeBoost = progress < boostTime;
+            float segment = beforeBoost ? progress / boostTime : (progress - boostTime) / (1f - boostTime);
+            float baseline = beforeBoost ? boostHeight * segment : boostHeight * (1f - segment);
+            float lift = beforeBoost ? 0.3f : 0.76f;
+            next.y += (baseline + 4f * lift * segment * (1f - segment)) * doubleJumpHeight;
+            Vector2 movement = next - body.position;
+            float distance = movement.magnitude;
+            if (distance > 0.001f)
+            {
+                Vector2 direction = movement / distance;
+                int count = capsule.Cast(direction, filter, blockingHits, distance);
+                for (int i = 0; i < count; i++)
+                {
+                    if (Vector2.Dot(blockingHits[i].normal, direction) < -0.1f)
+                        yield break;
+                }
+                body.MovePosition(next);
+            }
+            yield return fixedStep;
+        }
     }
 
     private IEnumerator PiercingDash()

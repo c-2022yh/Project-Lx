@@ -499,6 +499,9 @@ public class GolemBossController : MonoBehaviour
         pattern = lastPattern = next;
         hasLastPattern = true;
         current = next == Pattern.Slam ? slam : next == Pattern.Crush ? crush : rockfall;
+        // Both ground slams are parryable, including attacks loaded from older prefabs.
+        if (next == Pattern.Slam || next == Pattern.Crush)
+            current.damage.canBeParried = true;
         // Lock the hand and arena half when the warning starts, even if the player crosses later.
         facing = player.transform.position.x >= (ArenaLeft + ArenaRight) * 0.5f ? 1 : -1;
         rocksMarked = 0;

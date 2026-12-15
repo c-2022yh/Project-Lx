@@ -230,6 +230,9 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerAttack
         AttackEffectHitbox hitbox = effectObj.GetComponentInChildren<AttackEffectHitbox>();
         if (hitbox != null)
         {
+            if (pattern.extendHitboxToPlayer)
+                hitbox.FitBasicAttackBox(effectObj.transform, player.transform.position, dir);
+
             Action<IDamageable, DamageInfo> confirmedHit = NotifyAttackHit;
             confirmedHit += moonHit;
             Action<Vector2, Vector2, bool> damageApplied = player.ReportBasicAttackDamageApplied;
