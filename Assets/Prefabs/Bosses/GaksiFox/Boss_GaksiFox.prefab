@@ -64,7 +64,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 300
+  maxHp: 20000
   healthBar: {fileID: 0}
   damagePopupPrefab: {fileID: 0}
   damagePopupOffset: {x: 0, y: 2, z: 0}
@@ -118,17 +118,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   offense:
-    physicalAttack: 10
-    magicalAttack: 10
+    physicalAttack: 15
+    magicalAttack: 15
     physicalPenetration: 0
     magicalPenetration: 0
     criticalChance: 0
     criticalMultiplier: 1.5
     damageAmplification: 0
   defense:
-    physicalDefense: 30
-    magicalDefense: 30
-    durability: 10
+    physicalDefense: 10
+    magicalDefense: 10
+    durability: 0
 --- !u!50 &8645984901565543278
 Rigidbody2D:
   serializedVersion: 5
@@ -190,8 +190,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.15}
-  m_Size: {x: 0.72, y: 1.65}
+  m_Offset: {x: 0, y: 1.5}
+  m_Size: {x: 0.72, y: 2.6}
   m_Direction: 0
 --- !u!114 &3866753029424467388
 MonoBehaviour:
@@ -209,32 +209,45 @@ MonoBehaviour:
   spriteRenderer: {fileID: 2767720242097285614}
   bobHeight: 0.1
   bobFrequency: 1
-  hitDuration: 0.15
   deathDuration: 0.8
   deathDrop: 0.6
+  foregroundMistOpacity: 0.42
+  spriteBrightness: 1.25
+  bodyAuraStrength: 0.72
   autoBegin: 0
   standaloneArenaSize: {x: 14, y: 8}
   openingDelay: 0.5
-  moveSpeed: 2
+  patternPause: 0.65
+  moveSpeed: 3
+  idleDriftSpeed: 1.35
   landingObstacles:
     serializedVersion: 2
     m_Bits: 8384
   fanHitboxPrefab: {fileID: 3520620232527168706, guid: dc63e8ad18c524b4c8c3ed44b94bd343, type: 3}
   fanAttackOrigin: {fileID: 1586645897218260482}
-  fanRange: 1.75
+  fanRange: 2
+  fanHitboxScale: 1
   fanWindup: 0.2
-  fanActiveTime: 0.12
+  parryWarningTime: 1
+  fanActiveTime: 0.2
   fanRecovery: 0.2
-  fanCooldown: 1.4
-  parryStagger: 0.65
+  fanCooldown: 2
+  parryPunishTime: 1.3
+  parryKnockbackDistance: 0.85
+  parryKnockbackTime: 0.16
   fanDamage:
     damageType: 0
     canBeParried: 1
-    damageMultiplier: 1
+    damageMultiplier: 2
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
     bonusDamageAmplification: 0
+  fanSlashScale: 1.5
+  flipFanSlashArtwork: 1
+  fanSlashOffset: {x: 0, y: 0}
+  chopSlashScale: 3
+  chopSlashOffset: {x: 0, y: 0}
   bellSound:
     channel: 0
     clip: {fileID: 0}
@@ -251,21 +264,36 @@ MonoBehaviour:
     useFallback: 0
     fallbackSound: 5
   bellWindup: 0.25
-  bellRecovery: 0.45
-  bellCooldown: 5
-  bellRadius: 1.15
+  bellRecovery: 0.5
+  bellCooldown: 3
+  bellRadius: 1.3
   bellWarningTime: 0.75
   bellBurstTime: 0.12
   bellDamage: 12
+  bellRepeatInterval: 0.5
   bellTargetLayers:
     serializedVersion: 2
     m_Bits: 128
-  wallDistance: 1
-  pressureDistance: 2
-  behindOffset: 2
-  vanishDuration: 0.18
+  safeZoneHealthThreshold: 0.5
+  safeZoneWarningTime: 1.5
+  safeZoneDomeRadius: 2.1
+  safeZoneOffset: 3.5
+  safeZoneDamage: 35
+  safeZoneRecovery: 0.9
+  safeZoneCooldown: 13
+  groundWaveSpeed: 30
+  groundWaveWarningTime: 0.95
+  groundWaveWidth: 2
+  groundWaveHeight: 1
+  groundWaveDamage: 18
+  groundWaveRecovery: 1
+  groundWaveCooldown: 6
+  teleportTriggerDistance: 3
+  behindOffset: 3
+  minimumRetreatDistance: 4
+  teleportHiddenTime: 0.52
   teleportRecovery: 0.35
-  teleportCooldown: 6
+  closeTeleportCooldown: 2.4
 --- !u!114 &8900434986644094934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -279,7 +307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossMarker
   bossName: "\uAC01\uC2DC\uC5EC\uC6B0"
-  bossTitle: 
+  bossTitle: "\uAC01\uC2DC\uC5EC\uC6B0"
 --- !u!1 &4867666936387151785
 GameObject:
   m_ObjectHideFlags: 0

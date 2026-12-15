@@ -103,11 +103,13 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
         //공격 후 일정 시간이 지나면 콤보 초기화
         if (Time.time > lastAttackEndTime + comboResetTime) comboIndex = 0;
 
+        int comboLength = player.ClassSkills.MoonSword != null ? Mathf.Min(2, groundPatterns.Length) : groundPatterns.Length;
+        if (comboIndex >= comboLength) comboIndex = 0;
         int attackIndex = comboIndex;
         AttackPattern pattern = groundPatterns[comboIndex];
         comboIndex++;
         //콤보인덱스가 0-1에만 돌도록
-        if (comboIndex >= groundPatterns.Length) comboIndex = 0;
+        if (comboIndex >= comboLength) comboIndex = 0;
 
         attackCoroutine = StartCoroutine(AttackRoutine(pattern, false, attackIndex));
     }
@@ -139,6 +141,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
 
         //플레이어 바라보는 방향 설정
         float dir = player.isFacingRight ? 1f : -1f;
+        var moonHit = attackIndex == 1 ? player.ClassSkills.MoonSword?.CaptureSecondHit(dir) : null;
 
         if (!isAirAttack)
         {
@@ -156,7 +159,7 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
         //공격 이펙트 생성 및 히트박스 활성화  
         attackEffectStarted = true;
         Presentation.PlaySound(pattern.attackSound, transform.position, transform);
-        SpawnAttackEffect(pattern, dir, damageInfo, attackIndex);
+        SpawnAttackEffect(pattern, dir, damageInfo, attackIndex, moonHit);
         
         //공격 활성 시간
         yield return ActiveAttackPhase(pattern, dir);
@@ -208,7 +211,8 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
     
 
     //이펙트 보였다 사라지게끔 함수
-    private void SpawnAttackEffect(AttackPattern pattern, float dir, DamageInfo damageInfo, int attackIndex)
+    private void SpawnAttackEffect(AttackPattern pattern, float dir, DamageInfo damageInfo, int attackIndex,
+        Action<IDamageable, DamageInfo> moonHit)
     {
         if (pattern.attackEffectPrefab == null) return;
 
@@ -235,7 +239,9 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
         AttackEffectHitbox hitbox = effectObj.GetComponentInChildren<AttackEffectHitbox>();
         if (hitbox != null)
         {
-            hitbox.SetAttackInfo(damageInfo, dir, NotifyAttackHit, player.ReportBasicAttackDamageApplied);
+            Action<IDamageable, DamageInfo> confirmedHit = NotifyAttackHit;
+            confirmedHit += moonHit;
+            hitbox.SetAttackInfo(damageInfo, dir, confirmedHit, player.ReportBasicAttackDamageApplied);
             if (pattern.enableFollowUpHit)
                 hitbox.SetFollowUpHit(CreateDamageInfo(pattern, true), pattern.followUpHitDelay, Owner);
 

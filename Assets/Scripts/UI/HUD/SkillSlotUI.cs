@@ -24,21 +24,25 @@ public class SkillSlotUI : MonoBehaviour
 
     public void Bind(Sprite icon, float cooldown)
     {
-        if (iconImage != null)
-        {
-            // 스킬 아이콘이 없으면 빈 프레임을 표시한다.
-            iconImage.sprite = icon != null ? icon : emptySlotSprite;
-            iconImage.enabled = iconImage.sprite != null;
-        }
+        UpdateIcon(icon);
         isActive = true;
         SetCooldown(0f, cooldown);
+    }
+
+    private void UpdateIcon(Sprite icon)
+    {
+        if (iconImage == null) return;
+        Sprite displayed = icon != null ? icon : emptySlotSprite;
+        if (iconImage.sprite != displayed) iconImage.sprite = displayed;
+        bool visible = displayed != null;
+        if (iconImage.enabled != visible) iconImage.enabled = visible;
     }
 
     public void BindSkill(SkillData skill)
     {
         if (skill == null) { Clear(); return; }
         currentSkill = skill;
-        Bind(skill.icon, skill.cooldownTime);
+        Bind(skill.GetIcon(), skill.cooldownTime);
     }
 
     public void Clear()
@@ -77,6 +81,7 @@ public class SkillSlotUI : MonoBehaviour
         if (index >= 0)
         {
             if (currentSkill != skill || !isActive) BindSkill(skill);
+            if (skill != null) UpdateIcon(skill.GetIcon(player));
             SetCooldown(skill != null ? player.Skill.GetCooldownRemaining(skill) : 0f,
                 skill != null ? player.Skill.GetCooldownDuration(skill) : 0f);
         }

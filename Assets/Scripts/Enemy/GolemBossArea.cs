@@ -115,13 +115,13 @@ public class GolemBossArea : MonoBehaviour
         borders.Add(border);
     }
 
-    public void SetProgress(float progress)
+    public void SetProgress(float progress, bool brightenBorder = false, float minimumFillAlpha = 0.18f)
     {
         if (IsCommitted || fill == null) return;
         Color color = warningColor;
-        color.a = Mathf.Lerp(circular ? 0.55f : 0.18f, circular ? 0.95f : 0.55f, Mathf.Clamp01(progress));
+        color.a = Mathf.Lerp(circular ? 0.55f : minimumFillAlpha, circular ? 0.95f : 0.55f, Mathf.Clamp01(progress));
         fill.color = color;
-        color.a = 0.9f;
+        color.a = brightenBorder ? Mathf.Lerp(0.6f, 1f, Mathf.InverseLerp(0.75f, 1f, progress)) : 0.9f;
         foreach (var border in borders) border.color = color;
         if (fallingRock != null)
         {

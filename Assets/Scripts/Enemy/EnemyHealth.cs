@@ -65,6 +65,7 @@ public class EnemyHealth : MonoBehaviour
 
     public bool IsDead => isDead;
     public bool IsDamageSuppressed { get; set; }
+    public bool SuppressHitReaction { get; set; }
 
     public float CurrentHp => currentHp;
     public float MaxHp => maxHp;
@@ -184,6 +185,8 @@ public class EnemyHealth : MonoBehaviour
             Die(damageInfo);
             return;
         }
+
+        if (SuppressHitReaction) return;
 
         if (finalDamage > 0f)
         {

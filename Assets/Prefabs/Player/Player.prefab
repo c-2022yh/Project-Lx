@@ -323,6 +323,7 @@ MonoBehaviour:
   startingOwnedRelics:
   - {fileID: 11400000, guid: e3465e37588deb6428e40887092988b7, type: 2}
   - {fileID: 11400000, guid: 1a542b8064a8cc14fb2ea1ab16adbc52, type: 2}
+  - {fileID: 11400000, guid: f62d0047d9059a34693486f94a9169e5, type: 2}
   startingRelics: []
 --- !u!114 &327711697826805450
 MonoBehaviour:
@@ -1119,6 +1120,19 @@ MonoBehaviour:
   jumpRingSpeed: 5
   jumpRingSize: 0.18
   jumpRingLifetime: 0.25
+  enableDoubleJumpAirRing: 1
+  airRingTint: {r: 0.65, g: 0.9, b: 1, a: 0.85}
+  airRingSize: 1.15
+  airRingLifetime: 0.24
+  enableLandingDust: 1
+  landingDustTint: {r: 0.87, g: 0.77, b: 0.62, a: 0.72}
+  landingDustSize: 0.7
+  landingDustSpeed: 2.8
+  enableAttackHitSparks: 1
+  hitSparkTint: {r: 0.9, g: 0.96, b: 1, a: 1}
+  hitSparkCount: 24
+  hitSparkSize: 0.3
+  hitSparkSpeed: 7
   enableAfterimages: 1
   blurShader: {fileID: 4800000, guid: 54ad527171a94e46b3375731f4908a95, type: 3}
   tint: {r: 0.6179246, g: 0.7883096, b: 1, a: 0.39215687}

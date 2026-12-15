@@ -22,6 +22,7 @@ public class EnergyOrb : MonoBehaviour
 
     private OrbFollower follower;
     private Sprite defaultSprite;
+    private Color defaultOrbColor;
     private PlayerRelicManager relicManager;
     private PlayerActor player;
     private GameObject fullEnergyEffect;
@@ -38,7 +39,11 @@ public class EnergyOrb : MonoBehaviour
         follower = GetComponent<OrbFollower>();
         if (orbSpriteRenderer == null) orbSpriteRenderer = GetComponent<SpriteRenderer>();
         if (orbSpriteRenderer == null) orbSpriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
-        if (orbSpriteRenderer != null) defaultSprite = orbSpriteRenderer.sprite;
+        if (orbSpriteRenderer != null)
+        {
+            defaultSprite = orbSpriteRenderer.sprite;
+            defaultOrbColor = orbSpriteRenderer.color;
+        }
     }
 
     public void Initialize(Transform target)
@@ -163,6 +168,11 @@ public class EnergyOrb : MonoBehaviour
 
     private void SubscribeRelics()
     {
+        if (player != null)
+        {
+            player.ClassSkills.MoonPhaseChanged -= RefreshSprite;
+            player.ClassSkills.MoonPhaseChanged += RefreshSprite;
+        }
         if (relicManager == null) return;
         relicManager.OnRelicsChanged -= RefreshSprite;
         relicManager.OnRelicsChanged += RefreshSprite;
@@ -170,6 +180,7 @@ public class EnergyOrb : MonoBehaviour
 
     private void UnsubscribeRelics()
     {
+        if (player != null) player.ClassSkills.MoonPhaseChanged -= RefreshSprite;
         if (relicManager != null) relicManager.OnRelicsChanged -= RefreshSprite;
     }
 
@@ -177,7 +188,9 @@ public class EnergyOrb : MonoBehaviour
     {
         if (orbSpriteRenderer == null) return;
 
-        RelicData orbRelic = relicManager != null ? relicManager.EquippedOrbRelic : null;
+        RelicData orbRelic = player?.ClassSkills.MoonOrbDesign
+            ?? (relicManager != null ? relicManager.EquippedOrbRelic : null);
+        orbSpriteRenderer.color = player?.ClassSkills.MoonOrbColor ?? defaultOrbColor;
         orbSpriteRenderer.sprite = orbRelic != null && orbRelic.OrbSprite != null
             ? orbRelic.OrbSprite
             : defaultSprite;

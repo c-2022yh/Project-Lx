@@ -170,9 +170,10 @@ public partial class OrbHUD
         UpdatePersistentEffect();
 
         bool chargeReady = IsChargeBurstReady();
-        if (activeStyle.playFullChargeBurst && chargeReady && !wasChargeBurstReady)
+        bool playChargeBurst = UsesMoonPhase || activeStyle.playFullChargeBurst;
+        if (playChargeBurst && chargeReady && !wasChargeBurstReady)
             chargeBurstPending = true;
-        if (!chargeReady || !activeStyle.playFullChargeBurst)
+        if (!chargeReady || !playChargeBurst)
             chargeBurstPending = false;
 
         //표시 게이지가 목표까지 찬 뒤 재생. 암월의 50/100 표시도 같은 기준 사용.

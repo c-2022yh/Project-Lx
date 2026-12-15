@@ -77,7 +77,8 @@ public class SkillPanelSlot : MonoBehaviour,
     private bool isHovered;
 
     public void Bind(ISkillSlotHost slotHost, SkillData skill, SkillSlotArea area,
-                     int slotIndex, string keyLabel, bool locked)
+                     int slotIndex, string keyLabel, bool locked,
+                     global::ProjectLx.PlayerRuntime.PlayerActor player = null)
     {
         host = slotHost;
         Action = null;
@@ -90,11 +91,12 @@ public class SkillPanelSlot : MonoBehaviour,
 
         bool hasSkill = skill != null;
 
-        bool hasIcon = hasSkill && skill.icon != null;
+        Sprite skillIcon = hasSkill ? skill.GetIcon(player) : null;
+        bool hasIcon = skillIcon != null;
 
         if (icon != null)
         {
-            icon.sprite = hasIcon ? skill.icon : null;
+            icon.sprite = skillIcon;
             icon.enabled = hasIcon;
             icon.color = Color.white;
         }

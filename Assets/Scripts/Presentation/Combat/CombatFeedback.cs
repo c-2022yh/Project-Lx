@@ -76,6 +76,7 @@ public class CombatFeedback : MonoBehaviour
         EnemyHealth enemy = c.GetComponentInParent<EnemyHealth>();
         if (enemy == null) return;   // 적이 아닌 대상(상자 등)은 연출 없음
 
+        if (enemy.SuppressHitReaction && !enemy.IsDead) return;
         bool isBoss = c.GetComponentInParent<BossMarker>() != null;
         bool killed = enemy.IsDead;
         float side = attackDirection >= 0f ? 1f : -1f;
