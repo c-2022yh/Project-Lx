@@ -44,7 +44,8 @@ public class StoryClueLock : MonoBehaviour
     private float nextCheck;
     private readonly Dictionary<SpriteRenderer, Color> originalColors = new Dictionary<SpriteRenderer, Color>();
 
-    private bool ClueSeen => seenThisRun || (clue != null && clue.Seen);
+    // 12.15: 보스러시 모드는 스토리 단서 없이 아레나로 바로 오므로 단서를 본 것으로 친다 (스토리 모드는 그대로).
+    private bool ClueSeen => BossRushRoute.IsActive || seenThisRun || (clue != null && clue.Seen);
 
     private void OnEnable()
     {

@@ -57,6 +57,7 @@ public class LureFloater : MonoBehaviour
     private PlayerActor player;
     private float x, timer, bobClock;
     private float hoverY, minX, maxX;   // 시작할 때 놓인 자리에서 정한다
+    private float topOffsetX;           // 밟는 면 가운데 - 몸 자리 (그림을 옆으로 옮겨 놓았을 때 그만큼 보정)
 
     private void Awake()
     {
@@ -71,6 +72,9 @@ public class LureFloater : MonoBehaviour
         if (aimMark != null) aimMark.enabled = false;
         timer = shotInterval;
         if (fitTopToArt) FitTopToArt();
+        // 플레이어 쪽으로 다가갈 때 몸 자리가 아니라 밟는 면 가운데를 플레이어에 맞춘다
+        // (bounds는 물리 동기화 전이라 옛 자리일 수 있어 Transform으로 계산)
+        if (top != null) topOffsetX = top.transform.TransformPoint(top.offset).x - transform.position.x;
     }
 
     /// <summary>밟는 면(top)을 몸 그림의 칠해진 윗변 · 가운데에 맞춘다. 그림이 어디로 옮겨져 있든 그림 위를 밟게 된다.</summary>
@@ -116,7 +120,7 @@ public class LureFloater : MonoBehaviour
 
         if (!frozen && Noticed())
         {
-            float target = Mathf.Clamp(player.transform.position.x, minX, maxX);
+            float target = Mathf.Clamp(player.transform.position.x - topOffsetX, minX, maxX);
             x = Mathf.MoveTowards(x, target, speed * Time.fixedDeltaTime);
         }
         x = Mathf.Clamp(x, minX, maxX);
