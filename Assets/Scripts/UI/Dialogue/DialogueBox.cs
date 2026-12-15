@@ -249,14 +249,19 @@ public class DialogueBox : MonoBehaviour
             plate.sizeDelta = new Vector2(width, plate.sizeDelta.y);
         }
 
+        // 대사에 직접 붙은 초상화가 먼저. 둘 다 비었으면 화자 이름(+표정)으로 화자 초상화 목록에서 찾는다
+        Sprite bust = line.bust, round = line.portrait;
+        DialogueData.BustSide side = line.side;
+        if (bust == null && round == null) SpeakerPortraits.Find(line.speaker, line.expression, ref bust, ref round, ref side);
+
         // 반신 초상화 (있으면 동그란 초상화 대신)
-        bool hasBust = line.bust != null;
-        busts.Present(line.bust, line.side, Time.unscaledTime);
+        bool hasBust = bust != null;
+        busts.Present(bust, side, Time.unscaledTime);
 
         // 초상화
-        bool hasPortrait = line.portrait != null && !hasBust;
+        bool hasPortrait = round != null && !hasBust;
         portraitRoot.SetActive(hasPortrait);
-        if (hasPortrait) portraitImage.sprite = line.portrait;
+        if (hasPortrait) portraitImage.sprite = round;
 
         RectTransform tr = boxText.rectTransform;
         tr.offsetMin = new Vector2(hasPortrait ? TextLeftWithPortrait : TextLeftNoPortrait, tr.offsetMin.y);

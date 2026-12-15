@@ -28,6 +28,8 @@ using UnityEditor;
 /// 12.10: 새 인트로 스토리보드(5막 14컷). 벽화 위 내레이션 단계는 빼고, PrologueFilm이 컷마다 자막(내레이션)을 띄운다.
 ///   끝(C14 눈 뜨기 → 암전)에서 Tutorial로 넘어가 1막 시작 연출(Act1Opening)로 이어진다.
 ///   건너뛰기: Esc를 길게(SkipHoldTime초) 누른다. 오른쪽 위 안내 아래 막대가 찬다.
+/// 12.15: Tutorial 씬은 쓰지 않는다. 연출이 끝나면 바로 맵1(Test_F01_Story)로, Tutorial에서 오던 도착 자리(WT_From_Tutorial)에 내린다.
+///   Esc는 한 번만 눌러도 건너뛴다. 컷 시간·페이드·자막 속도는 PrologueFilm에서 줄였다.
 ///
 /// 글·대사·이름은 Resources/StoryDialogues 에셋의 "시작 연출" 칸에서 바꾼다.
 /// 그림은 Resources/Story 폴더 (동굴 층 그림, 캐릭터 대기·무릎·걷기, 보주).
@@ -39,7 +41,8 @@ using UnityEditor;
 public class IntroCutscene : MonoBehaviour
 {
     public const string IntroSceneName = "Intro";
-    public const string NextSceneName = "Tutorial";
+    public const string NextSceneName = "Test_F01_Story";       // 12.15: Tutorial 대신 맵1로 바로
+    public const string NextSpawnId = "WT_From_Tutorial";       // 맵1에서 Tutorial 쪽 입구 자리
     public const string Flag = "story.intro";             // 연출을 다 봤다 (또는 건너뛰었다)
     private const string ArrivedFlag = "story.introArrived"; // Tutorial에서 보주를 받았다
 
@@ -94,8 +97,8 @@ public class IntroCutscene : MonoBehaviour
     // ── 인트로 컷씬 (12.10): 14컷과 자막은 모두 PrologueFilm이 튼다 ──
     private RectTransform filmRoot;
 
-    // ── 건너뛰기: Esc를 이만큼 누르고 있으면 ──
-    private const float SkipHoldTime = 1.0f;
+    // ── 건너뛰기: Esc를 이만큼 누르고 있으면 (12.15: 0 = 한 번 누르면 바로) ──
+    private const float SkipHoldTime = 0f;
     private const float SkipBarWidth = 260f;
     private float skipHold;
     private Image skipBar;
@@ -178,6 +181,13 @@ public class IntroCutscene : MonoBehaviour
     private void UpdateSkipHold(Keyboard k)
     {
         if (skipHint == null || skipBar == null) return;
+        if (SkipHoldTime <= 0f)
+        {
+            // 한 번 누르면 바로 건너뛴다
+            if (skipHint.enabled && !skip && k != null && k.escapeKey.wasPressedThisFrame) skip = true;
+            skipBar.enabled = false;
+            return;
+        }
         bool held = skipHint.enabled && !skip && k != null && k.escapeKey.isPressed;
         skipHold = held ? skipHold + Time.unscaledDeltaTime : Mathf.MoveTowards(skipHold, 0f, Time.unscaledDeltaTime * 3f);
         if (skipHold >= SkipHoldTime) skip = true;
@@ -283,6 +293,7 @@ public class IntroCutscene : MonoBehaviour
 
         RunState.Current.SetFlag(Flag);
         IsPlaying = false;
+        SceneTransitionData.TargetSpawnId = NextSpawnId;
         SceneFader.LoadScene(NextSceneName);
     }
 
@@ -551,7 +562,7 @@ public class IntroCutscene : MonoBehaviour
         lineText.characterSpacing = 6f;
         lineText.alpha = 0f;
 
-        skipHint = NewText("SkipHint", transform, "Esc 길게 눌러 건너뛰기", 18f, new Color(0.93f, 0.91f, 0.89f, 0.35f));
+        skipHint = NewText("SkipHint", transform, SkipHoldTime > 0f ? "Esc 길게 눌러 건너뛰기" : "Esc 건너뛰기", 18f, new Color(0.93f, 0.91f, 0.89f, 0.35f));
         RectTransform hr = skipHint.rectTransform;
         hr.anchorMin = hr.anchorMax = hr.pivot = new Vector2(1f, 1f);
         hr.sizeDelta = new Vector2(500f, 40f);

@@ -88,65 +88,67 @@ public class PrologueFilm : MonoBehaviour
     }
 
     // ── 컷 목록 (12.10 인트로 스토리보드) ──
+    // 12.15: 컷 길이를 줄였다 (원래 합계 93초 → 56초). 원래 값: C01 10, C02 8, C03 8, C04 10, C05 7, C06 4, C07 2.5, C07b 2.5,
+    //        C08 5 (암전 1.1), C09 3, C10 10, C11 8, C12 6, C13 5, C14 4
     private static readonly Shot[] Shots =
     {
         // 1막 · 여우족 전설
-        new Shot("C01", "Intro_C01_Yeoul", 10f, Enter.FromBlack, Move.Pan,
+        new Shot("C01", "Intro_C01_Yeoul", 6f, Enter.FromBlack, Move.Pan,
             "1막 · 벽화. 여울을 따라 작은 넋 불빛들이 흘러가고, 물가의 여우들이 불빛을 띄워 보낸다",
             "사람이 죽으면 저승사자가 넋을 거두고, 여우족이 그 넋을 여울에 띄워 황천으로 흘려보냈다."),
-        new Shot("C02", "Intro_C02_Chief", 8f, Enter.Fade, Move.Zoom,
+        new Shot("C02", "Intro_C02_Chief", 5.5f, Enter.Fade, Move.Zoom,
             "1막 · 벽화. 여울 위에 선 아홉 꼬리 수장의 실루엣. 먼 곳에 서천꽃밭이 희미하게 빛남",
             "여우족의 수장은 아홉 꼬리로 여울을 지켰고, 삼신은 서천꽃밭에서 그 넋을 다시 꽃으로 피웠다."),
 
         // 2막 · 기근과 그을음
-        new Shot("C03", "Intro_C03_Famine", 8f, Enter.Fade, Move.Zoom,
+        new Shot("C03", "Intro_C03_Famine", 4f, Enter.Fade, Move.Zoom,
             "2막 · 벽화, 색이 빠짐. 갈라진 논, 마른 우물, 쓰러진 사람들",
             "경신년, 큰 기근이 조선을 덮었다."),
-        new Shot("C04", "Intro_C04_Stagnant", 10f, Enter.Fade, Move.Zoom,
+        new Shot("C04", "Intro_C04_Stagnant", 5.5f, Enter.Fade, Move.Zoom,
             "2막 · 여울이 막혀 멈추고, 고인 물 속 넋 불빛이 검게 썩어 그을음이 먹물처럼 번진다",
             "그해 여울이 멈추었다. 고인 넋은 썩어 그을음이 되었다."),
-        new Shot("C05", "Intro_C05_Eodukssini", 7f, Enter.Cut, Move.Zoom,
+        new Shot("C05", "Intro_C05_Eodukssini", 4f, Enter.Cut, Move.Zoom,
             "2막 · 그을음에 닿은 사람들이 검은 형체(어둑시니)로 변해 간다",
             "그을음에 닿은 이들은 어둑시니가 되었다."),
 
         // 3막 · 수장의 실종 (그림자 실루엣)
         // 배경은 색이 강한 단색(붉은 하늘·달), 인물은 그림자처럼 새까만 실루엣만
-        new Shot("C06", "Intro_C06_Standoff", 4f, Enter.FromBlack, Move.Zoom,
+        new Shot("C06", "Intro_C06_Standoff", 2.5f, Enter.FromBlack, Move.Zoom,
             "3막 · 진한 붉은 단색 하늘과 큰 달. 여울가에 검은 검사와 구미호 수장의 검은 실루엣이 마주 선다",
             "그리고 그 밤,"),
-        new Shot("C07", "Intro_C07_Clash", 2.5f, Enter.Cut, Move.Still,
+        new Shot("C07", "Intro_C07_Clash", 1.5f, Enter.Cut, Move.Still,
             "3막 · 단색 배경 위 검은 실루엣이 맞부딪힘 (칼과 손바닥이 맞닿는 순간)"),
-        new Shot("C07b", "Intro_C07b_Lowered", 2.5f, Enter.Cut, Move.Still,
+        new Shot("C07b", "Intro_C07b_Lowered", 1.5f, Enter.Cut, Move.Still,
             "3막 · 같은 자리, 수장이 팔을 내린다 (다시 볼 때 보이는 단서)"),
-        new Shot("C08", "Intro_C08_Cut", 5f, Enter.FromWhite, Move.Still,
+        new Shot("C08", "Intro_C08_Cut", 3.5f, Enter.FromWhite, Move.Still,
             "3막 · 칼이 지나가는 흰 섬광. 수장의 실루엣이 흩어지고 빛 한 점(보주)이 떨어져 나간다 (단서)",
-            "수장은 검은 검사의 칼 아래 사라졌다.", blackAfter: 1.1f),
-        new Shot("C09", "Intro_C09_Alone", 3f, Enter.FromBlack, Move.Zoom,
+            "수장은 검은 검사의 칼 아래 사라졌다.", blackAfter: 0.8f),
+        new Shot("C09", "Intro_C09_Alone", 2f, Enter.FromBlack, Move.Zoom,
             "3막 · 단색 배경 위, 검은 검사 실루엣 홀로 남아 칼을 내린다"),
 
         // 4막 · 다섯 수호자
-        new Shot("C10", "Intro_C10_Map", 10f, Enter.FromBlack, Move.Zoom,
+        new Shot("C10", "Intro_C10_Map", 6.5f, Enter.FromBlack, Move.Zoom,
             "4막 · 한지 조선 지도. 가운데서부터 오방색이 번진다 (동 청 · 남 적 · 중앙 황 · 서 백 · 북 흑)",
             "다섯 수호자가 나타나 그을음을 씻고, 조선을 다섯으로 나누어 다스렸다.", mapBleed: true, darkCaption: true, captionX: -400f),
-        new Shot("C11", "Intro_C11_Guardians", 8f, Enter.Fade, Move.Zoom,
+        new Shot("C11", "Intro_C11_Guardians", 4f, Enter.Fade, Move.Zoom,
             "4막 · 다섯 보스가 영웅처럼 그려진 벽화 (맵3 선전 벽화 Obj_Feast_PropagandaMural_A와 같은 그림)",
             "사람들은 그들을 받들었다."),
 
         // 5막 · 깨어남
         // 노트 스케치(12.10): 떨어지는 전신 → 얼굴 클로즈업, 눈 찌푸림 → 눈 뜸
-        new Shot("C12", "Intro_C12_Underwater", 6f, Enter.FromBlack, Move.Flutter,
+        new Shot("C12", "Intro_C12_Underwater", 3.5f, Enter.FromBlack, Move.Flutter,
             "5막 · 회색 허공, 빛나는 흰 선. 눈 감고 떨어지는 여우 소녀 전신. 머리카락·옷만 위아래로 살짝 출렁임 (마스크 Intro_C12_Underwater_Mask.png)"),
-        new Shot("C13", "Intro_C13_Call", 5f, Enter.Fade, Move.Squint,
+        new Shot("C13", "Intro_C13_Call", 3f, Enter.Fade, Move.Squint,
             "5막 · 회색 허공, 빛나는 흰 선. 얼굴 클로즈업, 머리카락이 얼굴에 흐트러짐. 부르는 목소리에 눈을 찌푸린다",
             "…일어나.", Speaker.Orb),
-        new Shot("C14", "Intro_C14_Eye", 4f, Enter.Cut, Move.EyeOpen,
+        new Shot("C14", "Intro_C14_Eye", 3f, Enter.Cut, Move.EyeOpen,
             "5막 · 같은 구도에서 눈을 뜬다. 눈동자만 파랗게 빛남 (Intro_C14_Eye_Glow) · 있으면 Intro_C14_Eye_Half → 뜬 눈 → 암전"),
     };
 
     // ── 시간 (초) ──
-    private const float FadeTime = 0.9f;     // Fade 겹치기
-    private const float VeilTime = 0.9f;     // 검은/흰 화면에서 밝아지기
-    private const float EndTime = 1.2f;      // 마지막 컷 뒤 암전
+    private const float FadeTime = 0.5f;     // Fade 겹치기 · 12.15 줄임 (원래 0.9)
+    private const float VeilTime = 0.5f;     // 검은/흰 화면에서 밝아지기 · 12.15 줄임 (원래 0.9)
+    private const float EndTime = 0.6f;      // 마지막 컷 뒤 암전 · 12.15 줄임 (원래 1.2)
     private const float PrepareLimit = 4f;   // 영상 준비를 이만큼 기다려도 안 되면 그림·임시 화면으로
     private const float StillZoom = 1.06f;   // 그림 컷은 이만큼 천천히 당긴다
     private const float PanScale = 1.1f;     // 옆으로 훑을 때 그림 크기
@@ -160,7 +162,7 @@ public class PrologueFilm : MonoBehaviour
 
     // ── 자막 ──
     private const float SubtitleY = -400f;
-    private const float SubtitleDelay = 0.25f, SubtitleIn = 0.5f, SubtitleOut = 0.5f;
+    private const float SubtitleDelay = 0.1f, SubtitleIn = 0.3f, SubtitleOut = 0.3f;   // 12.15 줄임 (원래 0.25 / 0.5 / 0.5)
     private static readonly Color NarratorColor = new Color(0.91f, 0.92f, 0.94f, 1f);
     private static readonly Color OrbColor = new Color(1f, 0.86f, 0.62f, 1f);
 
@@ -368,7 +370,13 @@ public class PrologueFilm : MonoBehaviour
 
             // 들어오기
             float shotStart = Time.unscaledTime;
-            if (incoming.player.clip != null) incoming.player.Play();
+            if (incoming.player.clip != null)
+            {
+                // 12.15: 영상이 컷보다 길면 컷 길이 안에 끝까지 보이게 빨리 튼다 (C10 지도 10초 → 6.5초)
+                float len = (float)incoming.player.clip.length;
+                incoming.player.playbackSpeed = len > s.seconds ? Mathf.Min(2f, len / s.seconds) : 1f;
+                incoming.player.Play();
+            }
             yield return EnterShot(incoming, s.enter, skip);
             if (skip()) break;
 

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed508b2dd23cc7940b75aa1e4a6a7232, type: 3}
+  m_Name: SpeakerPortraits
+  m_EditorClassIdentifier: Assembly-CSharp::SpeakerPortraits
+  speakers:
+  - name: "\uB098"
+    aliases:
+    - "\uC11C\uB9B0"
+    fileKey: Na
+    side: 0
+    faces:
+    - name: Default
+      bust: {fileID: 21300000, guid: 12f698c8abbf3ec40b4e9143d4ae9c50, type: 3}
+      round: {fileID: 0}
+  - name: "\uAC00\uB78C"
+    aliases:
+    - "\uAC80\uC740 \uAC80\uC0AC"
+    fileKey: Garam
+    side: 1
+    faces:
+    - name: Temp
+      bust: {fileID: 21300000, guid: e174ec75700ceed429dbe9955ac969fd, type: 3}
+      round: {fileID: 0}

@@ -294,14 +294,14 @@ public static class Map03FeastBuilder
         pcl.area = Rect.MinMaxRect(119f, -207f, 161f, -190f); pcl.center = new Vector2(140f, -199f); pcl.orthoSize = 7.5f; pcl.followPlayerX = true;
 
         // 몬스터 (지금 있는 몬스터로 자리만): 지형과 같이 둔다
-        Mob(mobs, "Enemy_SapSlime", "풍물패 · 골목 (임시)", new Vector2(106.5f, -210.7f));       // 움푹한 골목 안
+        Mob(mobs, "Enemy_Eodukssini", "풍물패 · 골목 (임시)", new Vector2(106.5f, -210.7f));       // 움푹한 골목 안
         Mob(mobs, "Enemy_Leaf03", "풍물패 · 광장 (임시)", new Vector2(152f, -204.4f));
-        Mob(mobs, "Enemy_SapSlime", "지하 골목 (임시)", new Vector2(140f, -210.7f));
+        Mob(mobs, "Enemy_Eodukssini", "지하 골목 (임시)", new Vector2(140f, -210.7f));
         Mob(mobs, "Enemy_Wisp", "담 틈 도깨비불 (임시)", new Vector2(168f, -195f));                // 지그재그 오를 때 방해
         Mob(mobs, "Enemy_Pinecone", "지붕 A 파수 (임시)", new Vector2(208f, -182.4f));            // 줄 1 건너는 쪽으로 쏜다
         Mob(mobs, "Enemy_Wisp", "줄 2 도깨비불 (임시)", new Vector2(226f, -179f));
         Mob(mobs, "Enemy_Leaf02", "지붕 B 순라꾼 (임시)", new Vector2(243f, -185.4f));
-        Mob(mobs, "Enemy_SapSlime", "아래층 (임시)", new Vector2(276f, -210.7f));
+        Mob(mobs, "Enemy_Eodukssini", "아래층 (임시)", new Vector2(276f, -210.7f));
         Mob(mobs, "Enemy_Leaf01", "하인 1 (피해 가기)", new Vector2(303f, -197.4f));
         Mob(mobs, "Enemy_Leaf01", "하인 2 (피해 가기)", new Vector2(313f, -197.4f));
         log.Add("오브젝트: 지역 카드 · 벽화 · 제단 1 · 숨은 방 · 담 오브 · 등불 줄 2 (미끄럼 등불) · 숨은 다락 · 가시 · 그을음 굴 · 혼례 그림 · 문 · 여우 등불 · 숨은 판자 4 · 아레나 문 · 몬스터 " + mobs.childCount);
