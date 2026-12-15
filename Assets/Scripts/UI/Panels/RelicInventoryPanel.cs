@@ -75,7 +75,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
     // 오른쪽으로 밀어내서, 위에 붙인 이름표와 어긋나 보인다.
     // 10.16 시안 크기. RelicInventoryUIBuilder의 같은 이름 상수와 맞춰야 한다.
     private const float SwordSlotSize = 280f;
-    private const float OrbSlotSize = 180f;
+    // 보주 칸(180)은 12.15부터 안 쓴다: 클래스 유물 칸 하나를 검 칸 크기로 그린다.
     private const float BodySlotSize = 96f;
 
     /// <summary>보관함을 묶어 보여주는 계열 순서. 왼쪽 장착칸 순서와 같게 맞춘다.</summary>
@@ -86,7 +86,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
         RelicCategory.Body
     };
 
-    private const int RowSword = 0;
+    // RowSword(0)는 비워 둔다: 클래스 유물 칸이 RowOrb 하나로 합쳐졌다.
     private const int RowOrb = 1;
     private const int RowBody = 2;
     private const int RowStorageStart = 3;
@@ -191,8 +191,10 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
         else
         {
             UpdateFilterButtons();
-            BuildEquipRow(swordSlotContainer, equipped, RelicCategory.Sword, RowSword);
-            BuildEquipRow(orbSlotContainer, equipped, RelicCategory.Orb, RowOrb);
+            // 12.15: 검·보주 칸 두 개를 "클래스 유물" 칸 하나로 합쳤다 (보주 칸 그림, 보스러시와 같은 자리).
+            // 클래스 유물(신기루·일격필살)은 보주 계열이라 보주 칸 하나만 그린다.
+            List<RelicData> classRelics = FilterByCategory(equipped, RelicCategory.Orb);
+            SpawnClassSlot(classRelics.Count > 0 ? classRelics[0] : null);
             BuildBodyRow(equipped);
             BuildStorage(equipped);
             UpdateCostText(equipped);
@@ -216,24 +218,33 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
         spawnedSlots.Clear();
     }
 
-    private void BuildBossRushSlots()
+    /// <summary>
+    /// 클래스 유물 칸 하나. 보주 칸 그림을 크게(검 칸 크기) 그리고, 신체 줄 가운데 위에 놓는다.
+    /// 보스러시와 스토리 모드가 같이 쓴다.
+    /// </summary>
+    private void SpawnClassSlot(RelicData relic)
     {
         RectTransform classContainer = (swordSlotContainer != null ? swordSlotContainer : orbSlotContainer) as RectTransform;
         RectTransform bodyContainer = bodySlotContainer as RectTransform;
-        if (classContainer != null)
+        if (classContainer == null) return;
+
+        RelicSlotView classSlot = SpawnSlot(classContainer, relic, RelicSlotArea.Equip,
+            RelicCategory.Orb, RowOrb, 0, EquipPrefab(), SwordSlotSize);
+        if (classSlot != null && bodyContainer != null && classSlot.transform is RectTransform rect)
         {
-            RelicSlotView classSlot = SpawnSlot(classContainer, bossRush.SelectedClass, RelicSlotArea.Equip,
-                RelicCategory.Orb, RowOrb, 0, EquipPrefab(), SwordSlotSize);
-            if (classSlot != null && bodyContainer != null && classSlot.transform is RectTransform rect)
-            {
-                Vector3 bodyCenter = classContainer.InverseTransformPoint(bodyContainer.TransformPoint(bodyContainer.rect.center));
-                LayoutElement layout = rect.GetComponent<LayoutElement>();
-                if (layout == null) layout = rect.gameObject.AddComponent<LayoutElement>();
-                layout.ignoreLayout = true;
-                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = new Vector2(bodyCenter.x - classContainer.rect.center.x, 0f);
-            }
+            Vector3 bodyCenter = classContainer.InverseTransformPoint(bodyContainer.TransformPoint(bodyContainer.rect.center));
+            LayoutElement layout = rect.GetComponent<LayoutElement>();
+            if (layout == null) layout = rect.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(bodyCenter.x - classContainer.rect.center.x, 0f);
         }
+    }
+
+    private void BuildBossRushSlots()
+    {
+        RectTransform bodyContainer = bodySlotContainer as RectTransform;
+        SpawnClassSlot(bossRush.SelectedClass);
 
         if (bodyContainer == null) return;
         IReadOnlyList<RelicData> rewards = bossRush.SupportRelics;
@@ -250,21 +261,6 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
         for (int i = 0; i < count; i++)
             SpawnSlot(bodyContainer, i < rewards.Count ? rewards[i] : null, RelicSlotArea.Equip,
                 RelicCategory.Body, RowBody, i, EquipPrefab(), slotSize);
-    }
-
-    /// <summary>검 / 보주: 칸이 하나. 비어 있으면 빈 칸을 그린다.</summary>
-    private void BuildEquipRow(Transform container, IReadOnlyList<RelicData> equipped,
-                               RelicCategory category, int row)
-    {
-        if (container == null) return;
-
-        int limit = RelicEquipRules.SlotLimitOf(category);
-        List<RelicData> ofCategory = FilterByCategory(equipped, category);
-
-        for (int i = 0; i < limit; i++)
-            SpawnSlot(container, i < ofCategory.Count ? ofCategory[i] : null,
-                      RelicSlotArea.Equip, category, row, i, EquipPrefab(),
-                      category == RelicCategory.Sword ? SwordSlotSize : OrbSlotSize);
     }
 
     /// <summary>
@@ -558,6 +554,9 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
     {
         RelicData relic = TakeHeldRelic();
         if (relic == null) return;
+
+        // 12.15: 클래스 유물 칸은 검 칸 자리(Slots_검)에 그려지므로, 그 자리에 놓아도 클래스(보주) 칸으로 본다.
+        if (category == RelicCategory.Sword) category = RelicCategory.Orb;
 
         if (relic.Category != category)
         {

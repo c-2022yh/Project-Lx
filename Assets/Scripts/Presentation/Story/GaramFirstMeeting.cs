@@ -18,6 +18,13 @@ public class GaramFirstMeeting : MonoBehaviour
     public GaramChaseSection chase;
     [Tooltip("가람이 플레이어 등 뒤 몇 칸에서 나타나는지")]
     [Min(1f)] public float appearBehind = 4.5f;
+    [Tooltip("켜면 상자 안에서 땅에 섰을 때 시작한다 (뛰어내리는 길에 둘 때)")]
+    public bool waitForGround = false;
+
+    [Header("기억 장면 (칼질 뒤, 도망가기 전)")]
+    [Tooltip("Resources/Story/Prologue/ 의 인트로 컷 그림 이름. 없으면 검은 화면 + 칼 선만 (임시). 비우면 기억 장면을 건너뛴다")]
+    public string memoryShot = "Intro_C08_Cut";
+    [Min(0.3f)] public float memoryHold = 1.1f;
 
     [Header("대사")]
     public DialogueData.Line[] garamLines = new DialogueData.Line[0];
@@ -32,11 +39,16 @@ public class GaramFirstMeeting : MonoBehaviour
         if (!done && chase != null) chase.HeldForIntro = true;
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other) => TryStart(other);
+
+    private void OnTriggerStay2D(Collider2D other) => TryStart(other);
+
+    private void TryStart(Collider2D other)
     {
         if (done || playing) return;
         PlayerActor p = other.GetComponentInParent<PlayerActor>();
         if (p == null) return;
+        if (waitForGround && !p.isGrounded) return;
         StartCoroutine(Play(p));
     }
 
@@ -68,6 +80,15 @@ public class GaramFirstMeeting : MonoBehaviour
         HitStop.Freeze(0.12f, 0.1f);
         CameraShake.Shake(CameraShake.Medium);
         yield return stage.Flash(new Color(0.9f, 0.2f, 0.15f, 0.45f), 0.18f);
+        yield return StoryStage.WaitReal(0.3f);
+
+        // 기억: 나를 벤 검은 검사 (자막 없음)
+        if (!string.IsNullOrEmpty(memoryShot))
+        {
+            yield return MemoryFlash.Play(memoryShot, 0.45f, memoryHold, 0.5f);
+            yield return StoryStage.WaitReal(0.2f);
+        }
+
         p.isFacingRight = back < 0f;   // 다시 도망갈 쪽
         yield return StoryStage.WaitReal(0.3f);
 
