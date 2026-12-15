@@ -45,6 +45,7 @@ public class UIManager : MonoBehaviour
     //  팝업 상태
 
     private bool isInventoryOpen, isSkillOpen, isMapOpen, isPaused;
+    private float? timeScaleBeforeBossRushWindow;
 
     /// <summary>플레이어 입력을 껐다 켜려고 들고 있는다. 씬이 바뀌면 다시 찾는다.</summary>
     private PlayerInput playerInput;
@@ -67,7 +68,7 @@ public class UIManager : MonoBehaviour
         isInventoryOpen || isSkillOpen || isPaused ||
         (controlGuidePanel != null && controlGuidePanel.gameObject.activeSelf) ||
         (gameOverPanel != null && gameOverPanel.gameObject.activeSelf) ||
-        AcquirePopup.IsOpen || RelicSelectionPanelUI.IsOpen || DialogueBox.IsOpen ||
+        AcquirePopup.IsOpen || RelicSelectionPanelUI.IsOpen || BossRushRewardPanel.IsOpen || DialogueBox.IsOpen ||
         IntroCutscene.IsPlaying;
 
    
@@ -106,7 +107,7 @@ public class UIManager : MonoBehaviour
 
     void OnDisable()
     {
-        //uiInput?.UI.Disable();
+        RestoreBossRushWindowTime();
     }
 
     void Start()
@@ -118,10 +119,11 @@ public class UIManager : MonoBehaviour
     void Update()
 
     {
-      
+        if (Keyboard.current == null) return;
 
         // 획득 알림창·유물 선택창·대화창이 떠 있으면 키는 그 창 몫이다. 맵만 손을 떼면 내린다.
-        if (AcquirePopup.BlocksInput || RelicSelectionPanelUI.IsOpen || DialogueBox.BlocksInput || IntroCutscene.IsPlaying)
+        if (AcquirePopup.BlocksInput || RelicSelectionPanelUI.IsOpen || BossRushRewardPanel.IsOpen
+            || DialogueBox.BlocksInput || IntroCutscene.IsPlaying)
         {
             if (Keyboard.current.tabKey.wasReleasedThisFrame) SetMapVisible(false);
             return;
@@ -318,6 +320,8 @@ public class UIManager : MonoBehaviour
     {
         // 여는 것만 막는다. 이미 열려 있으면 언제든 닫을 수 있어야 한다.
         if (!isInventoryOpen && isPaused) return;
+        if (!isInventoryOpen && BossRushSession.Instance != null
+            && (relicInventoryPanel == null || !CanOpenBossRushWindow())) return;
 
         // 창이 뜨면 맵은 내린다. (겹침 규칙 (2))
         SetMapVisible(false);
@@ -334,6 +338,7 @@ public class UIManager : MonoBehaviour
         else if (inventoryPanel != null)
             inventoryPanel.SetVisible(isInventoryOpen);
 
+        SyncBossRushWindowTime();
         RefreshPlayerControl();
         if (playSound)
             GameAudio.Play(switchingTab ? GameSound.UITabChange
@@ -350,6 +355,8 @@ public class UIManager : MonoBehaviour
     {
         // 여는 것만 막는다. 이미 열려 있으면 언제든 닫을 수 있어야 한다.
         if (!isSkillOpen && isPaused) return;
+        if (!isSkillOpen && BossRushSession.Instance != null
+            && (skillPanel == null || !CanOpenBossRushWindow())) return;
 
         SetMapVisible(false);
 
@@ -362,6 +369,7 @@ public class UIManager : MonoBehaviour
 
         if (skillPanel != null) skillPanel.SetVisible(isSkillOpen);
 
+        SyncBossRushWindowTime();
         RefreshPlayerControl();
         if (playSound)
             GameAudio.Play(switchingTab ? GameSound.UITabChange
@@ -371,6 +379,31 @@ public class UIManager : MonoBehaviour
     public void ToggleMap()
     {
         SetMapVisible(!isMapOpen);
+    }
+
+    private static bool CanOpenBossRushWindow()
+    {
+        BossRushSession run = BossRushSession.Instance;
+        return run.Player != null && run.Player.Health != null && !run.Player.Health.IsDead
+            && run.Progress.Phase != BossRushPhase.Completed && run.Progress.Phase != BossRushPhase.Failed
+            && !SceneFader.IsPlayerControlBlocked && !BossRushRewardPanel.IsOpen;
+    }
+
+    private void SyncBossRushWindowTime()
+    {
+        if (BossRushSession.Instance != null && (isInventoryOpen || isSkillOpen))
+        {
+            timeScaleBeforeBossRushWindow ??= Time.timeScale;
+            Time.timeScale = 0f;
+        }
+        else RestoreBossRushWindowTime();
+    }
+
+    private void RestoreBossRushWindowTime()
+    {
+        if (!timeScaleBeforeBossRushWindow.HasValue) return;
+        Time.timeScale = timeScaleBeforeBossRushWindow.Value;
+        timeScaleBeforeBossRushWindow = null;
     }
 
     /// <summary>
@@ -397,6 +430,7 @@ public class UIManager : MonoBehaviour
 
     public void TogglePause()
     {
+        if (pausePanel == null) return;
         // 시작 연출 중에는 Esc가 "건너뛰기"다. 일시정지창을 열지 않는다.
         if (!isPaused && IntroCutscene.IsPlaying) return;
 

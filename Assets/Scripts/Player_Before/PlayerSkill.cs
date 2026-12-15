@@ -394,15 +394,12 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
     public float GetCooldownDuration(SkillData skill)
     {
         if (skill == null) return 0f;
-        return cooldownDurations.TryGetValue(skill, out float duration) ? duration : GetModifiedCooldown(skill, skill.cooldownTime);
+        return cooldownDurations.TryGetValue(skill, out float duration)
+            ? duration : GetModifiedCooldown(GetEquippedSlot(skill), skill.cooldownTime);
     }
 
-    private float GetModifiedCooldown(SkillData skill, float duration)
-    {
-        int slot = GetEquippedSlot(skill);
-        return player != null && slot >= FirstNormalSlot && slot != HealSlot
-            ? player.CooldownModifiers.Apply(duration) : Mathf.Max(0f, duration);
-    }
+    private float GetModifiedCooldown(int slot, float duration)
+        => player != null ? player.CooldownModifiers.Apply(duration, slot) : Mathf.Max(0f, duration);
 
     //해당 슬롯 스킬의 쿨타임이 남아 있는지 확인
     public bool IsOnCooldown(int slotIndex) => GetCooldownRemaining(slotIndex) > 0f;
@@ -518,7 +515,7 @@ public partial class PlayerSkill : global::ProjectLx.PlayerRuntime.PlayerSkillCo
     private void StartCooldown(Player p, SkillData skill, int slotIndex)
     {
         float baseDuration = skill.GetCooldownAfterCast(p);
-        float duration = skill is ParrySkillData ? Mathf.Max(0f, baseDuration) : GetModifiedCooldown(skill, baseDuration);
+        float duration = skill is ParrySkillData ? Mathf.Max(0f, baseDuration) : GetModifiedCooldown(slotIndex, baseDuration);
         cooldownDurations[skill] = duration;
         cooldownEnds[skill] = Time.time + duration;
         NotifyCooldown(slotIndex);

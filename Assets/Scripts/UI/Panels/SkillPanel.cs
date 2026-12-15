@@ -379,8 +379,9 @@ public class SkillPanel : MonoBehaviour, ISkillSlotHost
     {
         var actor = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerSkill)
             ? playerSkill.GetPlayerService<global::ProjectLx.PlayerRuntime.PlayerActor>() : null;
-        return actor != null && !(skill is ParrySkillData) && !(skill is VitalConversionSkillData)
-            ? actor.CooldownModifiers.Apply(skill.cooldownTime) : skill.cooldownTime;
+        if (actor == null || skill is ParrySkillData) return skill.cooldownTime;
+        int slot = skill is VitalConversionSkillData ? PlayerActions.HealSkillSlot : playerSkill.GetEquippedSlot(skill);
+        return actor.CooldownModifiers.Apply(skill.cooldownTime, slot);
     }
 
     private string SkillEnergyCostLabel(SkillData skill)

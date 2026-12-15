@@ -70,6 +70,9 @@ public class EnemyHealth : MonoBehaviour
     public float MaxHp => maxHp;
     public float EnergyReward => energyReward;
 
+    public event Action Damaged;
+    public event Action<Action> DeathPresentationRequested;
+
     // Spawn configuration only: call before activating an instantiated enemy.
     public void ConfigureSpawnHealth(float spawnHp, float spawnReward)
     {
@@ -182,7 +185,11 @@ public class EnemyHealth : MonoBehaviour
             return;
         }
 
-        if (finalDamage > 0f) GameAudio.Play(hurtSound, transform.position, transform);
+        if (finalDamage > 0f)
+        {
+            GameAudio.Play(hurtSound, transform.position, transform);
+            Damaged?.Invoke();
+        }
 
         if (hitFeedbackCoroutine != null)
         {
@@ -302,7 +309,11 @@ public class EnemyHealth : MonoBehaviour
 
         DisablePhysicalPresence();
 
-        if (enemyAnimation != null)
+        if (DeathPresentationRequested != null)
+        {
+            DeathPresentationRequested.Invoke(FinishDeath);
+        }
+        else if (enemyAnimation != null)
         {
             enemyAnimation.PlayDeath(FinishDeath);
         }

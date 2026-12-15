@@ -5,6 +5,13 @@ using UnityEngine;
 // Committed attacks finish independently; only uncommitted warnings are cancelled.
 public class GolemBossArea : MonoBehaviour
 {
+    public static readonly Color DefaultAttackWarningColor = new(1f, 0.08f, 0.04f, 0.3f);
+    private static readonly Color ParryWarningColor = new(1f, 0.82f, 0.05f, 0.3f);
+    private static Sprite circleSprite;
+
+    public static Color AttackWarningColor(AttackDamageSpec attack, Color nonParryableColor) =>
+        attack.canBeParried ? ParryWarningColor : nonParryableColor;
+
     public Vector2 Center { get; private set; }
     public Vector2 Size { get; private set; }
     public bool IsCommitted { get; private set; }
@@ -19,6 +26,47 @@ public class GolemBossArea : MonoBehaviour
     private GameObject impactPrefab;
     private SpriteRenderer fallingRock;
     private float dropHeight;
+    private bool circular;
+
+    public static GolemBossArea CreateCircle(Vector2 center, float radius, Color color)
+    {
+        var obj = new GameObject("Boss Circular Warning");
+        obj.transform.position = center;
+        var area = obj.AddComponent<GolemBossArea>();
+        area.Center = center;
+        area.Size = Vector2.one * (Mathf.Max(0.025f, radius) * 2f);
+        area.circular = true;
+        area.warningColor = color;
+        area.fill = GolemBossVisual.MakeRectangle("Area", obj.transform, color, 20);
+        area.SetRectangle(area.fill, Vector2.zero, area.Size, GetCircleSprite());
+        area.SetProgress(0f);
+        return area;
+    }
+
+    private static Sprite GetCircleSprite()
+    {
+        if (circleSprite != null) return circleSprite;
+        const int size = 128;
+        float radius = (size - 1) * 0.5f;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            name = "Boss Warning Circle",
+            wrapMode = TextureWrapMode.Clamp
+        };
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float edge = radius - new Vector2(x - radius, y - radius).magnitude;
+            float alpha = Mathf.Clamp01(edge + 0.5f) * Mathf.Lerp(1f, 0.38f, Mathf.Clamp01(edge - 4f));
+            pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+        }
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        circleSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f),
+            size, 0, SpriteMeshType.FullRect);
+        return circleSprite;
+    }
 
     public void SetFallingRock(Sprite sprite, float height)
     {
@@ -71,7 +119,7 @@ public class GolemBossArea : MonoBehaviour
     {
         if (IsCommitted || fill == null) return;
         Color color = warningColor;
-        color.a = Mathf.Lerp(0.18f, 0.55f, Mathf.Clamp01(progress));
+        color.a = Mathf.Lerp(circular ? 0.55f : 0.18f, circular ? 0.95f : 0.55f, Mathf.Clamp01(progress));
         fill.color = color;
         color.a = 0.9f;
         foreach (var border in borders) border.color = color;
@@ -99,7 +147,7 @@ public class GolemBossArea : MonoBehaviour
             GameObject effect = Instantiate(impactPrefab, Center, Quaternion.identity);
             Destroy(effect, 5f);
         }
-        name = "Golem Impact";
+        name = circular ? "Boss Circular Impact" : "Golem Impact";
         DealDamage();
     }
 
@@ -117,7 +165,10 @@ public class GolemBossArea : MonoBehaviour
         var filter = new ContactFilter2D();
         filter.SetLayerMask(targets);
         filter.useTriggers = true;
-        Physics2D.OverlapBox(Center, Size, 0f, filter, overlaps);
+        if (circular)
+            Physics2D.OverlapCircle(Center, Size.x * 0.5f, filter, overlaps);
+        else
+            Physics2D.OverlapBox(Center, Size, 0f, filter, overlaps);
         foreach (Collider2D other in overlaps)
         {
             global::ProjectLx.PlayerRuntime.IPlayerHealth player = other.GetPlayerServiceInParent<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
