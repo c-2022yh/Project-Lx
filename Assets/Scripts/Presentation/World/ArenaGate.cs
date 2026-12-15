@@ -36,6 +36,10 @@ public class ArenaGate : MonoBehaviour
     public EnemyHealth boss;
     [Tooltip("보스가 없을 때만: 닫힌 뒤 몇 초 만에 다시 열지 (0 = 안 열림)")]
     [Min(0f)] public float openAfterSeconds = 10f;
+    [Tooltip("보스를 잡고 문이 열릴 때 남길 기록 (RunState 플래그). 비우면 안 남긴다. 예: boss.imugi")]
+    public string clearFlag = "";
+    [Tooltip("보스가 없어 시간 뒤에 임시로 열릴 때도 위 기록을 남긴다 (보스가 생기기 전 테스트용)")]
+    public bool markClearOnTimedOpen = true;
 
     [Header("소리")]
     public SoundCue closeSound = new SoundCue();
@@ -92,19 +96,23 @@ public class ArenaGate : MonoBehaviour
         yield return Slam();
         state = State.Closed;
 
+        bool cleared;
         if (boss != null)
         {
             while (boss != null && !boss.IsDead) yield return null;
+            cleared = true;
         }
         else if (openAfterSeconds > 0f)
         {
             yield return new WaitForSecondsRealtime(openAfterSeconds);
+            cleared = markClearOnTimedOpen;
         }
         else
         {
             yield break;   // 안 열림
         }
 
+        if (cleared && !string.IsNullOrEmpty(clearFlag)) RunState.Current?.SetFlag(clearFlag);
         Open();
         routine = null;
     }

@@ -42,6 +42,8 @@ public class DialogueData : ScriptableObject
         public Sprite bust;
         [Tooltip("반신 초상화가 설 자리. 오른쪽이면 자동으로 좌우를 뒤집는다.")]
         public BustSide side = BustSide.Left;
+        [Tooltip("표정 이름 (예: Smile). 초상화 칸이 비었을 때 화자 초상화 목록에서 이 표정을 찾는다. 비우면 기본 표정.")]
+        public string expression;
         [TextArea(2, 5)]
         public string text;
     }
@@ -71,7 +73,8 @@ public class DialogueData : ScriptableObject
                 text = (from.text ?? "").Replace(token, value ?? ""),
                 portrait = from.portrait != null ? from.portrait : portrait,
                 bust = from.bust,
-                side = from.side
+                side = from.side,
+                expression = from.expression
             };
         }
 

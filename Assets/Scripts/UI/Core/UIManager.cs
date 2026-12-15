@@ -323,6 +323,14 @@ public class UIManager : MonoBehaviour
         if (!isInventoryOpen && BossRushSession.Instance != null
             && (relicInventoryPanel == null || !CanOpenBossRushWindow())) return;
 
+        // 12.15: 씬에 유물창이 없으면(UI_Root의 Popup_Canvas가 빠진 씬) 열린 걸로 치지 않는다.
+        // 열린 걸로 치면 화면엔 아무것도 없는데 조작만 막혀 캐릭터가 멈춘다.
+        if (!isInventoryOpen && relicInventoryPanel == null && inventoryPanel == null)
+        {
+            Debug.LogWarning("[UI] 이 씬에 유물창이 없습니다. UI_Root 안의 Popup_Canvas가 빠졌는지 확인하세요.");
+            return;
+        }
+
         // 창이 뜨면 맵은 내린다. (겹침 규칙 (2))
         SetMapVisible(false);
 
@@ -357,6 +365,13 @@ public class UIManager : MonoBehaviour
         if (!isSkillOpen && isPaused) return;
         if (!isSkillOpen && BossRushSession.Instance != null
             && (skillPanel == null || !CanOpenBossRushWindow())) return;
+
+        // 12.15: 스킬창이 없는 씬에서 열린 걸로 치면 조작만 막힌다. 유물창과 같은 이유.
+        if (!isSkillOpen && skillPanel == null)
+        {
+            Debug.LogWarning("[UI] 이 씬에 스킬창이 없습니다. UI_Root 안의 Popup_Canvas가 빠졌는지 확인하세요.");
+            return;
+        }
 
         SetMapVisible(false);
 

@@ -35,8 +35,9 @@ public class TitleMenuPanel : MonoBehaviour
     /// <summary>"게임하기"</summary>
     public void OnPlayButton()
     {
+        // 12.15: 먼저 스토리 / 보스러시를 고른다. 스토리는 지금처럼 저장 슬롯으로.
         SetVisible(false);
-        saveSlotPanel?.Open(this);
+        PlayModeChooser.Open(() => saveSlotPanel?.Open(this), () => SetVisible(true));
     }
 
     /// <summary>"가이드"</summary>
