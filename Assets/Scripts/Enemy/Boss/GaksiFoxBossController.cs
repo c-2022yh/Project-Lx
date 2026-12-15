@@ -21,6 +21,9 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private static readonly int Death = Animator.StringToHash("Base Layer.Death");
     private static readonly int Brightness = Shader.PropertyToID("_Brightness");
     private static readonly int AuraStrength = Shader.PropertyToID("_AuraStrength");
+    private static readonly int AuraWidth = Shader.PropertyToID("_AuraWidth");
+    private static readonly int AuraColor = Shader.PropertyToID("_AuraColor");
+    private static readonly int AuraBurstAt = Shader.PropertyToID("_AuraBurstAt");
     private static Material bodyMaterial;
 
     [Header("Visual")]
@@ -33,6 +36,9 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float foregroundMistOpacity = 0.42f;
     [SerializeField, Range(1f, 2f)] private float spriteBrightness = 1.25f;
     [SerializeField, Range(0f, 1f)] private float bodyAuraStrength = 0.72f;
+    [SerializeField, Range(2f, 32f)] private float bodyAuraWidth = 18f;
+    [SerializeField] private Color bodyAuraColor = new(1f, 0.47f, 0.76f);
+    [SerializeField, Min(0.4f)] private float bodyAuraBurstInterval = 1.8f;
 
     [Header("Encounter")]
     [SerializeField] private bool autoBegin;
@@ -89,7 +95,9 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     [SerializeField, Min(0.05f)] private float safeZoneWarningTime = 1.5f;
     [SerializeField, Min(0.1f)] private float safeZoneDomeRadius = 2.1f;
     [SerializeField, Range(1, 120)] private int safeZoneBladeCount = 48;
-    [SerializeField, Min(0.1f)] private float safeZoneBladeThickness = 1.8f;
+    [SerializeField] private GameObject safeZoneExecutionPrefab;
+    [SerializeField, Min(0.1f)] private float safeZoneEffectScale = 1.35f;
+    [SerializeField, Min(0.1f)] private float safeZoneEffectLifetime = 0.45f;
     [SerializeField, Min(0f)] private float safeZoneOffset = 3.5f;
     [SerializeField, Min(0f)] private float safeZoneDamage = 35f;
     [SerializeField, Min(0f)] private float safeZoneRecovery = 0.9f;
@@ -112,6 +120,21 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     [SerializeField, Min(0.01f)] private float teleportRecovery = 0.35f;
     [SerializeField, Min(0.01f)] private float closeTeleportCooldown = 2.4f;
 
+    [Header("Pattern Audio")]
+    [SerializeField] private SoundCue fanWarningSound = new();
+    [SerializeField] private SoundCue fanSwingSound = new();
+    [SerializeField] private SoundCue fanChopWarningSound = new();
+    [SerializeField] private SoundCue fanChopImpactSound = new();
+    [SerializeField] private SoundCue groundWaveWarningSound = new();
+    [SerializeField] private SoundCue groundWaveLaunchSound = new();
+    [SerializeField] private SoundCue bellBurstSound = new();
+    [SerializeField] private SoundCue safeZoneChargeSound = new();
+    [SerializeField] private SoundCue safeZoneChimeSound = new();
+    [SerializeField] private SoundCue safeZoneVolleySound = new();
+    [SerializeField] private SoundCue teleportDepartSound = new();
+    [SerializeField] private SoundCue teleportArriveSound = new();
+    [SerializeField] private SoundCue parrySuccessSound = new();
+
     private readonly List<Collider2D> overlaps = new();
     private EnemyHealth health;
     private EnemyStats stats;
@@ -124,12 +147,16 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private MaterialPropertyBlock bodyProperties;
     private float appliedBrightness = -1f;
     private float appliedAuraStrength = -1f;
+    private float appliedAuraWidth = -1f;
+    private Color appliedAuraColor;
+    private float nextBodyAuraBurst;
     private GaksiFoxAura aura;
     private Coroutine action;
     private EnemyAttackHitbox activeHitbox;
     private GolemBossArea fanWarning;
     private readonly List<(GolemBossArea Area, float MarkedAt)> bellAreas = new(2);
     private GaksiFoxSafeZoneFx safeZoneWarning;
+    private SoundHandle safeZoneChargeVoice;
     private float? previousAnimationSpeed;
     private AttackParryContext activeParry;
     private bool engaged;
@@ -218,6 +245,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         if (!isActiveAndEnabled || health.IsDead) return;
         arena = combatBounds;
         engaged = true;
+        nextBodyAuraBurst = Time.time + 0.35f;
         actionReadyAt = Time.time + openingDelay;
         fanReadyAt = bellReadyAt = teleportReadyAt = actionReadyAt;
         safeZoneReadyAt = actionReadyAt;
@@ -233,6 +261,14 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         aura.SyncSorting(spriteRenderer);
         aura.SetForegroundOpacity(foregroundMistOpacity);
         if (health.IsDead) return;
+        if (engaged && spriteRenderer.enabled && bodyAuraStrength > 0f && Time.time >= nextBodyAuraBurst)
+        {
+            spriteRenderer.GetPropertyBlock(bodyProperties);
+            bodyProperties.SetFloat(AuraBurstAt, Time.time);
+            spriteRenderer.SetPropertyBlock(bodyProperties);
+            aura.BurstBody(bodyAuraColor, bodyAuraStrength);
+            nextBodyAuraBurst = Time.time + bodyAuraBurstInterval;
+        }
         float bob = Mathf.Sin(Time.time * bobFrequency * (2f * Mathf.PI)) * bobHeight;
         animator.transform.localPosition = visualRestPosition + Vector3.up * bob;
     }
@@ -240,14 +276,19 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private void UpdateBodyMaterial()
     {
         if (Mathf.Approximately(appliedBrightness, spriteBrightness) &&
-            Mathf.Approximately(appliedAuraStrength, bodyAuraStrength)) return;
+            Mathf.Approximately(appliedAuraStrength, bodyAuraStrength) &&
+            Mathf.Approximately(appliedAuraWidth, bodyAuraWidth) && appliedAuraColor == bodyAuraColor) return;
         bodyProperties ??= new MaterialPropertyBlock();
         spriteRenderer.GetPropertyBlock(bodyProperties);
         bodyProperties.SetFloat(Brightness, spriteBrightness);
         bodyProperties.SetFloat(AuraStrength, bodyAuraStrength);
+        bodyProperties.SetFloat(AuraWidth, bodyAuraWidth);
+        bodyProperties.SetColor(AuraColor, bodyAuraColor);
         spriteRenderer.SetPropertyBlock(bodyProperties);
         appliedBrightness = spriteBrightness;
         appliedAuraStrength = bodyAuraStrength;
+        appliedAuraWidth = bodyAuraWidth;
+        appliedAuraColor = bodyAuraColor;
     }
 
     private void FixedUpdate()
@@ -322,7 +363,8 @@ public sealed class GaksiFoxBossController : MonoBehaviour
             return;
         }
 
-        if (Time.time >= safeZoneReadyAt && health.CurrentHp <= health.MaxHp * safeZoneHealthThreshold &&
+        if (safeZoneExecutionPrefab != null && Time.time >= safeZoneReadyAt &&
+            health.CurrentHp <= health.MaxHp * safeZoneHealthThreshold &&
             arena.size.x > 0.2f && arena.size.y > 0.2f)
             action = StartCoroutine(CastSafeZone());
         else if (canSwing && horizontalDistance <= attackRange)
@@ -368,6 +410,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
             GolemBossArea.DefaultAttackWarningColor, null, null);
         fanWarning.name = "Gaksi Fox Ground Wave Warning";
         fanWarning.SetProgress(0f, minimumFillAlpha: 0.32f);
+        GameAudio.Play(groundWaveWarningSound, transform.position, transform);
 
         Play(FanAttack);
         SetTemporaryAnimationSpeed(FanStrikeClipTime / groundWaveWarningTime);
@@ -382,6 +425,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         RestoreAnimationSpeed();
         animator.Play(FanAttack, 0, FanStrikeClipTime / 0.52f);
         CloseFanWarning();
+        GameAudio.Play(groundWaveLaunchSound, start, transform);
         BoxCollider2D prefabArea = fanHitboxPrefab.GetComponent<BoxCollider2D>();
         Vector2 pivotOffset = Vector2.Scale(prefabArea.offset, scale);
         activeHitbox = Instantiate(fanHitboxPrefab, start - pivotOffset, Quaternion.identity);
@@ -459,6 +503,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         }
 
         Play(chop ? FanChop : FanAttack);
+        GameAudio.Play(chop ? fanChopWarningSound : fanWarningSound, transform.position, transform);
         if (!chop) SetTemporaryAnimationSpeed(FanStrikeClipTime / windup);
         float startedAt = Time.time;
         do
@@ -475,6 +520,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
             animator.Play(FanAttack, 0, FanStrikeClipTime / 0.52f);
         }
         CloseFanWarning();
+        GameAudio.Play(chop ? fanChopImpactSound : fanSwingSound, attackPosition, transform);
         DamageInfo damage = DamageInfo.Create(stats.Offense, attack, gameObject);
         activeParry = damage.parryContext;
         if (activeParry != null) activeParry.OnParried += HandleParry;
@@ -532,6 +578,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
 
                 var attack = new AttackDamageSpec { damageType = DamageType.Magical, flatDamage = bellDamage };
                 GaksiFoxAttackFx.BellBurst(area.Center, area.Size.x * 0.5f);
+                GameAudio.Play(bellBurstSound, area.Center, transform);
                 area.Commit(DamageInfo.Create(stats.Offense, attack, gameObject), bellTargetLayers, bellBurstTime, null);
                 nextBurst++;
             }
@@ -568,32 +615,47 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         animator.Update(0f);
         SetTemporaryAnimationSpeed(0f);
         aura.GatherBellSparks(facing, safeZoneWarningTime);
+        safeZoneChargeVoice = GameAudio.Play(safeZoneChargeSound, transform.position, transform, stopWithOwner: true);
 
         float startedAt = Time.time;
+        float chimeAt = safeZoneWarningTime - Mathf.Min(0.2f, safeZoneWarningTime * 0.5f);
+        bool chimePlayed = false;
         do
         {
             yield return null;
-            float progress = (Time.time - startedAt) / safeZoneWarningTime;
-            safeZoneWarning.SetProgress(progress);
+            float elapsed = Time.time - startedAt;
+            safeZoneWarning.SetProgress(elapsed / safeZoneWarningTime);
+            if (!chimePlayed && elapsed >= chimeAt)
+            {
+                chimePlayed = true;
+                GameAudio.Play(safeZoneChimeSound, transform.position, transform);
+            }
         } while (Time.time - startedAt < safeZoneWarningTime);
 
+        safeZoneChargeVoice.Stop();
         RestoreAnimationSpeed();
         animator.Play(BellCast, 0, 0.25f / 0.7f);
         GameAudio.Play(bellSound, transform.position, transform);
         aura.RingBell(facing);
-        float barrageDuration = safeZoneWarning.PlayBarrage(arena, Mathf.Max(1, safeZoneBladeCount), safeZoneBladeThickness);
-        if (HasPlayer)
+        safeZoneWarning.PlayBarrage(arena, safeZoneExecutionPrefab,
+            Mathf.Max(1, safeZoneBladeCount), safeZoneEffectScale, safeZoneEffectLifetime, safeZoneVolleySound, transform);
+        bool tookDamage = false;
+        do
         {
-            Vector2 playerCenter = PlayerBodyCenter();
-            if (!safeZoneWarning.Contains(playerCenter))
+            if (!tookDamage && HasPlayer)
             {
-                var attack = new AttackDamageSpec { damageType = DamageType.Magical, flatDamage = safeZoneDamage };
-                DamageInfo damage = DamageInfo.Create(stats.Offense, attack, gameObject);
-                player.TakeDamage(damage, (playerCenter - body.position).normalized);
+                Vector2 playerCenter = PlayerBodyCenter();
+                if (!safeZoneWarning.Contains(playerCenter))
+                {
+                    var attack = new AttackDamageSpec { damageType = DamageType.Magical, flatDamage = safeZoneDamage };
+                    DamageInfo damage = DamageInfo.Create(stats.Offense, attack, gameObject);
+                    float hp = player.CurrentHealth;
+                    player.TakeDamage(damage, (playerCenter - body.position).normalized);
+                    tookDamage = player.CurrentHealth < hp;
+                }
             }
-        }
-
-        yield return new WaitForSeconds(barrageDuration);
+            yield return null;
+        } while (safeZoneWarning.BarrageActive);
         CloseSafeZoneWarning();
         safeZoneReadyAt = Time.time + safeZoneRecovery + safeZoneCooldown;
         yield return new WaitForSeconds(safeZoneRecovery);
@@ -710,6 +772,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private IEnumerator Teleport()
     {
         teleportReadyAt = Time.time + closeTeleportCooldown;
+        GameAudio.Play(teleportDepartSound, transform.position, transform);
         GaksiFoxAttackFx.TeleportDeparture(bodyCollider.bounds.center);
         spriteRenderer.enabled = false;
         aura.Stop(true);
@@ -727,6 +790,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
 
         EndTeleport();
         spriteRenderer.enabled = true;
+        GameAudio.Play(teleportArriveSound, transform.position, transform);
         aura.Reappear();
         yield return new WaitForSeconds(teleportRecovery);
         FinishAction();
@@ -742,6 +806,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private void HandleParry(PlayerActor parryingPlayer)
     {
         CancelAction();
+        GameAudio.Play(parrySuccessSound, parryingPlayer.transform.position, transform);
         float offset = body.position.x - parryingPlayer.transform.position.x;
         int direction = Mathf.Abs(offset) > 0.01f ? (offset > 0f ? 1 : -1) : -facing;
         action = StartCoroutine(PlayParryStagger(direction));
@@ -823,6 +888,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
 
     private void CloseSafeZoneWarning()
     {
+        safeZoneChargeVoice.Stop();
         if (safeZoneWarning == null) return;
         safeZoneWarning.gameObject.SetActive(false);
         Destroy(safeZoneWarning.gameObject);

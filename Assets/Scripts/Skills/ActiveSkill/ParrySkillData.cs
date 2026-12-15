@@ -48,14 +48,13 @@ public sealed class ParrySkillData : UtilitySkillData
             ? SpawnEffect(guardEffectPrefab, player.transform, guardEffectOffset, facing, player.transform)
             : null;
         GameObject barrier = enableBodyBarrier ? SpawnBarrier(player) : null;
-        player.Parry.SetVisuals(guard, barrier,
-            successEffectPrefab != null || enableBodyBarrier || enableSuccessFirework
-                ? () => PlaySuccessEffect(player, facing) : null);
+        player.Parry.SetFeedback(guard, barrier, () => PlaySuccessFeedback(player, facing));
     }
 
-    private void PlaySuccessEffect(PlayerActor player, float facing)
+    private void PlaySuccessFeedback(PlayerActor player, float facing)
     {
         if (player == null) return;
+        GameAudio.Play(audio?.impactSound, player.transform.position, player.transform);
         if (successEffectPrefab != null)
         {
             GameObject effect = SpawnEffect(successEffectPrefab, player.transform, successEffectOffset, facing, null);
@@ -235,6 +234,11 @@ public sealed class ParrySkillData : UtilitySkillData
         effect.transform.localScale = scale;
         if (parent != null) effect.transform.SetParent(parent, true);
         return effect;
+    }
+
+    protected override void PlayCastSound(PlayerActor p, SkillAudioSession session)
+    {
+        GameAudio.Play(audio?.castSound, p.transform.position, p.transform);
     }
 
     protected override IEnumerator WaitForWindup(PlayerActor p) { yield break; }

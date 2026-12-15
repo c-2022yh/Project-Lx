@@ -5,7 +5,6 @@ Shader "ProjectLx/Gaksi Fox Safety Dome"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         [HideInInspector] _RendererColor ("Renderer Color", Color) = (1, 1, 1, 1)
         [PerRendererData] _Dome ("World Dome", Vector) = (0, 0, 1, 0)
-        [PerRendererData] _Mode ("Blade Mode", Float) = 0
         [PerRendererData] _Progress ("Progress", Range(0, 1)) = 0
     }
     SubShader
@@ -23,10 +22,7 @@ Shader "ProjectLx/Gaksi Fox Safety Dome"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
 
-            TEXTURE2D(_MainTex);
-            SAMPLER(sampler_MainTex);
             float4 _Dome;
-            float _Mode;
             float _Progress;
 
             struct Attributes
@@ -64,23 +60,6 @@ Shader "ProjectLx/Gaksi Fox Safety Dome"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 p = input.worldXY - _Dome.xy;
                 float domeDistance = max(length(p) - _Dome.z, -p.y);
-
-                if (_Mode > 0.5)
-                {
-                    float x = input.uv.x;
-                    float profile = pow(saturate(1.0 - abs(2.0 * x - 1.0)), 0.38);
-                    float spine = 0.46 + 0.16 * x * x;
-                    float sharpEdge = spine + 0.23 * profile;
-                    float backEdge = spine - 0.48 * profile;
-                    float y = input.uv.y;
-                    float cut = smoothstep(backEdge - 0.016, backEdge + 0.016, y) *
-                        (1.0 - smoothstep(sharpEdge - 0.003, sharpEdge + 0.012, y));
-                    float glint = cut * (1.0 - smoothstep(0.005, 0.05, sharpEdge - y));
-                    float leading = smoothstep(x - 0.09, x, _Progress * 3.8);
-                    float fade = 1.0 - smoothstep(0.33, 1.0, _Progress);
-                    half3 color = lerp(input.color.rgb * 0.62, half3(1.0, 0.86, 0.79), glint);
-                    return half4(color, cut * leading * fade * input.color.a);
-                }
 
                 clip(-domeDistance);
                 float rim = 1.0 - smoothstep(0.015, 0.10, -domeDistance);

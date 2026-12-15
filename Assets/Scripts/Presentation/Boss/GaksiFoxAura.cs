@@ -83,6 +83,26 @@ internal sealed class GaksiFoxAura
 
     public void RingBell(int facing) => EmitBurst(new Vector3(facing * 0.75f, 2.6f), 24, 2.8f);
 
+    public void BurstBody(Color tint, float strength)
+    {
+        const int count = 24;
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (i + Random.value) * (2f * Mathf.PI / count);
+            var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle));
+            Color color = Color.Lerp(tint, Color.white, Random.Range(0.15f, 0.68f));
+            color.a = Mathf.Clamp01(strength * 1.35f);
+            embers.Emit(new ParticleSystem.EmitParams
+            {
+                position = new Vector3(direction.x * 1.4f, 2.3f + direction.y * 1.85f),
+                velocity = direction * Random.Range(2.1f, 4.6f) + Vector3.down * 0.7f,
+                startLifetime = Random.Range(0.18f, 0.36f),
+                startSize = Random.Range(0.22f, 0.46f),
+                startColor = color
+            }, 1);
+        }
+    }
+
     public void GatherBellSparks(int facing, float duration)
     {
         var bell = new Vector3(-facing * 0.7f, 1.8f);

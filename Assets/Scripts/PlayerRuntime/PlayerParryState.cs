@@ -9,7 +9,7 @@ public sealed class PlayerParryState
     private float windowEnds = float.NegativeInfinity;
     private GameObject guardVisual;
     private GameObject barrierVisual;
-    private Action playSuccessVisual;
+    private Action playSuccessFeedback;
     public bool IsWindowOpen => Time.time < windowEnds;
     public event Action<DamageInfo> OnSucceeded;
 
@@ -19,17 +19,17 @@ public sealed class PlayerParryState
         windowEnds = Time.time + Mathf.Max(0f, duration);
     }
 
-    internal void SetVisuals(GameObject guard, GameObject barrier, Action successVisual)
+    internal void SetFeedback(GameObject guard, GameObject barrier, Action onSuccess)
     {
         guardVisual = guard;
         barrierVisual = barrier;
-        playSuccessVisual = successVisual;
+        playSuccessFeedback = onSuccess;
     }
 
     public void End()
     {
         windowEnds = float.NegativeInfinity;
-        playSuccessVisual = null;
+        playSuccessFeedback = null;
         StopVisual(ref guardVisual);
         StopVisual(ref barrierVisual);
     }
@@ -53,11 +53,11 @@ public sealed class PlayerParryState
             || player.Health.IsDead || player.ActionState == null || !player.ActionState.isSkillActive
             || SceneFader.IsPlayerControlBlocked || Time.timeScale <= 0f) return false;
 
-        Action successVisual = playSuccessVisual;
+        Action onSuccess = playSuccessFeedback;
         End();
         attack.Confirm(player);
         OnSucceeded?.Invoke(damage);
-        successVisual?.Invoke();
+        onSuccess?.Invoke();
         return true;
     }
 }

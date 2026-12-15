@@ -21,7 +21,7 @@ MonoBehaviour:
   audio:
     castSound:
       channel: 0
-      clip: {fileID: 8300000, guid: fb88e3b885fd09b49bb03f0431d69903, type: 3}
+      clip: {fileID: 0}
       clips:
       - {fileID: 0}
       volume: 1
@@ -36,7 +36,7 @@ MonoBehaviour:
       fallbackSound: 5
     releaseSound:
       channel: 0
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: f7c8153afb1dff6469a7f85462af947c, type: 3}
       clips:
       - {fileID: 0}
       volume: 1
@@ -51,7 +51,7 @@ MonoBehaviour:
       fallbackSound: 5
     impactSound:
       channel: 0
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 8601d7a4a98c45c46bbfaf486de44336, type: 3}
       clips:
       - {fileID: 0}
       volume: 1
@@ -115,7 +115,7 @@ MonoBehaviour:
   allowUseInAir: 1
   stopHorizontalMovementOnStart: 1
   windupTime: 0.1
-  activeTime: 0.35
+  activeTime: 0.5
   recoveryTime: 0.05
   enemyLayer:
     serializedVersion: 2

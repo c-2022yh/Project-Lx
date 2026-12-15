@@ -35,6 +35,7 @@ public class ChainLightningEffect : MonoBehaviour
     private Vector3 endPosition;
 
     private bool followTargets;
+    private Vector3 followOffset;
 
 
     private void Awake()
@@ -47,10 +48,11 @@ public class ChainLightningEffect : MonoBehaviour
 
 
     //움직이는 두 대상 사이를 연결할 때 사용
-    public void Init(Transform startTarget, Transform endTarget)
+    public void Init(Transform startTarget, Transform endTarget, Vector3 offset = default)
     {
         this.startTarget = startTarget;
         this.endTarget = endTarget;
+        followOffset = offset;
 
         followTargets = true;
 
@@ -110,8 +112,8 @@ public class ChainLightningEffect : MonoBehaviour
                 return;
             }
 
-            start = startTarget.position;
-            end = endTarget.position;
+            start = startTarget.position + followOffset;
+            end = endTarget.position + followOffset;
         }
         else
         {

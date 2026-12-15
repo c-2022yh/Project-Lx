@@ -20,7 +20,7 @@ MonoBehaviour:
   audio:
     castSound:
       channel: 0
-      clip: {fileID: 8300000, guid: 0de33e442c5c0f54a8877f1c60db40f6, type: 3}
+      clip: {fileID: 8300000, guid: 7a76d854aaa590f479e123252cd1a1a5, type: 3}
       clips:
       - {fileID: 0}
       volume: 1
@@ -50,7 +50,7 @@ MonoBehaviour:
       fallbackSound: 5
     impactSound:
       channel: 0
-      clip: {fileID: 8300000, guid: cc719a9f97422f449a6f1da76cb1a268, type: 3}
+      clip: {fileID: 8300000, guid: 6169b0ace752f2347b55269f7d738904, type: 3}
       clips:
       - {fileID: 0}
       volume: 1

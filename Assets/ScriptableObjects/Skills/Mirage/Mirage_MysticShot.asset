@@ -20,7 +20,7 @@ MonoBehaviour:
   audio:
     castSound:
       channel: 0
-      clip: {fileID: 8300000, guid: 3a8fee5bd6e6eda449c5c72e7c30691a, type: 3}
+      clip: {fileID: 8300000, guid: 1f3282346d1cafb418e0d7fe2e252961, type: 3}
       clips: []
       volume: 1
       minimumInterval: 0.05
@@ -116,7 +116,7 @@ MonoBehaviour:
   damageSpec:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 4
+    damageMultiplier: 3
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0

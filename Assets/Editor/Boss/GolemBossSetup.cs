@@ -8,6 +8,103 @@ public static class GolemBossSetup
     public const string PrefabPath = "Assets/Prefabs/Bosses/Boss_Golem.prefab";
     public const string PlaceholderPath = "Assets/Prefabs/Bosses/GolemPlaceholder.asset";
 
+    [MenuItem("Project Lx/Boss/Apply Shinmok Art to Golem Prefab")]
+    public static void ApplyShinmokArt()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        AssetDatabase.Refresh();
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null)
+            throw new System.InvalidOperationException("Golem prefab is missing: " + PrefabPath);
+
+        GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
+        try
+        {
+            var visual = root.GetComponent<GolemBossVisual>();
+            var renderer = root.GetComponent<SpriteRenderer>();
+            var collider = root.GetComponent<CapsuleCollider2D>();
+            var controller = root.GetComponent<GolemBossController>();
+            if (visual == null || renderer == null || collider == null || controller == null)
+                throw new System.InvalidOperationException("Golem prefab is missing a required component.");
+
+            // Match the full body canvas to the existing collider height and foot position.
+            float pixelsPerUnit = 3020f / collider.size.y;
+            Vector2 bodyPivot = new Vector2(0.5f, 0.5f - collider.offset.y / collider.size.y);
+            Sprite body = ImportShinmokSprite("char_shinmok_body", pixelsPerUnit, bodyPivot);
+            Sprite leftArm = ImportShinmokSprite("char_shinmok_arm_left", pixelsPerUnit, new Vector2(0.90f, 0.45f));
+            Sprite rightArm = ImportShinmokSprite("char_shinmok_arm_right", pixelsPerUnit, new Vector2(0.10f, 0.43f));
+
+            var art = new SerializedObject(visual);
+            SetSpriteArray(art.FindProperty("idleSprites"), body);
+            art.FindProperty("summonSprites").arraySize = 0;
+            art.FindProperty("phaseChangeSprites").arraySize = 0;
+            art.FindProperty("leftArmSprite").objectReferenceValue = leftArm;
+            art.FindProperty("rightArmSprite").objectReferenceValue = rightArm;
+            art.FindProperty("leftArmPosition").vector2Value = collider.offset + new Vector2(-1.25f, 0.35f);
+            art.FindProperty("rightArmPosition").vector2Value = collider.offset + new Vector2(1.25f, 0.35f);
+            art.FindProperty("armScale").floatValue = 1f;
+            art.ApplyModifiedPropertiesWithoutUndo();
+
+            var attacks = new SerializedObject(controller);
+            foreach (string pattern in new[] { "slam", "crush", "rockfall" })
+            {
+                SerializedProperty motion = attacks.FindProperty(pattern).FindPropertyRelative("motion");
+                foreach (string pose in new[] { "prepare", "strike", "recovery" })
+                    motion.FindPropertyRelative(pose).arraySize = 0;
+            }
+            attacks.ApplyModifiedPropertiesWithoutUndo();
+
+            var animation = root.GetComponent<EnemyAnimation>();
+            if (animation != null)
+            {
+                var frames = new SerializedObject(animation);
+                foreach (string field in new[] { "idleSprites", "walkSprites", "shootSprites", "dashSprites", "deathSprites" })
+                    frames.FindProperty(field).arraySize = 0;
+                frames.FindProperty("prepareSprite").objectReferenceValue = null;
+                frames.FindProperty("hitSprite").objectReferenceValue = null;
+                frames.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            renderer.sprite = body;
+            renderer.drawMode = SpriteDrawMode.Simple;
+            renderer.color = Color.white;
+            renderer.flipX = false;
+            Selection.activeObject = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[GolemBoss] Shinmok body and arms applied. Check arm alignment in Play Mode.");
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+
+    private static Sprite ImportShinmokSprite(string name, float pixelsPerUnit, Vector2 pivot)
+    {
+        string path = "Assets/Sprites/Bosses/Shinmok/" + name + ".png";
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+            throw new System.InvalidOperationException("Shinmok image is missing: " + path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = pixelsPerUnit;
+        importer.alphaIsTransparency = true;
+        importer.mipmapEnabled = false;
+        importer.maxTextureSize = 4096;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteAlignment = (int)SpriteAlignment.Custom;
+        settings.spritePivot = pivot;
+        settings.spriteMeshType = SpriteMeshType.FullRect;
+        importer.SetTextureSettings(settings);
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path)
+            ?? throw new System.InvalidOperationException("Failed to import Shinmok sprite: " + path);
+    }
+
+    private static void SetSpriteArray(SerializedProperty property, Sprite sprite)
+    {
+        property.arraySize = 1;
+        property.GetArrayElementAtIndex(0).objectReferenceValue = sprite;
+    }
+
     [MenuItem("Project Lx/Boss/Create Golem Prefab")]
     public static void Create()
     {

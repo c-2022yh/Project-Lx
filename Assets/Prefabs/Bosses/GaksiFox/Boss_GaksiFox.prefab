@@ -64,10 +64,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 20000
+  maxHp: 50000
   healthBar: {fileID: 0}
-  damagePopupPrefab: {fileID: 0}
-  damagePopupOffset: {x: 0, y: 2, z: 0}
+  damagePopupPrefab: {fileID: 4418119550550923920, guid: f9203d53f7bdee24b9be1417d4647687, type: 3}
+  damagePopupOffset: {x: 0, y: 2.35, z: 0}
   damagePopupSpacing: 0.6
   damagePopupResetTime: 0.15
   hitBlinkCount: 2
@@ -214,10 +214,13 @@ MonoBehaviour:
   foregroundMistOpacity: 0.42
   spriteBrightness: 1.25
   bodyAuraStrength: 0.72
+  bodyAuraWidth: 16.5
+  bodyAuraColor: {r: 0.5943396, g: 0.28875935, b: 0.45626256, a: 1}
+  bodyAuraBurstInterval: 1.3
   autoBegin: 0
   standaloneArenaSize: {x: 14, y: 8}
   openingDelay: 0.5
-  patternPause: 0.65
+  patternPause: 0.5
   moveSpeed: 3
   idleDriftSpeed: 1.35
   landingObstacles:
@@ -238,7 +241,7 @@ MonoBehaviour:
   fanDamage:
     damageType: 0
     canBeParried: 1
-    damageMultiplier: 2
+    damageMultiplier: 2.5
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
@@ -274,12 +277,16 @@ MonoBehaviour:
   bellTargetLayers:
     serializedVersion: 2
     m_Bits: 128
-  safeZoneHealthThreshold: 0.5
+  safeZoneHealthThreshold: 0.7
   safeZoneWarningTime: 1.5
   safeZoneDomeRadius: 2.1
+  safeZoneBladeCount: 72
+  safeZoneExecutionPrefab: {fileID: 7634161072270355694, guid: 3e701016deb715a4ba365e4fd0c5ce00, type: 3}
+  safeZoneEffectScale: 2
+  safeZoneEffectLifetime: 0.45
   safeZoneOffset: 3.5
   safeZoneDamage: 35
-  safeZoneRecovery: 0.9
+  safeZoneRecovery: 1
   safeZoneCooldown: 13
   groundWaveSpeed: 30
   groundWaveWarningTime: 0.95
@@ -294,6 +301,201 @@ MonoBehaviour:
   teleportHiddenTime: 0.52
   teleportRecovery: 0.35
   closeTeleportCooldown: 2.4
+  fanWarningSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: d01b43a6f5ec47f49b0845778ac94f54, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  fanSwingSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 5d04e9b03d89be64297151c5b13ce6c7, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  fanChopWarningSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 2c5ab6edd309b7a4fa0aa82ecdcc7e4a, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  fanChopImpactSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 2f556a958a0bc90489a788647767df54, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  groundWaveWarningSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 04a8772362c71f345aaa8de5f1348352, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  groundWaveLaunchSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 60616b353908efb4d9b18dea9e4a2582, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  bellBurstSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 45bb4f086a909eb488a85bd47efc6ad9, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  safeZoneChargeSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 10a2d54685ab4ae4a9d6efac4aa2cde5, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  safeZoneChimeSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 602f422e03d6a7f48b8bfcd62b595c99, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  safeZoneVolleySound:
+    channel: 0
+    clip: {fileID: 8300000, guid: a9f25ebf4ac835f4c84cf28fb3db2454, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  teleportDepartSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: 657d06e2b4bd22a4ca05f932596b13dc, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  teleportArriveSound:
+    channel: 0
+    clip: {fileID: 0}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  parrySuccessSound:
+    channel: 0
+    clip: {fileID: 0}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
 --- !u!114 &8900434986644094934
 MonoBehaviour:
   m_ObjectHideFlags: 0

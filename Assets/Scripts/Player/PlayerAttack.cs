@@ -241,7 +241,10 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
         {
             Action<IDamageable, DamageInfo> confirmedHit = NotifyAttackHit;
             confirmedHit += moonHit;
-            hitbox.SetAttackInfo(damageInfo, dir, confirmedHit, player.ReportBasicAttackDamageApplied);
+            Action<Vector2, Vector2, bool> damageApplied = player.ReportBasicAttackDamageApplied;
+            var moonSword = player.ClassSkills.MoonSword;
+            if (moonSword != null) damageApplied += moonSword.PlayBasicHitBurst;
+            hitbox.SetAttackInfo(damageInfo, dir, confirmedHit, damageApplied);
             if (pattern.enableFollowUpHit)
                 hitbox.SetFollowUpHit(CreateDamageInfo(pattern, true), pattern.followUpHitDelay, Owner);
 

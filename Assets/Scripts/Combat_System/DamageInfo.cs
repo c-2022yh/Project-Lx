@@ -54,7 +54,8 @@ public struct DamageInfo
     public static DamageInfo Create(
         OffensiveStats offense,
         AttackDamageSpec attack,
-        GameObject attacker)
+        GameObject attacker,
+        bool guaranteedCritical = false)
     {
         float damage;
         float penetration;
@@ -85,7 +86,8 @@ public struct DamageInfo
 
 
         //치명타 판정
-        bool isCritical = attack.canCritical && UnityEngine.Random.value <= offense.criticalChance;
+        bool isCritical = guaranteedCritical ||
+            (attack.canCritical && UnityEngine.Random.value <= offense.criticalChance);
         if (isCritical) damage *= offense.criticalMultiplier;
         
 

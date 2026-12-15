@@ -14,8 +14,13 @@ public sealed class MoonSwordRelicEffect : RelicEffect
     [SerializeField] private SkillData slotD;
     [SerializeField] private SkillData slotF;
 
+    [Header("Hit Particles")]
+    [SerializeField] private SkillHitBurst hitBurstPrefab;
+
     [Header("Second Ground Attack")]
     [SerializeField] private ThunderRelicEffect thunder;
+    [SerializeField, Tooltip("Vertical offset for Full Moon lightning visuals in world units.")]
+    private float fullMoonLightningHeight = 0.5f;
     [SerializeField] private DarkShadowRelicEffect darkShadow;
     [SerializeField] private AttackDamageSpec darkMoonBonusDamage = new()
     {
@@ -70,7 +75,8 @@ public sealed class MoonSwordRelicEffect : RelicEffect
 
             try
             {
-                lightning = settings.thunder.CreateThunderRuntime(player, triggerOnCritical: false);
+                lightning = settings.thunder.CreateThunderRuntime(player, triggerOnCritical: false,
+                    visualHeight: settings.fullMoonLightningHeight);
                 lightning.Equip();
                 darkMoon = false;
                 loadout.Equip();
@@ -114,6 +120,25 @@ public sealed class MoonSwordRelicEffect : RelicEffect
             energy.FillEnergy();
         }
 
+        internal void PlayBasicHitBurst(Vector2 point, Vector2 direction, bool critical)
+        {
+            if (player != null) PlayHitBurst(new Vector3(point.x, point.y, player.transform.position.z));
+        }
+
+        private void PlayHitBurst(Vector3 position)
+        {
+            if (player == null || !ReferenceEquals(player.ClassSkills.MoonSword, this)) return;
+            if (settings.hitBurstPrefab != null)
+            {
+                UnityEngine.Object.Instantiate(settings.hitBurstPrefab, position, Quaternion.identity);
+                return;
+            }
+
+            var burst = new GameObject("Moon Sword Hit Burst") { layer = player.gameObject.layer };
+            burst.transform.position = position;
+            burst.AddComponent<SkillHitBurst>();
+        }
+
         internal Action<IDamageable, DamageInfo> CaptureSecondHit(float direction)
         {
             bool useDarkMoon = darkMoon;
@@ -130,13 +155,16 @@ public sealed class MoonSwordRelicEffect : RelicEffect
                 triggered = true;
                 if (!useDarkMoon)
                 {
-                    lightning.Trigger(target);
+                    lightning.Trigger(target, PlayHitBurst);
                     return;
                 }
 
-                settings.darkShadow.PlayExecuteEffect(enemy.transform.position, player.transform);
+                Vector3 hitPosition = enemy.transform.position;
+                settings.darkShadow.PlayExecuteEffect(hitPosition, player.transform);
                 DamageInfo bonus = DamageInfo.Create(player.Stats.Offense, settings.darkMoonBonusDamage, player.gameObject);
+                float previousHp = enemy.CurrentHp;
                 target.TakeDamage(bonus, new Vector2(direction, 0f));
+                if (enemy != null && enemy.CurrentHp < previousHp) PlayHitBurst(hitPosition);
             };
         }
     }

@@ -20,7 +20,7 @@ MonoBehaviour:
   audio:
     castSound:
       channel: 0
-      clip: {fileID: 8300000, guid: 0de33e442c5c0f54a8877f1c60db40f6, type: 3}
+      clip: {fileID: 8300000, guid: ce0373c1ed3c1cd45844234bbd5a76dc, type: 3}
       clips:
       - {fileID: 0}
       volume: 1
@@ -50,7 +50,7 @@ MonoBehaviour:
       fallbackSound: 5
     impactSound:
       channel: 0
-      clip: {fileID: 8300000, guid: a9f25ebf4ac835f4c84cf28fb3db2454, type: 3}
+      clip: {fileID: 8300000, guid: 88f68968302f2a246ae7be36f286a0be, type: 3}
       clips:
       - {fileID: 0}
       volume: 1
@@ -122,7 +122,7 @@ MonoBehaviour:
   damageSpec:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 25
+    damageMultiplier: 15
     flatDamage: 0
     canCritical: 1
     bonusPenetration: 0
