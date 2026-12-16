@@ -59,7 +59,7 @@ public class GaramChaseSection : MonoBehaviour
     private static readonly List<GaramChaseSection> sections = new List<GaramChaseSection>();
 
     private PlayerActor player;
-    private PlayerHealthComponent health;
+    private IPlayerHealth health;
     private InputActionMap playerMap;
     private GaramGreybox garam;
     private Image black;
@@ -126,7 +126,7 @@ public class GaramChaseSection : MonoBehaviour
     {
         if (running || finished || p == null) return;
         player = p;
-        health = p.GetComponent<PlayerHealthComponent>();
+        health = p.Health;
         PlayerInput input = p.GetComponent<PlayerInput>();
         playerMap = input != null && input.actions != null ? input.actions.FindActionMap("Player", false) : null;
 

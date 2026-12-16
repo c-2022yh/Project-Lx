@@ -37,7 +37,7 @@ public class PlayerSensor2D : MonoBehaviour
 
     public static Transform PlayerOf(Collider2D c)
     {
-        var h = c.GetComponentInParent<ProjectLx.PlayerRuntime.PlayerHealthComponent>();
-        return h != null ? h.transform : null;
+        var p = StoryPlayer.Of(c);
+        return p != null ? p.transform : null;
     }
 }

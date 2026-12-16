@@ -14,7 +14,7 @@ public class WaterBombHurtbox : MonoBehaviour, IDamageable
 
     public void TakeDamage(DamageInfo damageInfo, Vector2 hitDirection)
     {
-        if (damageInfo.attacker != null && damageInfo.attacker.GetComponentInParent<ProjectLx.PlayerRuntime.PlayerHealthComponent>() == null) return;
+        if (damageInfo.attacker != null && StoryPlayer.Of(damageInfo.attacker.transform) == null) return;
         if (bomb != null) bomb.OnHitByAttack();
     }
 }

@@ -61,6 +61,9 @@ public class BounceOrb : MonoBehaviour
     public bool IsReady => readyAt <= Time.time;
     public Vector2 Center => transform.position;
 
+    /// <summary>튕겨 나가는 순간.</summary>
+    public event System.Action Launched;
+
     private float readyAt = float.NegativeInfinity;
     private float usedAt = float.NegativeInfinity;
     private float lastInsideTime = float.NegativeInfinity;
@@ -88,6 +91,7 @@ public class BounceOrb : MonoBehaviour
             Debug.LogWarning($"[BounceOrb] {name}: 콜라이더가 트리거가 아니어서 트리거로 바꿨어요.", this);
             col.isTrigger = true;
         }
+        if (GetComponent<OrbRingFx>() == null) gameObject.AddComponent<OrbRingFx>();
     }
 
     private void Start()
@@ -145,6 +149,7 @@ public class BounceOrb : MonoBehaviour
         usedAt = Time.time;
         wasReady = false;
         GameAudio.Play(bounceSound, transform.position, transform);
+        Launched?.Invoke();
     }
 
     private void UpdateLook()

@@ -26,18 +26,19 @@ public class ToadPitFall : MonoBehaviour
     private void Catch(Collider2D other)
     {
         if (field == null || Time.time - lastAt < 0.15f) return;
-        var hp = other.GetComponentInParent<PlayerHealthComponent>();
+        var actor = StoryPlayer.Of(other);
+        var hp = actor != null ? actor.Health : null;
         if (hp == null || hp.IsDead) return;
         bool hurt = Time.time - lastAt >= graceSeconds;
         lastAt = Time.time;
-        GameAudio.Play(fallSound, hp.transform.position);
-        if (hurt && damage > 0f) hp.TakeDamage(damage, (Vector2)hp.transform.position + Vector2.down);
+        GameAudio.Play(fallSound, actor.transform.position);
+        if (hurt && damage > 0f) hp.TakeDamage(damage, (Vector2)actor.transform.position + Vector2.down);
         if (hp.IsDead) return;
 
         Vector2 to = field.ReturnPoint();
         Rigidbody2D rb = hp.GetComponent<Rigidbody2D>();
         if (rb != null) { rb.linearVelocity = Vector2.zero; rb.position = to; }
-        hp.transform.position = new Vector3(to.x, to.y, hp.transform.position.z);
+        actor.transform.position = new Vector3(to.x, to.y, actor.transform.position.z);
         Physics2D.SyncTransforms();
     }
 }

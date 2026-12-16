@@ -159,7 +159,7 @@ public class ToadBossBrain : MonoBehaviour
         PlayerActor p = Player();
         if (p != null && p.isGrounded && slamDamage > 0f)
         {
-            var hp = p.GetComponentInParent<PlayerHealthComponent>();
+            var hp = p.Health;
             if (hp != null && !hp.IsDead) hp.TakeDamage(slamDamage, (Vector2)body.position);
         }
         if (field != null) field.Shift(next);
@@ -169,7 +169,7 @@ public class ToadBossBrain : MonoBehaviour
     {
         if (Airborne || touchDamage <= 0f || bodyTouch == null || !bodyTouch.HasPlayer) return;
         if (Time.time - lastTouch < touchCooldown) return;
-        var hp = bodyTouch.Player != null ? bodyTouch.Player.GetComponentInParent<PlayerHealthComponent>() : null;
+        var hp = bodyTouch.Player != null ? StoryPlayer.HealthOf(bodyTouch.Player) : null;
         if (hp == null || hp.IsDead) return;
         lastTouch = Time.time;
         hp.TakeDamage(touchDamage, body != null ? (Vector2)body.position : (Vector2)transform.position);

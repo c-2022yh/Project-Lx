@@ -23,6 +23,8 @@ public class LureFloater : MonoBehaviour
     [Tooltip("위아래로 둥실거리는 높이 · 주기")]
     public float bobHeight = 0.15f;
     [Min(0.1f)] public float bobPeriod = 2.2f;
+    [Tooltip("해파리 박자 (JellyPulse). 있으면 위의 둥실거림 대신 이 박자의 솟고 가라앉기를 쓴다. 비우면 자식에서 찾는다")]
+    public JellyPulse pulse;
 
     [Header("태우기")]
     [Tooltip("밟고 서는 면 (위에서만 밟힘)")]
@@ -68,6 +70,7 @@ public class LureFloater : MonoBehaviour
         hoverY = transform.position.y;
         minX = x - leftReach;
         maxX = x + rightReach;
+        if (pulse == null) pulse = GetComponentInChildren<JellyPulse>(true);
         if (shotTemplate != null) shotTemplate.gameObject.SetActive(false);
         if (aimMark != null) aimMark.enabled = false;
         timer = shotInterval;
@@ -121,11 +124,21 @@ public class LureFloater : MonoBehaviour
         if (!frozen && Noticed())
         {
             float target = Mathf.Clamp(player.transform.position.x - topOffsetX, minX, maxX);
-            x = Mathf.MoveTowards(x, target, speed * Time.fixedDeltaTime);
+            float thrust = pulse != null ? pulse.Thrust : 1f;   // 해파리: 펴질 때 쭉, 움츠릴 때 거의 멈춤
+            x = Mathf.MoveTowards(x, target, speed * thrust * Time.fixedDeltaTime);
         }
         x = Mathf.Clamp(x, minX, maxX);
-        if (!frozen) bobClock += Time.fixedDeltaTime;
-        float y = hoverY + Mathf.Sin(bobClock / bobPeriod * Mathf.PI * 2f) * bobHeight;
+        float y;
+        if (pulse != null)
+        {
+            pulse.Paused = frozen;   // 머리 위에 서 있으면 박자도 멈춘다
+            y = hoverY + pulse.Lift;
+        }
+        else
+        {
+            if (!frozen) bobClock += Time.fixedDeltaTime;
+            y = hoverY + Mathf.Sin(bobClock / bobPeriod * Mathf.PI * 2f) * bobHeight;
+        }
         body.MovePosition(new Vector2(x, y));
     }
 

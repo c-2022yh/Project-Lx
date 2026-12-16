@@ -30,7 +30,7 @@ public class HealFlower : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (used) return;
-        var hp = other.GetComponentInParent<ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        var hp = StoryPlayer.HealthOf(other);
         if (hp == null || hp.IsDead) return;
         used = true;
         hp.Heal(amount);

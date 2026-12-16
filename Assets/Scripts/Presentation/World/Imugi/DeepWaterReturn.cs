@@ -19,14 +19,15 @@ public class DeepWaterReturn : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (returnPoint == null || Time.time - lastAt < 0.3f) return;
-        var hp = other.GetComponentInParent<ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        var actor = StoryPlayer.Of(other);
+        var hp = actor != null ? actor.Health : null;
         if (hp == null || hp.IsDead) return;
         lastAt = Time.time;
-        GameAudio.Play(splashSound, hp.transform.position);
-        if (damage > 0) hp.TakeDamage(damage, hp.transform.position + Vector3.down);
+        GameAudio.Play(splashSound, actor.transform.position);
+        if (damage > 0) hp.TakeDamage(damage, actor.transform.position + Vector3.down);
 
-        Rigidbody2D rb = hp.GetComponent<Rigidbody2D>();
+        Rigidbody2D rb = actor.GetComponent<Rigidbody2D>();
         if (rb != null) { rb.linearVelocity = Vector2.zero; rb.position = returnPoint.position; }
-        hp.transform.position = returnPoint.position;
+        actor.transform.position = returnPoint.position;
     }
 }

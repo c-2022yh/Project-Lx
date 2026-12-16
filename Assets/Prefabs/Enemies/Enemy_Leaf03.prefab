@@ -96,12 +96,12 @@ SpriteRenderer:
   m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 6afa2d6ae2b697c4d825c49c2af51e4e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8f854fbf6cbf43b7aead25722add549a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 3.2, y: 3.2}
+  m_Size: {x: 5.16, y: 3}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -140,8 +140,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.3}
-  m_Size: {x: 2.4, y: 2.4}
+  m_Offset: {x: 0, y: -0.25}
+  m_Size: {x: 1.4, y: 2.3}
   m_Direction: 1
 --- !u!50 &2594956225376429067
 Rigidbody2D:
@@ -289,26 +289,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6890d6397d7bf44d9f271bdd365cc08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimation
-  spriteFacesRight: 1
+  spriteFacesRight: 0
   idleSprites:
-  - {fileID: 21300000, guid: 3dffaeb432cce9c42846eec7695cf17f, type: 3}
-  - {fileID: 21300000, guid: f22d7f602dc417749b207814a7b52e7a, type: 3}
-  - {fileID: 21300000, guid: c700036c268026e4482972ef262b0f29, type: 3}
+  - {fileID: 21300000, guid: 8f854fbf6cbf43b7aead25722add549a, type: 3}
+  - {fileID: 21300000, guid: 2dd77df6465f4474867b33eab6075cb3, type: 3}
+  - {fileID: 21300000, guid: 0b8455c461414d2f9f1b89b421891dfc, type: 3}
+  - {fileID: 21300000, guid: 2a88f3d8680a4256a00d6b7d41de3b35, type: 3}
   idleFrameTime: 0.31
   shootSprites: []
   shootFrameTime: 0.12
   walkSprites:
-  - {fileID: 21300000, guid: 3dffaeb432cce9c42846eec7695cf17f, type: 3}
-  - {fileID: 21300000, guid: f22d7f602dc417749b207814a7b52e7a, type: 3}
-  - {fileID: 21300000, guid: c700036c268026e4482972ef262b0f29, type: 3}
+  - {fileID: 21300000, guid: 8f854fbf6cbf43b7aead25722add549a, type: 3}
+  - {fileID: 21300000, guid: 2dd77df6465f4474867b33eab6075cb3, type: 3}
+  - {fileID: 21300000, guid: 0b8455c461414d2f9f1b89b421891dfc, type: 3}
+  - {fileID: 21300000, guid: 2a88f3d8680a4256a00d6b7d41de3b35, type: 3}
   walkFrameTime: 0.31
   prepareSprite: {fileID: 0}
   dashSprites: []
   dashFrameTime: 0.1
   deathSprites:
-  - {fileID: 21300000, guid: 3f064964d2379e54ab4e1d1f1c1da5e1, type: 3}
-  - {fileID: 21300000, guid: ea3604702e5eadd4b8a7522b7320803e, type: 3}
-  - {fileID: 21300000, guid: d085d0dc9b3a83740993196c67ae8e6e, type: 3}
+  - {fileID: 21300000, guid: 5d5152793be84c42a20a56175eb06d15, type: 3}
+  - {fileID: 21300000, guid: 59348b7ae9c945ef92d2668346a07378, type: 3}
+  - {fileID: 21300000, guid: ee19a48cc2e04e0db2a70babb812ecec, type: 3}
+  - {fileID: 21300000, guid: 2e8dad11de0446c6bfdf3795001d3510, type: 3}
   deathFrameTime: 0.24
   deathEndHoldTime: 0.08
   idleWhenStationary: 0
@@ -414,8 +417,8 @@ Transform:
   m_GameObject: {fileID: 3095458375250088132}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.2, z: 1}
-  m_LocalScale: {x: 2.3, y: 2.3, z: 1}
+  m_LocalPosition: {x: 0, y: -0.25, z: 1}
+  m_LocalScale: {x: 1.4, y: 2.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1145845473661622459}

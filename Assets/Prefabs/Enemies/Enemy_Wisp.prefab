@@ -98,6 +98,7 @@ GameObject:
   - component: {fileID: -3398159243529488567}
   - component: {fileID: 849854591839963007}
   - component: {fileID: 8517591313173758101}
+  - component: {fileID: 4099114591227811055}
   m_Layer: 8
   m_Name: Enemy_Wisp
   m_TagString: Enemy
@@ -172,12 +173,12 @@ SpriteRenderer:
   m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9a45c9fa474e43c3aa8d84d30d6db822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4dae6beb550f4835a50eb5fc2fb30d14, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 3.9375, y: 4.1875}
+  m_Size: {x: 1.29688, y: 1.6875}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -216,8 +217,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.2, y: -0.1}
-  m_Size: {x: 1, y: 1}
+  m_Offset: {x: 0, y: -0.2}
+  m_Size: {x: 1, y: 1.2}
   m_Direction: 1
 --- !u!50 &2594956225376429067
 Rigidbody2D:
@@ -358,21 +359,22 @@ MonoBehaviour:
   shootSprites: []
   shootFrameTime: 0.12
   walkSprites:
-  - {fileID: 21300000, guid: 3c50e57edbcb4c49aaf3dd5eec82c8a7, type: 3}
-  - {fileID: 21300000, guid: 748236c8f30144599c33eae89b8704b8, type: 3}
-  - {fileID: 21300000, guid: 3c50e57edbcb4c49aaf3dd5eec82c8a7, type: 3}
-  - {fileID: 21300000, guid: 9a45c9fa474e43c3aa8d84d30d6db822, type: 3}
+  - {fileID: 21300000, guid: 4dae6beb550f4835a50eb5fc2fb30d14, type: 3}
+  - {fileID: 21300000, guid: f81419c3038741ce9b3e3a608f309fad, type: 3}
+  - {fileID: 21300000, guid: 9f1f2e3ba11544eb8f4c8faf1be03921, type: 3}
+  - {fileID: 21300000, guid: 421a26a126644f66ac902e3751fc3f1f, type: 3}
   walkFrameTime: 0.28
-  prepareSprite: {fileID: 21300000, guid: e6a4b3ec0b25437e9790c288bd8aa87d, type: 3}
+  prepareSprite: {fileID: 21300000, guid: 454cb4b6e96662a45a9857a871ce746b, type: 3}
   dashSprites:
-  - {fileID: 21300000, guid: d5dae2a5d359432ebb944bab0020fed7, type: 3}
-  - {fileID: 21300000, guid: 6e9baf9ed51148b8be1f1e2e40a64a57, type: 3}
-  - {fileID: 21300000, guid: eb82b8e57ca7404589c8a80d1f1e5cff, type: 3}
+  - {fileID: 21300000, guid: 4dae6beb550f4835a50eb5fc2fb30d14, type: 3}
+  - {fileID: 21300000, guid: f81419c3038741ce9b3e3a608f309fad, type: 3}
+  - {fileID: 21300000, guid: 9f1f2e3ba11544eb8f4c8faf1be03921, type: 3}
+  - {fileID: 21300000, guid: 421a26a126644f66ac902e3751fc3f1f, type: 3}
   dashFrameTime: 0.1
   deathSprites:
-  - {fileID: 21300000, guid: e05345b857664ede996c726727990d16, type: 3}
-  - {fileID: 21300000, guid: 076888552857457182e914ad537395b5, type: 3}
-  - {fileID: 21300000, guid: b91b56a3fd2942a5af8b2b4576fc3399, type: 3}
+  - {fileID: 21300000, guid: 7fbb5b8be64c448ea88e8f00bf4179a4, type: 3}
+  - {fileID: 21300000, guid: 1a702128afaf4be1a8080dd1447679ee, type: 3}
+  - {fileID: 21300000, guid: 327fbd671ddf4a1e841c925d18bb9237, type: 3}
   deathFrameTime: 0.18
   deathEndHoldTime: 0.08
   idleWhenStationary: 0
@@ -397,7 +399,7 @@ MonoBehaviour:
   damagePopupResetTime: 0.15
   hitBlinkCount: 2
   hitBlinkInterval: 0.03
-  playerEnergy: {fileID: 0}
+  legacyPlayerEnergy: {fileID: 0}
   energyReward: 10
   logEnergyReward: 0
   hurtSound:
@@ -515,6 +517,22 @@ MonoBehaviour:
     maxDistance: 15
     useFallback: 0
     fallbackSound: 5
+--- !u!114 &4099114591227811055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1525100744247835566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a9608f4dc6062c41a4fcb7db631887d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteFramePulse
+  frames:
+  - {fileID: 21300000, guid: 454cb4b6e96662a45a9857a871ce746b, type: 3}
+  - {fileID: 21300000, guid: ae963f910b479594a9f56abfe58c3038, type: 3}
+  frameTime: 0.12
 --- !u!1 &3095458375250088132
 GameObject:
   m_ObjectHideFlags: 0
@@ -543,8 +561,8 @@ Transform:
   m_GameObject: {fileID: 3095458375250088132}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.2, y: -0.1, z: 1}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -0.2, z: 1}
+  m_LocalScale: {x: 1, y: 1.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1145845473661622459}

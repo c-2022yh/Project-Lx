@@ -66,7 +66,7 @@ public class TrapArrow : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!flying) return;
-        var hp = other.GetComponentInParent<PlayerHealthComponent>();
+        var hp = StoryPlayer.HealthOf(other);
         if (hp == null || hp.IsDead) return;
         flying = false;
         GameAudio.Play(hitSound, transform.position);

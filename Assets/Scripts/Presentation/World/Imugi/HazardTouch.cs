@@ -24,12 +24,13 @@ public class HazardTouch : MonoBehaviour
     /// <summary>플레이어면 피해를 주고, 실제로 체력이 줄었으면 true.</summary>
     public static bool HurtPlayer(Collider2D other, int damage, Vector2 from, SoundCue sound)
     {
-        var hp = other.GetComponentInParent<ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        var actor = StoryPlayer.Of(other);
+        var hp = actor != null ? actor.Health : null;
         if (hp == null || hp.IsDead || damage <= 0) return false;
         float before = hp.CurrentHealth;
         hp.TakeDamage(damage, from);
         bool hurt = hp.CurrentHealth < before;
-        if (hurt && sound != null) GameAudio.Play(sound, hp.transform.position);
+        if (hurt && sound != null) GameAudio.Play(sound, actor.transform.position);
         return hurt;
     }
 }
