@@ -503,6 +503,184 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!43 &7596992
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 12
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 180
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 100
+    localAABB:
+      m_Center: {x: 151, y: -0.5, z: 0}
+      m_Extent: {x: 16, y: 7.5, z: 0}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 0
+  m_KeepIndices: 0
+  m_IndexFormat: 1
+  m_IndexBuffer: 000000001400000015000000150000000100000000000000010000001800000019000000190000000200000001000000020000001c0000001d0000001d0000000300000002000000030000002000000021000000210000000000000003000000000000001600000017000000010000001a0000001b000000020000001e0000001f000000030000002200000023000000040000002400000025000000250000000500000004000000050000002800000029000000290000000600000005000000060000002c0000002d0000002d0000000700000006000000070000003000000031000000310000000400000007000000040000002600000027000000050000002a0000002b000000060000002e0000002f000000070000003200000033000000080000003400000035000000350000000900000008000000090000003800000039000000390000000a000000090000000a0000003c0000003d0000003d0000000b0000000a0000000b000000400000004100000041000000080000000b000000080000003600000037000000090000003a0000003b0000000a0000003e0000003f0000000b00000042000000430000000c0000004400000045000000450000000d0000000c0000000d0000004800000049000000490000000e0000000d0000000e0000004c0000004d0000004d0000000f0000000e0000000f0000005000000051000000510000000c0000000f0000000c00000046000000470000000d0000004a0000004b0000000e0000004e0000004f0000000f0000005200000053000000100000005400000055000000550000001100000010000000110000005800000059000000590000001200000011000000120000005c0000005d0000005d0000001300000012000000130000006000000061000000610000001000000013000000100000005600000057000000110000005a0000005b000000120000005e0000005f000000130000006200000063000000
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 100
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 4
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 2800
+    _typelessdata: 00000d430000e04000000000000080bf00000000000007430000e040000007430000e04000000000000080bf0000000000000743000000c100000743000000c100000000000080bf0000000000000d43000000c100000d43000000c100000000000080bf0000000000000d430000e040000027430000004000000000000080bf000000000000234300000040000023430000004000000000000080bf00000000000023430000803f000023430000803f00000000000080bf00000000000027430000803f000027430000803f00000000000080bf000000000000274300000040000014430000004000000000000080bf000000000000104300000040000010430000004000000000000080bf00000000000010430000803f000010430000803f00000000000080bf00000000000014430000803f000014430000803f00000000000080bf000000000000144300000040000022430000c0c000000000000080bf0000000000001e430000c0c000001e430000c0c000000000000080bf0000000000001e430000e0c000001e430000e0c000000000000080bf00000000000022430000e0c0000022430000e0c000000000000080bf00000000000022430000c0c0000019430000c0c000000000000080bf00000000000015430000c0c0000015430000c0c000000000000080bf00000000000015430000e0c0000015430000e0c000000000000080bf00000000000019430000e0c0000019430000e0c000000000000080bf00000000000019430000c0c000000d430000e040000000000000000000000000000007430000e040000007430000e04000000000000000000000000000000d430000e04000000d430000e040000000000000803f00000000000007430000e04000000d430000e040000000000000404000000000000007430000e040000007430000e04000000000000000000000000000000743000000c100000743000000c1000000000000000000000000000007430000e040000007430000e040000000000000803f0000000000000743000000c1000007430000e04000000000000040400000000000000743000000c100000743000000c100000000000000000000000000000d43000000c100000d43000000c100000000000000000000000000000743000000c100000743000000c1000000000000803f0000000000000d43000000c100000743000000c100000000000040400000000000000d43000000c100000d43000000c100000000000000000000000000000d430000e04000000d430000e04000000000000000000000000000000d43000000c100000d43000000c1000000000000803f0000000000000d430000e04000000d43000000c100000000000040400000000000000d430000e04000002743000000400000000000000000000000000000234300000040000023430000004000000000000000000000000000002743000000400000274300000040000000000000803f000000000000234300000040000027430000004000000000000040400000000000002343000000400000234300000040000000000000000000000000000023430000803f000023430000803f00000000000000000000000000002343000000400000234300000040000000000000803f00000000000023430000803f0000234300000040000000000000404000000000000023430000803f000023430000803f000000000000000000000000000027430000803f000027430000803f000000000000000000000000000023430000803f000023430000803f000000000000803f00000000000027430000803f000023430000803f000000000000404000000000000027430000803f000027430000803f00000000000000000000000000002743000000400000274300000040000000000000000000000000000027430000803f000027430000803f000000000000803f000000000000274300000040000027430000803f000000000000404000000000000027430000004000001443000000400000000000000000000000000000104300000040000010430000004000000000000000000000000000001443000000400000144300000040000000000000803f000000000000104300000040000014430000004000000000000040400000000000001043000000400000104300000040000000000000000000000000000010430000803f000010430000803f00000000000000000000000000001043000000400000104300000040000000000000803f00000000000010430000803f0000104300000040000000000000404000000000000010430000803f000010430000803f000000000000000000000000000014430000803f000014430000803f000000000000000000000000000010430000803f000010430000803f000000000000803f00000000000014430000803f000010430000803f000000000000404000000000000014430000803f000014430000803f00000000000000000000000000001443000000400000144300000040000000000000000000000000000014430000803f000014430000803f000000000000803f000000000000144300000040000014430000803f0000000000004040000000000000144300000040000022430000c0c000000000000000000000000000001e430000c0c000001e430000c0c0000000000000000000000000000022430000c0c0000022430000c0c0000000000000803f0000000000001e430000c0c0000022430000c0c000000000000040400000000000001e430000c0c000001e430000c0c000000000000000000000000000001e430000e0c000001e430000e0c000000000000000000000000000001e430000c0c000001e430000c0c0000000000000803f0000000000001e430000e0c000001e430000c0c000000000000040400000000000001e430000e0c000001e430000e0c0000000000000000000000000000022430000e0c0000022430000e0c000000000000000000000000000001e430000e0c000001e430000e0c0000000000000803f00000000000022430000e0c000001e430000e0c0000000000000404000000000000022430000e0c0000022430000e0c0000000000000000000000000000022430000c0c0000022430000c0c0000000000000000000000000000022430000e0c0000022430000e0c0000000000000803f00000000000022430000c0c0000022430000e0c0000000000000404000000000000022430000c0c0000019430000c0c0000000000000000000000000000015430000c0c0000015430000c0c0000000000000000000000000000019430000c0c0000019430000c0c0000000000000803f00000000000015430000c0c0000019430000c0c0000000000000404000000000000015430000c0c0000015430000c0c0000000000000000000000000000015430000e0c0000015430000e0c0000000000000000000000000000015430000c0c0000015430000c0c0000000000000803f00000000000015430000e0c0000015430000c0c0000000000000404000000000000015430000e0c0000015430000e0c0000000000000000000000000000019430000e0c0000019430000e0c0000000000000000000000000000015430000e0c0000015430000e0c0000000000000803f00000000000019430000e0c0000015430000e0c0000000000000404000000000000019430000e0c0000019430000e0c0000000000000000000000000000019430000c0c0000019430000c0c0000000000000000000000000000019430000e0c0000019430000e0c0000000000000803f00000000000019430000c0c0000019430000e0c0000000000000404000000000000019430000c0c0
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0
 --- !u!1 &11825304
 GameObject:
   m_ObjectHideFlags: 0
@@ -5659,7 +5837,7 @@ Transform:
   m_GameObject: {fileID: 228567195}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.76323, y: 6.1199994, z: 0}
+  m_LocalPosition: {x: 154.1188, y: 2.1799972, z: 0}
   m_LocalScale: {x: 1.2887667, y: 1.2887667, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6025,6 +6203,114 @@ Transform:
   - {fileID: 160622231}
   m_Father: {fileID: 435049160}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &253497390
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 253497391}
+  - component: {fileID: 253497393}
+  - component: {fileID: 253497392}
+  m_Layer: 0
+  m_Name: Plank
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &253497391
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253497390}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -47.5, y: -22, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 743915914}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &253497392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253497390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369c927b0467d1c4b9e497c5f30331c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DressedPiece
+  key: "\uBC1C\uD310 \uADF8\uB9BC/Plank#2"
+  placedPosition: {x: -52.5, y: -25, z: 0}
+  placedRotation: {x: 0, y: 0, z: 0, w: 1}
+  placedScale: {x: 1, y: 1, z: 1}
+--- !u!212 &253497393
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253497390}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: -315646325
+  m_SortingLayer: 3
+  m_SortingOrder: 2
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 623b341cc8f3e9d4eb06e320f9cbb9c8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 2
+  m_Size: {x: 5, y: 0.5}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &254295508
 GameObject:
   m_ObjectHideFlags: 0
@@ -13049,7 +13335,7 @@ Transform:
   m_GameObject: {fileID: 381292850}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.063221, y: 3.7466664, z: 0}
+  m_LocalPosition: {x: 154.8188, y: 0.12186643, z: 0}
   m_LocalScale: {x: 1.0296295, y: 1.0296295, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13085,7 +13371,7 @@ SpriteRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 381292850}
-  m_Enabled: 0
+  m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -13127,7 +13413,7 @@ SpriteRenderer:
   m_SortingOrder: 35
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: f0b7d7047d2156b4a8a091d58c8188d1, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
@@ -17289,7 +17575,7 @@ Transform:
   m_GameObject: {fileID: 494603387}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.243221, y: 5.3999996, z: 0}
+  m_LocalPosition: {x: 159.38, y: 1.4600011, z: 0}
   m_LocalScale: {x: 1.1519607, y: 1.1519607, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20627,7 +20913,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OrbMeeting
   orb: {fileID: 615309176}
   glow: {fileID: 125882852}
-  relic: {fileID: 11400000, guid: bcde0833a4df729408e4f174e24e5eb5, type: 2}
+  relic: {fileID: 0}
+  classChoices:
+  - {fileID: 11400000, guid: f62d0047d9059a34693486f94a9169e5, type: 2}
+  - {fileID: 11400000, guid: e3465e37588deb6428e40887092988b7, type: 2}
+  - {fileID: 11400000, guid: 1a542b8064a8cc14fb2ea1ab16adbc52, type: 2}
+  choiceAfterLine: 2
+  choiceTitle: "\uD074\uB798\uC2A4 \uC720\uBB3C \uC120\uD0DD"
   meetLines:
   - speaker: "\uBCF4\uC8FC"
     portrait: {fileID: 0}
@@ -27052,6 +27344,114 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1145845473661622459, guid: 6a58422434688214292fce1f1b8d2c1f, type: 3}
   m_PrefabInstance: {fileID: 707615481}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &708529617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 708529618}
+  - component: {fileID: 708529620}
+  - component: {fileID: 708529619}
+  m_Layer: 0
+  m_Name: Plank
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &708529618
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708529617}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -44.5, y: -8, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 743915914}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &708529619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708529617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369c927b0467d1c4b9e497c5f30331c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DressedPiece
+  key: "\uBC1C\uD310 \uADF8\uB9BC/Plank#2"
+  placedPosition: {x: -52.5, y: -25, z: 0}
+  placedRotation: {x: 0, y: 0, z: 0, w: 1}
+  placedScale: {x: 1, y: 1, z: 1}
+--- !u!212 &708529620
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708529617}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: -315646325
+  m_SortingLayer: 3
+  m_SortingOrder: 2
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 623b341cc8f3e9d4eb06e320f9cbb9c8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 2
+  m_Size: {x: 5, y: 0.5}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &712054997
 GameObject:
   m_ObjectHideFlags: 0
@@ -27654,6 +28054,9 @@ Transform:
   - {fileID: 753260750}
   - {fileID: 289647338}
   - {fileID: 1363550081}
+  - {fileID: 253497391}
+  - {fileID: 708529618}
+  - {fileID: 1302789801}
   m_Father: {fileID: 934051775}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &752346619
@@ -30460,7 +30863,7 @@ Transform:
   m_GameObject: {fileID: 893676163}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13.683222, y: 3.0400002, z: 0}
+  m_LocalPosition: {x: 157.4788, y: -0.8999984, z: 0}
   m_LocalScale: {x: 1.0980393, y: 1.0980393, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31911,7 +32314,7 @@ Transform:
   m_GameObject: {fileID: 945057192}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.141176, y: 6.799999, z: 0}
+  m_LocalPosition: {x: 147.06, y: 2.8600008, z: 0}
   m_LocalScale: {x: 1.5772282, y: 1.5772282, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31947,7 +32350,7 @@ SpriteRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 945057192}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -31989,7 +32392,7 @@ SpriteRenderer:
   m_SortingOrder: 35
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: cf6a1e3ff354bf440b27770eef1af636, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
@@ -361370,184 +361773,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.8, y: 3.2}
   m_EdgeRadius: 0
---- !u!43 &1167536910
-Mesh:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 12
-  m_SubMeshes:
-  - serializedVersion: 2
-    firstByte: 0
-    indexCount: 0
-    topology: 0
-    baseVertex: 0
-    firstVertex: 0
-    vertexCount: 0
-    localAABB:
-      m_Center: {x: 0, y: 0, z: 0}
-      m_Extent: {x: 0, y: 0, z: 0}
-  m_Shapes:
-    vertices: []
-    shapes: []
-    channels: []
-    fullWeights: []
-  m_BindPose: []
-  m_BoneNameHashes: 
-  m_RootBoneNameHash: 0
-  m_BonesAABB: []
-  m_VariableBoneCountWeights:
-    m_Data: 
-  m_MeshCompression: 0
-  m_IsReadable: 1
-  m_KeepVertices: 1
-  m_KeepIndices: 1
-  m_IndexFormat: 0
-  m_IndexBuffer: 
-  m_VertexData:
-    serializedVersion: 3
-    m_VertexCount: 0
-    m_Channels:
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    m_DataSize: 0
-    _typelessdata: 
-  m_CompressedMesh:
-    m_Vertices:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_UV:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Normals:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Tangents:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Weights:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_NormalSigns:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_TangentSigns:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_FloatColors:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_BoneIndices:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Triangles:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_UVInfo: 0
-  m_LocalAABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_MeshUsageFlags: 0
-  m_CookingOptions: 30
-  m_BakedConvexCollisionMesh: 
-  m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1
-  'm_MeshMetrics[1]': 1
-  m_MeshOptimizationFlags: 1
-  m_StreamData:
-    serializedVersion: 2
-    offset: 0
-    size: 0
-    path: 
-  m_MeshLodInfo:
-    serializedVersion: 2
-    m_LodSelectionCurve:
-      serializedVersion: 1
-      m_LodSlope: 0
-      m_LodBias: 0
-    m_NumLevels: 1
-    m_SubMeshes:
-    - serializedVersion: 2
-      m_Levels:
-      - serializedVersion: 1
-        m_IndexStart: 0
-        m_IndexCount: 0
 --- !u!1 &1168012094
 GameObject:
   m_ObjectHideFlags: 0
@@ -364123,6 +364348,114 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1302789800
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1302789801}
+  - component: {fileID: 1302789803}
+  - component: {fileID: 1302789802}
+  m_Layer: 0
+  m_Name: Plank
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1302789801
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302789800}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -36, y: 6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 743915914}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1302789802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302789800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369c927b0467d1c4b9e497c5f30331c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DressedPiece
+  key: "\uBC1C\uD310 \uADF8\uB9BC/Plank#2"
+  placedPosition: {x: -52.5, y: -25, z: 0}
+  placedRotation: {x: 0, y: 0, z: 0, w: 1}
+  placedScale: {x: 1, y: 1, z: 1}
+--- !u!212 &1302789803
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302789800}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: -315646325
+  m_SortingLayer: 3
+  m_SortingOrder: 2
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 623b341cc8f3e9d4eb06e320f9cbb9c8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 2
+  m_Size: {x: 6, y: 0.5}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &1307328899
 GameObject:
   m_ObjectHideFlags: 0
@@ -366143,7 +366476,7 @@ Transform:
   m_GameObject: {fileID: 1401190930}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.38323, y: 4.910061, z: 0}
+  m_LocalPosition: {x: 152.52, y: 1.285261, z: 0}
   m_LocalScale: {x: 1.2022283, y: 1.2022283, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -368137,7 +368470,7 @@ Transform:
   m_GameObject: {fileID: 1467738649}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13.543229, y: 4.7999997, z: 0}
+  m_LocalPosition: {x: 154.48, y: 0.8599993, z: 0}
   m_LocalScale: {x: 1.0784314, y: 1.0784314, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -368706,11 +369039,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7467400067580355881, guid: b2d7e8dacc5cb624cb9ee2a7a1cf2462, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -22
+      value: -145
       objectReference: {fileID: 0}
     - target: {fileID: 7467400067580355881, guid: b2d7e8dacc5cb624cb9ee2a7a1cf2462, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 33.7
+      value: -28.2
       objectReference: {fileID: 0}
     - target: {fileID: 7467400067580355881, guid: b2d7e8dacc5cb624cb9ee2a7a1cf2462, type: 3}
       propertyPath: m_LocalPosition.z
@@ -369235,7 +369568,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.62, g: 0.76, b: 0.76, a: 0}
+  m_BackGroundColor: {r: 0.05, g: 0.04, b: 0.035, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -369285,7 +369618,7 @@ Transform:
   m_GameObject: {fileID: 1529279201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.443229, y: 4, z: -10}
+  m_LocalPosition: {x: 156.58, y: 0.06, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -377994,184 +378327,6 @@ MonoBehaviour:
   placedPosition: {x: 144, y: -29.3, z: 0}
   placedRotation: {x: 0, y: 0, z: 0, w: 1}
   placedScale: {x: 1, y: 1, z: 1}
---- !u!43 &1662072572
-Mesh:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 12
-  m_SubMeshes:
-  - serializedVersion: 2
-    firstByte: 0
-    indexCount: 738
-    topology: 0
-    baseVertex: 0
-    firstVertex: 0
-    vertexCount: 410
-    localAABB:
-      m_Center: {x: 95.5, y: 25, z: 0}
-      m_Extent: {x: 97.5, y: 29, z: 0}
-  m_Shapes:
-    vertices: []
-    shapes: []
-    channels: []
-    fullWeights: []
-  m_BindPose: []
-  m_BoneNameHashes: 
-  m_RootBoneNameHash: 0
-  m_BonesAABB: []
-  m_VariableBoneCountWeights:
-    m_Data: 
-  m_MeshCompression: 0
-  m_IsReadable: 1
-  m_KeepVertices: 0
-  m_KeepIndices: 0
-  m_IndexFormat: 1
-  m_IndexBuffer: 000000005200000053000000530000000100000000000000010000005600000057000000570000000200000001000000020000005a0000005b0000005b0000000300000002000000030000005e0000005f0000005f0000000400000003000000040000006200000063000000630000000500000004000000050000006600000067000000670000000600000005000000060000006a0000006b0000006b0000000700000006000000070000006e0000006f0000006f0000000800000007000000080000007200000073000000730000000900000008000000090000007600000077000000770000000a000000090000000a0000007a0000007b0000007b0000000b0000000a0000000b0000007e0000007f0000007f0000000c0000000b0000000c0000008200000083000000830000000d0000000c0000000d0000008600000087000000870000000e0000000d0000000e0000008a0000008b0000008b0000000f0000000e0000000f0000008e0000008f0000008f000000100000000f000000100000009200000093000000930000001100000010000000110000009600000097000000970000001200000011000000120000009a0000009b0000009b0000001300000012000000130000009e0000009f0000009f000000140000001300000014000000a2000000a3000000a3000000150000001400000015000000a6000000a7000000a7000000160000001500000016000000aa000000ab000000ab000000170000001600000017000000ae000000af000000af000000180000001700000018000000b2000000b3000000b3000000190000001800000019000000b6000000b7000000b70000001a000000190000001a000000ba000000bb000000bb0000001b0000001a0000001b000000be000000bf000000bf0000001c0000001b0000001c000000c2000000c3000000c30000001d0000001c0000001d000000c6000000c7000000c70000001e0000001d0000001e000000ca000000cb000000cb0000001f0000001e0000001f000000ce000000cf000000cf000000200000001f00000020000000d2000000d3000000d3000000210000002000000021000000d6000000d7000000d70000000000000021000000000000005400000055000000010000005800000059000000020000005c0000005d000000030000006000000061000000040000006400000065000000050000006800000069000000060000006c0000006d0000000700000070000000710000000800000074000000750000000900000078000000790000000a0000007c0000007d0000000b00000080000000810000000c00000084000000850000000d00000088000000890000000e0000008c0000008d0000000f0000009000000091000000100000009400000095000000110000009800000099000000120000009c0000009d00000013000000a0000000a100000014000000a4000000a500000015000000a8000000a900000016000000ac000000ad00000017000000b0000000b100000018000000b4000000b500000019000000b8000000b90000001a000000bc000000bd0000001b000000c0000000c10000001c000000c4000000c50000001d000000c8000000c90000001e000000cc000000cd0000001f000000d0000000d100000020000000d4000000d500000021000000d8000000d900000022000000da000000db000000db000000230000002200000023000000de000000df000000df000000240000002300000024000000e2000000e3000000e3000000250000002400000025000000e6000000e7000000e7000000260000002500000026000000ea000000eb000000eb000000270000002600000027000000ee000000ef000000ef000000280000002700000028000000f2000000f3000000f3000000290000002800000029000000f6000000f7000000f70000002a000000290000002a000000fa000000fb000000fb0000002b0000002a0000002b000000fe000000ff000000ff0000002c0000002b0000002c0000000201000003010000030100002d0000002c0000002d000000060100000701000007010000220000002d00000022000000dc000000dd00000023000000e0000000e100000024000000e4000000e500000025000000e8000000e900000026000000ec000000ed00000027000000f0000000f100000028000000f4000000f500000029000000f8000000f90000002a000000fc000000fd0000002b00000000010000010100002c00000004010000050100002d00000008010000090100002e0000000a0100000b0100000b0100002f0000002e0000002f0000000e0100000f0100000f010000300000002f000000300000001201000013010000130100003100000030000000310000001601000017010000170100002e000000310000002e0000000c0100000d0100002f0000001001000011010000300000001401000015010000310000001801000019010000320000001a0100001b0100001b0100003300000032000000330000001e0100001f0100001f0100003400000033000000340000002201000023010000230100003500000034000000350000002601000027010000270100003200000035000000320000001c0100001d010000330000002001000021010000340000002401000025010000350000002801000029010000360000002a0100002b0100002b0100003700000036000000370000002e0100002f0100002f0100003800000037000000380000003201000033010000330100003900000038000000390000003601000037010000370100003600000039000000360000002c0100002d0100003700000030010000310100003800000034010000350100003900000038010000390100003a0000003a0100003b0100003b0100003b0000003a0000003b0000003e0100003f0100003f0100003c0000003b0000003c0000004201000043010000430100003d0000003c0000003d0000004601000047010000470100003a0000003d0000003a0000003c0100003d0100003b00000040010000410100003c00000044010000450100003d00000048010000490100003e0000004a0100004b0100004b0100003f0000003e0000003f0000004e0100004f0100004f010000400000003f000000400000005201000053010000530100004100000040000000410000005601000057010000570100003e000000410000003e0000004c0100004d0100003f0000005001000051010000400000005401000055010000410000005801000059010000420000005a0100005b0100005b0100004300000042000000430000005e0100005f0100005f0100004400000043000000440000006201000063010000630100004500000044000000450000006601000067010000670100004200000045000000420000005c0100005d010000430000006001000061010000440000006401000065010000450000006801000069010000460000006a0100006b0100006b0100004700000046000000470000006e0100006f0100006f0100004800000047000000480000007201000073010000730100004900000048000000490000007601000077010000770100004600000049000000460000006c0100006d0100004700000070010000710100004800000074010000750100004900000078010000790100004a0000007a0100007b0100007b0100004b0000004a0000004b0000007e0100007f0100007f0100004c0000004b0000004c0000008201000083010000830100004d0000004c0000004d0000008601000087010000870100004a0000004d0000004a0000007c0100007d0100004b00000080010000810100004c00000084010000850100004d00000088010000890100004e0000008a0100008b0100008b0100004f0000004e0000004f0000008e0100008f0100008f010000500000004f000000500000009201000093010000930100005100000050000000510000009601000097010000970100004e000000510000004e0000008c0100008d0100004f0000009001000091010000500000009401000095010000510000009801000099010000
-  m_VertexData:
-    serializedVersion: 3
-    m_VertexCount: 410
-    m_Channels:
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 3
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 12
-      format: 0
-      dimension: 4
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    m_DataSize: 11480
-    _typelessdata: 00000d430000c84100000000000080bf000000000000f8420000c8410000f8420000c84100000000000080bf000000000000f8420000d8410000f8420000d84100000000000080bf000000000000f4420000d8410000f4420000d84100000000000080bf000000000000f4420000c8410000f4420000c84100000000000080bf000000000000c4420000c8410000c4420000c84100000000000080bf000000000000c442000058420000c4420000584200000000000080bf000000000000b842000058420000b8420000584200000000000080bf000000000000b8420000c8410000b8420000c84100000000000080bf00000000000044420000c841000044420000c84100000000000080bf00000000000044420000b041000044420000b04100000000000080bf00000000000054420000b041000054420000b04100000000000080bf000000000000544200008841000054420000884100000000000080bf0000000000002c420000884100002c420000884100000000000080bf0000000000002c420000604100002c420000604100000000000080bf000000000000184200006041000018420000604100000000000080bf000000000000184200008841000018420000884100000000000080bf000000000000004200008841000000420000884100000000000080bf000000000000004200009841000000420000984100000000000080bf000000000000f041000098410000f0410000984100000000000080bf000000000000f041000088410000f0410000884100000000000080bf000000000000704100008841000070410000884100000000000080bf000000000000704100009041000070410000904100000000000080bf000000000000604100009041000060410000904100000000000080bf000000000000604100008841000060410000884100000000000080bf000000000000804000008841000080400000884100000000000080bf00000000000080400000f841000080400000f84100000000000080bf00000000000000c00000f841000000c00000f84100000000000080bf00000000000000c000003041000000c00000304100000000000080bf0000000000008a420000304100008a420000304100000000000080bf0000000000008a420000984100008a420000984100000000000080bf000000000000074300009841000007430000984100000000000080bf0000000000000743000080c000000743000080c000000000000080bf0000000000000d43000080c000000d43000080c000000000000080bf0000000000000d430000c841000041430000284200000000000080bf0000000000002c430000284200002c430000284200000000000080bf0000000000002c430000044200002c430000044200000000000080bf0000000000003d430000044200003d430000044200000000000080bf0000000000003d430000c84100003d430000c84100000000000080bf0000000000002a430000c84100002a430000c84100000000000080bf0000000000002a430000604100002a430000604100000000000080bf0000000000003d430000604100003d430000604100000000000080bf0000000000003d430000104100003d430000104100000000000080bf0000000000002a430000104100002a430000104100000000000080bf0000000000002a43000080c000002a43000080c000000000000080bf0000000000004143000080c000004143000080c000000000000080bf00000000000041430000284200001f430000c84100000000000080bf0000000000001a430000c84100001a430000c84100000000000080bf0000000000001a430000c04100001a430000c04100000000000080bf0000000000001f430000c04100001f430000c04100000000000080bf0000000000001f430000c841000080410000c84100000000000080bf000000000000a0400000c8410000a0400000c84100000000000080bf000000000000a0400000b8410000a0400000b84100000000000080bf00000000000080410000b841000080410000b84100000000000080bf00000000000080410000c84100001c420000c84100000000000080bf000000000000d0410000c8410000d0410000c84100000000000080bf000000000000d0410000b8410000d0410000b84100000000000080bf0000000000001c420000b84100001c420000b84100000000000080bf0000000000001c420000c841000027430000b04100000000000080bf00000000000023430000b041000023430000b04100000000000080bf00000000000023430000a841000023430000a84100000000000080bf00000000000027430000a841000027430000a84100000000000080bf00000000000027430000b041000014430000b04100000000000080bf00000000000010430000b041000010430000b04100000000000080bf00000000000010430000a841000010430000a84100000000000080bf00000000000014430000a841000014430000a84100000000000080bf00000000000014430000b041000027430000404100000000000080bf000000000000234300004041000023430000404100000000000080bf000000000000234300003041000023430000304100000000000080bf000000000000274300003041000027430000304100000000000080bf000000000000274300004041000014430000404100000000000080bf000000000000104300004041000010430000404100000000000080bf000000000000104300003041000010430000304100000000000080bf000000000000144300003041000014430000304100000000000080bf000000000000144300004041000027430000004000000000000080bf000000000000234300000040000023430000004000000000000080bf00000000000023430000803f000023430000803f00000000000080bf00000000000027430000803f000027430000803f00000000000080bf000000000000274300000040000014430000004000000000000080bf000000000000104300000040000010430000004000000000000080bf00000000000010430000803f000010430000803f00000000000080bf00000000000014430000803f000014430000803f00000000000080bf00000000000014430000004000000d430000c8410000000000000000000000000000f8420000c8410000f8420000c84100000000000000000000000000000d430000c84100000d430000c841000000000000803f000000000000f8420000c84100000d430000c8410000000000004040000000000000f8420000c8410000f8420000c8410000000000000000000000000000f8420000d8410000f8420000d8410000000000000000000000000000f8420000c8410000f8420000c841000000000000803f000000000000f8420000d8410000f8420000c8410000000000004040000000000000f8420000d8410000f8420000d8410000000000000000000000000000f4420000d8410000f4420000d8410000000000000000000000000000f8420000d8410000f8420000d841000000000000803f000000000000f4420000d8410000f8420000d8410000000000004040000000000000f4420000d8410000f4420000d8410000000000000000000000000000f4420000c8410000f4420000c8410000000000000000000000000000f4420000d8410000f4420000d841000000000000803f000000000000f4420000c8410000f4420000d8410000000000004040000000000000f4420000c8410000f4420000c8410000000000000000000000000000c4420000c8410000c4420000c8410000000000000000000000000000f4420000c8410000f4420000c841000000000000803f000000000000c4420000c8410000f4420000c8410000000000004040000000000000c4420000c8410000c4420000c8410000000000000000000000000000c442000058420000c442000058420000000000000000000000000000c4420000c8410000c4420000c841000000000000803f000000000000c442000058420000c4420000c8410000000000004040000000000000c442000058420000c442000058420000000000000000000000000000b842000058420000b842000058420000000000000000000000000000c442000058420000c44200005842000000000000803f000000000000b842000058420000c442000058420000000000004040000000000000b842000058420000b842000058420000000000000000000000000000b8420000c8410000b8420000c8410000000000000000000000000000b842000058420000b84200005842000000000000803f000000000000b8420000c8410000b842000058420000000000004040000000000000b8420000c8410000b8420000c841000000000000000000000000000044420000c841000044420000c8410000000000000000000000000000b8420000c8410000b8420000c841000000000000803f00000000000044420000c8410000b8420000c841000000000000404000000000000044420000c841000044420000c841000000000000000000000000000044420000b041000044420000b041000000000000000000000000000044420000c841000044420000c841000000000000803f00000000000044420000b041000044420000c841000000000000404000000000000044420000b041000044420000b041000000000000000000000000000054420000b041000054420000b041000000000000000000000000000044420000b041000044420000b041000000000000803f00000000000054420000b041000044420000b041000000000000404000000000000054420000b041000054420000b04100000000000000000000000000005442000088410000544200008841000000000000000000000000000054420000b041000054420000b041000000000000803f000000000000544200008841000054420000b0410000000000004040000000000000544200008841000054420000884100000000000000000000000000002c420000884100002c420000884100000000000000000000000000005442000088410000544200008841000000000000803f0000000000002c4200008841000054420000884100000000000040400000000000002c420000884100002c420000884100000000000000000000000000002c420000604100002c420000604100000000000000000000000000002c420000884100002c4200008841000000000000803f0000000000002c420000604100002c420000884100000000000040400000000000002c420000604100002c42000060410000000000000000000000000000184200006041000018420000604100000000000000000000000000002c420000604100002c4200006041000000000000803f00000000000018420000604100002c4200006041000000000000404000000000000018420000604100001842000060410000000000000000000000000000184200008841000018420000884100000000000000000000000000001842000060410000184200006041000000000000803f0000000000001842000088410000184200006041000000000000404000000000000018420000884100001842000088410000000000000000000000000000004200008841000000420000884100000000000000000000000000001842000088410000184200008841000000000000803f0000000000000042000088410000184200008841000000000000404000000000000000420000884100000042000088410000000000000000000000000000004200009841000000420000984100000000000000000000000000000042000088410000004200008841000000000000803f0000000000000042000098410000004200008841000000000000404000000000000000420000984100000042000098410000000000000000000000000000f041000098410000f0410000984100000000000000000000000000000042000098410000004200009841000000000000803f000000000000f0410000984100000042000098410000000000004040000000000000f041000098410000f041000098410000000000000000000000000000f041000088410000f041000088410000000000000000000000000000f041000098410000f04100009841000000000000803f000000000000f041000088410000f041000098410000000000004040000000000000f041000088410000f04100008841000000000000000000000000000070410000884100007041000088410000000000000000000000000000f041000088410000f04100008841000000000000803f0000000000007041000088410000f04100008841000000000000404000000000000070410000884100007041000088410000000000000000000000000000704100009041000070410000904100000000000000000000000000007041000088410000704100008841000000000000803f0000000000007041000090410000704100008841000000000000404000000000000070410000904100007041000090410000000000000000000000000000604100009041000060410000904100000000000000000000000000007041000090410000704100009041000000000000803f0000000000006041000090410000704100009041000000000000404000000000000060410000904100006041000090410000000000000000000000000000604100008841000060410000884100000000000000000000000000006041000090410000604100009041000000000000803f0000000000006041000088410000604100009041000000000000404000000000000060410000884100006041000088410000000000000000000000000000804000008841000080400000884100000000000000000000000000006041000088410000604100008841000000000000803f000000000000804000008841000060410000884100000000000040400000000000008040000088410000804000008841000000000000000000000000000080400000f841000080400000f84100000000000000000000000000008040000088410000804000008841000000000000803f00000000000080400000f8410000804000008841000000000000404000000000000080400000f841000080400000f841000000000000000000000000000000c00000f841000000c00000f841000000000000000000000000000080400000f841000080400000f841000000000000803f00000000000000c00000f841000080400000f841000000000000404000000000000000c00000f841000000c00000f841000000000000000000000000000000c000003041000000c000003041000000000000000000000000000000c00000f841000000c00000f841000000000000803f00000000000000c000003041000000c00000f841000000000000404000000000000000c000003041000000c00000304100000000000000000000000000008a420000304100008a4200003041000000000000000000000000000000c000003041000000c000003041000000000000803f0000000000008a4200003041000000c00000304100000000000040400000000000008a420000304100008a420000304100000000000000000000000000008a420000984100008a420000984100000000000000000000000000008a420000304100008a4200003041000000000000803f0000000000008a420000984100008a420000304100000000000040400000000000008a420000984100008a42000098410000000000000000000000000000074300009841000007430000984100000000000000000000000000008a420000984100008a4200009841000000000000803f00000000000007430000984100008a42000098410000000000004040000000000000074300009841000007430000984100000000000000000000000000000743000080c000000743000080c000000000000000000000000000000743000098410000074300009841000000000000803f0000000000000743000080c0000007430000984100000000000040400000000000000743000080c000000743000080c000000000000000000000000000000d43000080c000000d43000080c000000000000000000000000000000743000080c000000743000080c0000000000000803f0000000000000d43000080c000000743000080c000000000000040400000000000000d43000080c000000d43000080c000000000000000000000000000000d430000c84100000d430000c84100000000000000000000000000000d43000080c000000d43000080c0000000000000803f0000000000000d430000c84100000d43000080c000000000000040400000000000000d430000c841000041430000284200000000000000000000000000002c430000284200002c430000284200000000000000000000000000004143000028420000414300002842000000000000803f0000000000002c4300002842000041430000284200000000000040400000000000002c430000284200002c430000284200000000000000000000000000002c430000044200002c430000044200000000000000000000000000002c430000284200002c4300002842000000000000803f0000000000002c430000044200002c430000284200000000000040400000000000002c430000044200002c430000044200000000000000000000000000003d430000044200003d430000044200000000000000000000000000002c430000044200002c4300000442000000000000803f0000000000003d430000044200002c430000044200000000000040400000000000003d430000044200003d430000044200000000000000000000000000003d430000c84100003d430000c84100000000000000000000000000003d430000044200003d4300000442000000000000803f0000000000003d430000c84100003d430000044200000000000040400000000000003d430000c84100003d430000c84100000000000000000000000000002a430000c84100002a430000c84100000000000000000000000000003d430000c84100003d430000c841000000000000803f0000000000002a430000c84100003d430000c84100000000000040400000000000002a430000c84100002a430000c84100000000000000000000000000002a430000604100002a430000604100000000000000000000000000002a430000c84100002a430000c841000000000000803f0000000000002a430000604100002a430000c84100000000000040400000000000002a430000604100002a430000604100000000000000000000000000003d430000604100003d430000604100000000000000000000000000002a430000604100002a4300006041000000000000803f0000000000003d430000604100002a430000604100000000000040400000000000003d430000604100003d430000604100000000000000000000000000003d430000104100003d430000104100000000000000000000000000003d430000604100003d4300006041000000000000803f0000000000003d430000104100003d430000604100000000000040400000000000003d430000104100003d430000104100000000000000000000000000002a430000104100002a430000104100000000000000000000000000003d430000104100003d4300001041000000000000803f0000000000002a430000104100003d430000104100000000000040400000000000002a430000104100002a430000104100000000000000000000000000002a43000080c000002a43000080c000000000000000000000000000002a430000104100002a4300001041000000000000803f0000000000002a43000080c000002a430000104100000000000040400000000000002a43000080c000002a43000080c000000000000000000000000000004143000080c000004143000080c000000000000000000000000000002a43000080c000002a43000080c0000000000000803f0000000000004143000080c000002a43000080c000000000000040400000000000004143000080c000004143000080c00000000000000000000000000000414300002842000041430000284200000000000000000000000000004143000080c000004143000080c0000000000000803f00000000000041430000284200004143000080c0000000000000404000000000000041430000284200001f430000c84100000000000000000000000000001a430000c84100001a430000c84100000000000000000000000000001f430000c84100001f430000c841000000000000803f0000000000001a430000c84100001f430000c84100000000000040400000000000001a430000c84100001a430000c84100000000000000000000000000001a430000c04100001a430000c04100000000000000000000000000001a430000c84100001a430000c841000000000000803f0000000000001a430000c04100001a430000c84100000000000040400000000000001a430000c04100001a430000c04100000000000000000000000000001f430000c04100001f430000c04100000000000000000000000000001a430000c04100001a430000c041000000000000803f0000000000001f430000c04100001a430000c04100000000000040400000000000001f430000c04100001f430000c04100000000000000000000000000001f430000c84100001f430000c84100000000000000000000000000001f430000c04100001f430000c041000000000000803f0000000000001f430000c84100001f430000c04100000000000040400000000000001f430000c841000080410000c8410000000000000000000000000000a0400000c8410000a0400000c841000000000000000000000000000080410000c841000080410000c841000000000000803f000000000000a0400000c841000080410000c8410000000000004040000000000000a0400000c8410000a0400000c8410000000000000000000000000000a0400000b8410000a0400000b8410000000000000000000000000000a0400000c8410000a0400000c841000000000000803f000000000000a0400000b8410000a0400000c8410000000000004040000000000000a0400000b8410000a0400000b841000000000000000000000000000080410000b841000080410000b8410000000000000000000000000000a0400000b8410000a0400000b841000000000000803f00000000000080410000b8410000a0400000b841000000000000404000000000000080410000b841000080410000b841000000000000000000000000000080410000c841000080410000c841000000000000000000000000000080410000b841000080410000b841000000000000803f00000000000080410000c841000080410000b841000000000000404000000000000080410000c84100001c420000c8410000000000000000000000000000d0410000c8410000d0410000c84100000000000000000000000000001c420000c84100001c420000c841000000000000803f000000000000d0410000c84100001c420000c8410000000000004040000000000000d0410000c8410000d0410000c8410000000000000000000000000000d0410000b8410000d0410000b8410000000000000000000000000000d0410000c8410000d0410000c841000000000000803f000000000000d0410000b8410000d0410000c8410000000000004040000000000000d0410000b8410000d0410000b84100000000000000000000000000001c420000b84100001c420000b8410000000000000000000000000000d0410000b8410000d0410000b841000000000000803f0000000000001c420000b8410000d0410000b84100000000000040400000000000001c420000b84100001c420000b84100000000000000000000000000001c420000c84100001c420000c84100000000000000000000000000001c420000b84100001c420000b841000000000000803f0000000000001c420000c84100001c420000b84100000000000040400000000000001c420000c841000027430000b041000000000000000000000000000023430000b041000023430000b041000000000000000000000000000027430000b041000027430000b041000000000000803f00000000000023430000b041000027430000b041000000000000404000000000000023430000b041000023430000b041000000000000000000000000000023430000a841000023430000a841000000000000000000000000000023430000b041000023430000b041000000000000803f00000000000023430000a841000023430000b041000000000000404000000000000023430000a841000023430000a841000000000000000000000000000027430000a841000027430000a841000000000000000000000000000023430000a841000023430000a841000000000000803f00000000000027430000a841000023430000a841000000000000404000000000000027430000a841000027430000a841000000000000000000000000000027430000b041000027430000b041000000000000000000000000000027430000a841000027430000a841000000000000803f00000000000027430000b041000027430000a841000000000000404000000000000027430000b041000014430000b041000000000000000000000000000010430000b041000010430000b041000000000000000000000000000014430000b041000014430000b041000000000000803f00000000000010430000b041000014430000b041000000000000404000000000000010430000b041000010430000b041000000000000000000000000000010430000a841000010430000a841000000000000000000000000000010430000b041000010430000b041000000000000803f00000000000010430000a841000010430000b041000000000000404000000000000010430000a841000010430000a841000000000000000000000000000014430000a841000014430000a841000000000000000000000000000010430000a841000010430000a841000000000000803f00000000000014430000a841000010430000a841000000000000404000000000000014430000a841000014430000a841000000000000000000000000000014430000b041000014430000b041000000000000000000000000000014430000a841000014430000a841000000000000803f00000000000014430000b041000014430000a841000000000000404000000000000014430000b04100002743000040410000000000000000000000000000234300004041000023430000404100000000000000000000000000002743000040410000274300004041000000000000803f0000000000002343000040410000274300004041000000000000404000000000000023430000404100002343000040410000000000000000000000000000234300003041000023430000304100000000000000000000000000002343000040410000234300004041000000000000803f0000000000002343000030410000234300004041000000000000404000000000000023430000304100002343000030410000000000000000000000000000274300003041000027430000304100000000000000000000000000002343000030410000234300003041000000000000803f0000000000002743000030410000234300003041000000000000404000000000000027430000304100002743000030410000000000000000000000000000274300004041000027430000404100000000000000000000000000002743000030410000274300003041000000000000803f0000000000002743000040410000274300003041000000000000404000000000000027430000404100001443000040410000000000000000000000000000104300004041000010430000404100000000000000000000000000001443000040410000144300004041000000000000803f0000000000001043000040410000144300004041000000000000404000000000000010430000404100001043000040410000000000000000000000000000104300003041000010430000304100000000000000000000000000001043000040410000104300004041000000000000803f0000000000001043000030410000104300004041000000000000404000000000000010430000304100001043000030410000000000000000000000000000144300003041000014430000304100000000000000000000000000001043000030410000104300003041000000000000803f0000000000001443000030410000104300003041000000000000404000000000000014430000304100001443000030410000000000000000000000000000144300004041000014430000404100000000000000000000000000001443000030410000144300003041000000000000803f0000000000001443000040410000144300003041000000000000404000000000000014430000404100002743000000400000000000000000000000000000234300000040000023430000004000000000000000000000000000002743000000400000274300000040000000000000803f000000000000234300000040000027430000004000000000000040400000000000002343000000400000234300000040000000000000000000000000000023430000803f000023430000803f00000000000000000000000000002343000000400000234300000040000000000000803f00000000000023430000803f0000234300000040000000000000404000000000000023430000803f000023430000803f000000000000000000000000000027430000803f000027430000803f000000000000000000000000000023430000803f000023430000803f000000000000803f00000000000027430000803f000023430000803f000000000000404000000000000027430000803f000027430000803f00000000000000000000000000002743000000400000274300000040000000000000000000000000000027430000803f000027430000803f000000000000803f000000000000274300000040000027430000803f000000000000404000000000000027430000004000001443000000400000000000000000000000000000104300000040000010430000004000000000000000000000000000001443000000400000144300000040000000000000803f000000000000104300000040000014430000004000000000000040400000000000001043000000400000104300000040000000000000000000000000000010430000803f000010430000803f00000000000000000000000000001043000000400000104300000040000000000000803f00000000000010430000803f0000104300000040000000000000404000000000000010430000803f000010430000803f000000000000000000000000000014430000803f000014430000803f000000000000000000000000000010430000803f000010430000803f000000000000803f00000000000014430000803f000010430000803f000000000000404000000000000014430000803f000014430000803f00000000000000000000000000001443000000400000144300000040000000000000000000000000000014430000803f000014430000803f000000000000803f000000000000144300000040000014430000803f0000000000004040000000000000144300000040
-  m_CompressedMesh:
-    m_Vertices:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_UV:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Normals:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Tangents:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Weights:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_NormalSigns:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_TangentSigns:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_FloatColors:
-      m_NumItems: 0
-      m_Range: 0
-      m_Start: 0
-      m_Data: 
-      m_BitSize: 0
-    m_BoneIndices:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_Triangles:
-      m_NumItems: 0
-      m_Data: 
-      m_BitSize: 0
-    m_UVInfo: 0
-  m_LocalAABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_MeshUsageFlags: 0
-  m_CookingOptions: 30
-  m_BakedConvexCollisionMesh: 
-  m_BakedTriangleCollisionMesh: 
-  'm_MeshMetrics[0]': 1
-  'm_MeshMetrics[1]': 1
-  m_MeshOptimizationFlags: 1
-  m_StreamData:
-    serializedVersion: 2
-    offset: 0
-    size: 0
-    path: 
-  m_MeshLodInfo:
-    serializedVersion: 2
-    m_LodSelectionCurve:
-      serializedVersion: 1
-      m_LodSlope: 0
-      m_LodBias: 0
-    m_NumLevels: 1
-    m_SubMeshes:
-    - serializedVersion: 2
-      m_Levels:
-      - serializedVersion: 1
-        m_IndexStart: 0
-        m_IndexCount: 0
 --- !u!1 &1668874720
 GameObject:
   m_ObjectHideFlags: 0
@@ -381445,7 +381600,7 @@ Transform:
   m_GameObject: {fileID: 1829770860}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13.12323, y: 4.8799996, z: 0}
+  m_LocalPosition: {x: 154.90001, y: 0.9399974, z: 0}
   m_LocalScale: {x: 1.0882354, y: 1.0882354, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -395739,6 +395894,184 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!43 &2061109645
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  serializedVersion: 12
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 0
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 0
+    localAABB:
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0, y: 0, z: 0}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexFormat: 0
+  m_IndexBuffer: 
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 0
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 0
+    _typelessdata: 
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0
 --- !u!1001 &2063991568
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -397130,7 +397463,7 @@ Transform:
   m_GameObject: {fileID: 2123715122}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.9232306, y: 4.5700607, z: 0}
+  m_LocalPosition: {x: 147.06, y: 0.94526106, z: 0}
   m_LocalScale: {x: 1.5772282, y: 1.5772282, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
