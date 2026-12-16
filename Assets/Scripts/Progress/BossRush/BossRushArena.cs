@@ -2,7 +2,7 @@ using System.Collections;
 using ProjectLx.PlayerRuntime;
 using UnityEngine;
 
-/// <summary>Independent arena. Do not also attach the campaign BossRoom.</summary>
+/// <summary>Runs the encounter itself, or delegates combat and presentation to a BossRoom on the same object.</summary>
 [RequireComponent(typeof(Collider2D))]
 public sealed class BossRushArena : MonoBehaviour
 {
@@ -20,11 +20,13 @@ public sealed class BossRushArena : MonoBehaviour
     private bool cleared;
     private Coroutine victory;
     private bool configurationError;
+    private BossRoom room;
 
     private void Reset() => GetComponent<Collider2D>().isTrigger = true;
     private void Awake()
     {
-        SetDoors(false);
+        room = GetComponent<BossRoom>();
+        if (room == null) SetDoors(false);
         SetPreparationLocked(true);
         if (exitGate != null) exitGate.SetActive(true);
     }
@@ -34,7 +36,7 @@ public sealed class BossRushArena : MonoBehaviour
     private void TryStart(Collider2D other)
     {
         BossRushSession session = BossRushSession.Instance;
-        if (configurationError || fighting || cleared || session == null || session.Progress.Phase != BossRushPhase.Ready
+        if (room != null || configurationError || fighting || cleared || session == null || session.Progress.Phase != BossRushPhase.Ready
             || other.GetComponentInParent<PlayerActor>() != session.Player) return;
         if (bossPrefab == null || bossSpawn == null)
         {
@@ -55,7 +57,7 @@ public sealed class BossRushArena : MonoBehaviour
         if (golem != null)
         {
             golem.ConfigureArena(bounds.min.x, bounds.max.x, bounds.min.y, bounds.max.y);
-            golem.BeginEncounter();
+            golem.BeginEncounter(session.Player.Health);
         }
         if (fox != null) fox.BeginEncounter(bounds);
         fighting = true;
@@ -86,6 +88,11 @@ public sealed class BossRushArena : MonoBehaviour
 
     public void ResetFight()
     {
+        if (room != null)
+        {
+            room.ResetRushFight();
+            return;
+        }
         if (cleared && victory == null) return;
         if (victory != null) StopCoroutine(victory);
         victory = null;
@@ -99,6 +106,18 @@ public sealed class BossRushArena : MonoBehaviour
         golem = null;
         fox = null;
         SetDoors(false);
+    }
+
+    internal bool TryBeginRoomFight(PlayerActor player)
+    {
+        BossRushSession session = BossRushSession.Instance;
+        return session != null && session.Player == player && session.BeginFight(this);
+    }
+
+    internal void CompleteRoomFight()
+    {
+        if (exitGate != null) exitGate.SetActive(false);
+        BossRushSession.Instance?.BossCleared(this);
     }
 
     internal void SetPreparationLocked(bool locked)

@@ -6,16 +6,18 @@ public enum BossRushPhase { ChoosingClass, Ready, Fighting, StageCleared, Loadin
 public sealed class BossRushProgress
 {
     public int StageCount { get; }
+    public bool UnlimitedRetries { get; }
     public int RemainingRetries { get; private set; }
     public int StageIndex { get; private set; }
     public BossRushPhase Phase { get; private set; } = BossRushPhase.ChoosingClass;
 
-    public BossRushProgress(int stageCount, int retryCount = 2)
+    public BossRushProgress(int stageCount, int retryCount = 2, bool unlimitedRetries = false)
     {
         if (stageCount < 1) throw new ArgumentOutOfRangeException(nameof(stageCount));
         if (retryCount < 0) throw new ArgumentOutOfRangeException(nameof(retryCount));
         StageCount = stageCount;
         RemainingRetries = retryCount;
+        UnlimitedRetries = unlimitedRetries;
     }
 
     public bool ConfirmClass()
@@ -64,10 +66,10 @@ public sealed class BossRushProgress
     public bool RegisterDeath()
     {
         if (Phase != BossRushPhase.Fighting) return false;
-        if (RemainingRetries == 0) Phase = BossRushPhase.Failed;
+        if (!UnlimitedRetries && RemainingRetries == 0) Phase = BossRushPhase.Failed;
         else
         {
-            RemainingRetries--;
+            if (!UnlimitedRetries) RemainingRetries--;
             Phase = BossRushPhase.Retrying;
         }
         return true;

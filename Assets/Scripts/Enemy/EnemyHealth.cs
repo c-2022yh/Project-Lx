@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 //적의 체력, 피격, 넉백, 사망 처리를 담당하는 스크립트
@@ -23,11 +24,11 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField]
     private float damagePopupSpacing = 0.6f;
 
-    [SerializeField]
+    // Retained for existing serialized data; popup lifetime now controls slot reuse.
+    [SerializeField, HideInInspector]
     private float damagePopupResetTime = 0.15f;
 
-    private int damagePopupIndex;
-    private float lastDamagePopupTime;
+    private readonly List<DamagePopup> activeDamagePopups = new List<DamagePopup>();
 
     [Header("Hit Blink")]
 
@@ -73,6 +74,8 @@ public class EnemyHealth : MonoBehaviour
 
     public event Action Damaged;
     public event Action<Action> DeathPresentationRequested;
+    internal Func<DamageInfo, bool> BlockIncomingDamage { get; set; }
+    internal bool LastDamageWasBlocked { get; private set; }
 
     // Spawn configuration only: call before activating an instantiated enemy.
     public void ConfigureSpawnHealth(float spawnHp, float spawnReward)
@@ -154,7 +157,13 @@ public class EnemyHealth : MonoBehaviour
     //적이 피해를 입음
     public void TakeDamage(DamageInfo damageInfo,Vector2 hitDirection)
     {
+        LastDamageWasBlocked = false;
         if (isDead || IsDamageSuppressed) return;
+        if (BlockIncomingDamage?.Invoke(damageInfo) == true)
+        {
+            LastDamageWasBlocked = true;
+            return;
+        }
 
         //피해 타입에 맞는 방어스탯 계산
         float defense = 
@@ -217,10 +226,11 @@ public class EnemyHealth : MonoBehaviour
 
         if (damagePopupPrefab != null)
         {
-            //짧은 시간 안에 연속 피해가 들어오면 위로 쌓기
-            if (Time.time > lastDamagePopupTime + damagePopupResetTime)
+            // Reuse the lowest slot whose popup has finished its lifetime.
+            int damagePopupIndex = activeDamagePopups.FindIndex(activePopup => activePopup == null);
+            if (damagePopupIndex < 0)
             {
-                damagePopupIndex = 0;
+                damagePopupIndex = activeDamagePopups.Count;
             }
 
             float yOffset = damagePopupSpacing * damagePopupIndex;
@@ -237,9 +247,14 @@ public class EnemyHealth : MonoBehaviour
             );
 
             popup.Show(finalDamage, damageType, isCritical);
-
-            damagePopupIndex++;
-            lastDamagePopupTime = Time.time;
+            if (damagePopupIndex == activeDamagePopups.Count)
+            {
+                activeDamagePopups.Add(popup);
+            }
+            else
+            {
+                activeDamagePopups[damagePopupIndex] = popup;
+            }
         }
 
     }

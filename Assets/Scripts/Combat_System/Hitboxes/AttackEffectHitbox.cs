@@ -49,6 +49,39 @@ public class AttackEffectHitbox : MonoBehaviour
         this.onDamageApplied = onDamageApplied;
     }
 
+    internal void FitBasicAttackBox(Transform effectRoot, Vector3 playerPosition, float direction)
+    {
+        if (hitCollider is not BoxCollider2D box)
+        {
+            Debug.LogWarning("Extend Hitbox To Player requires a Box Collider 2D on AttackEffectHitbox.", this);
+            return;
+        }
+
+        Transform boxTransform = box.transform;
+        Vector3 boxRight = effectRoot.InverseTransformVector(boxTransform.TransformVector(Vector3.right));
+        Vector3 boxUp = effectRoot.InverseTransformVector(boxTransform.TransformVector(Vector3.up));
+        if (effectRoot.localScale.x <= 0f || boxRight.normalized != Vector3.right || boxUp.normalized != Vector3.up)
+        {
+            Debug.LogWarning("Extend Hitbox To Player requires the box axes to align with the effect root and a positive Effect Scale X.", this);
+            return;
+        }
+
+        Vector3 centerInEffect = effectRoot.InverseTransformPoint(boxTransform.TransformPoint(box.offset));
+        centerInEffect.x *= direction;
+        Vector2 center = boxTransform.InverseTransformPoint(effectRoot.TransformPoint(centerInEffect));
+
+        Vector2 size = box.size;
+        float outerEdge = center.x * direction + size.x * 0.5f;
+        float innerEdge = center.x * direction - size.x * 0.5f;
+        float playerEdge = boxTransform.InverseTransformPoint(playerPosition).x * direction;
+        innerEdge = Mathf.Min(innerEdge, playerEdge);
+
+        size.x = outerEdge - innerEdge;
+        center.x = (outerEdge + innerEdge) * 0.5f * direction;
+        box.size = size;
+        box.offset = center;
+    }
+
     public void SetFollowUpHit(DamageInfo damage, float delay, MonoBehaviour runner)
     {
         followUpDamage = damage;
@@ -129,6 +162,7 @@ public class AttackEffectHitbox : MonoBehaviour
         EnemyHealth enemyHealth = target is Enemy enemy ? enemy.Health : target as EnemyHealth;
         float previousHp = enemyHealth != null ? enemyHealth.CurrentHp : 0f;
         target.TakeDamage(damage, new Vector2(direction, 0f));
+        if (enemyHealth != null && enemyHealth.LastDamageWasBlocked) return;
         if (enemyHealth == null || !enemyHealth.SuppressHitReaction || enemyHealth.IsDead)
         {
             if (enemyHealth != null && enemyHealth.CurrentHp < previousHp)

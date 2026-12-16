@@ -34,6 +34,7 @@ public class RelicSelectionPanelUI : MonoBehaviour
     private bool isSelecting;
     private PlayerRelicManager selectionManager;
     private System.Action onSupportAwarded;
+    private bool classChoice;
 
     public event System.Action OnSelectionClosed;
 
@@ -56,7 +57,10 @@ public class RelicSelectionPanelUI : MonoBehaviour
     internal bool OpenSupportSelection(RelicData[] relicPool, PlayerRelicManager manager, System.Action onAwarded)
         => OpenSelection(relicPool, manager, onAwarded);
 
-    private bool OpenSelection(RelicData[] relicPool, PlayerRelicManager manager, System.Action onAwarded)
+    internal bool OpenClassSelection(RelicData[] relicPool, PlayerRelicManager manager, System.Action onAwarded)
+        => OpenSelection(relicPool, manager, onAwarded, selectingClass: true);
+
+    private bool OpenSelection(RelicData[] relicPool, PlayerRelicManager manager, System.Action onAwarded, bool selectingClass = false)
     {
         if (IsOpen || isSelectionOpen || isSelecting)
         {
@@ -76,7 +80,7 @@ public class RelicSelectionPanelUI : MonoBehaviour
             return false;
         }
 
-        List<RelicData> validPool = CreateValidPool(relicPool, manager, onAwarded != null);
+        List<RelicData> validPool = CreateValidPool(relicPool, manager, onAwarded != null, selectingClass);
         int choiceCount = Mathf.Min(ChoiceCount, validPool.Count);
 
         if (choiceCount == 0)
@@ -110,6 +114,7 @@ public class RelicSelectionPanelUI : MonoBehaviour
 
         selectionManager = manager;
         onSupportAwarded = onAwarded;
+        classChoice = selectingClass;
         RelicSelectionStyle.Apply(transform);
         ShowRandomRelics(validPool);
         isSelectionOpen = true;
@@ -119,7 +124,7 @@ public class RelicSelectionPanelUI : MonoBehaviour
     }
 
     //빈 데이터, 중복 데이터, 이미 보유한 유물을 선택 후보에서 제외
-    private static List<RelicData> CreateValidPool(RelicData[] relicArray, PlayerRelicManager manager, bool supportChoice)
+    private static List<RelicData> CreateValidPool(RelicData[] relicArray, PlayerRelicManager manager, bool supportChoice, bool classChoice)
     {
         List<RelicData> pool = new();
         if (relicArray == null) return pool;
@@ -130,7 +135,10 @@ public class RelicSelectionPanelUI : MonoBehaviour
             if (relic == null) continue;
             if (supportChoice)
             {
-                if (manager.CanAcquireAndEquipSupportRelic(relic, out _) && supportIds.Add(relic.RelicId))
+                bool eligible = classChoice
+                    ? manager.CanAcquireAndEquipClassRelic(relic, out _)
+                    : manager.CanAcquireAndEquipSupportRelic(relic, out _);
+                if (eligible && supportIds.Add(relic.RelicId))
                     pool.Add(relic);
             }
             else if (!manager.HasRelic(relic) && !pool.Contains(relic)) pool.Add(relic);
@@ -174,9 +182,11 @@ public class RelicSelectionPanelUI : MonoBehaviour
 
         try
         {
-            bool acquired = onSupportAwarded != null
-                ? selectionManager.AcquireAndEquipSupportRelic(selectedRelic)
-                : selectionManager.AcquireRelic(selectedRelic);
+            bool acquired = classChoice
+                ? selectionManager.AcquireAndEquipClassRelic(selectedRelic)
+                : onSupportAwarded != null
+                    ? selectionManager.AcquireAndEquipSupportRelic(selectedRelic)
+                    : selectionManager.AcquireRelic(selectedRelic);
 
             if (!acquired)
             {
@@ -213,6 +223,7 @@ public class RelicSelectionPanelUI : MonoBehaviour
         isSelectionOpen = false;
         selectionManager = null;
         onSupportAwarded = null;
+        classChoice = false;
         displayedRelics.Clear();
         EndKeyboardSelection();
         if (wasOpen) OnSelectionClosed?.Invoke();

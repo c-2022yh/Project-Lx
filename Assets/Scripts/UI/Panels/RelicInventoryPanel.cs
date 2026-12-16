@@ -248,8 +248,7 @@ public class RelicInventoryPanel : MonoBehaviour, IRelicSlotHost
 
         if (bodyContainer == null) return;
         IReadOnlyList<RelicData> rewards = bossRush.SupportRelics;
-        int count = bossRush.Progress.StageCount - 1;
-        if (count == 0) return;
+        const int count = 5;
 
         float slotSize = BodySlotSize;
         HorizontalLayoutGroup group = bodyContainer.GetComponent<HorizontalLayoutGroup>();

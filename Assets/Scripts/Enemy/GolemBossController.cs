@@ -71,6 +71,9 @@ public class GolemBossController : MonoBehaviour
     [SerializeField] private Sprite rockSprite;
     [Tooltip("One sprite is chosen randomly for each rock. Empty uses Rock Sprite. Art does not change the warning or damage rectangle.")]
     [SerializeField] private Sprite[] rockSprites;
+    [Header("Ground slam root art (optional)")]
+    [SerializeField] private Sprite slamRootSprite;
+    [SerializeField] private Sprite crushRootSprite;
     [SerializeField, Min(1f)] private float rockDropHeight = 7f;
 
     [Header("Phase 2: faster attacks")]
@@ -207,6 +210,12 @@ public class GolemBossController : MonoBehaviour
     }
 
     private void OnDisable() => StopEncounter();
+
+    public void BeginEncounter(global::ProjectLx.PlayerRuntime.IPlayerHealth target)
+    {
+        player = target;
+        BeginEncounter();
+    }
 
     public void BeginEncounter()
     {
@@ -499,6 +508,9 @@ public class GolemBossController : MonoBehaviour
         pattern = lastPattern = next;
         hasLastPattern = true;
         current = next == Pattern.Slam ? slam : next == Pattern.Crush ? crush : rockfall;
+        // Both ground slams are parryable, including attacks loaded from older prefabs.
+        if (next == Pattern.Slam || next == Pattern.Crush)
+            current.damage.canBeParried = true;
         // Lock the hand and arena half when the warning starts, even if the player crosses later.
         facing = player.transform.position.x >= (ArenaLeft + ArenaRight) * 0.5f ? 1 : -1;
         rocksMarked = 0;
@@ -521,6 +533,7 @@ public class GolemBossController : MonoBehaviour
                 current.size.y, next == Pattern.Slam ? facing : 0, crushArenaCoverage);
             AddWarning(new Vector2(attack.center.x, attack.yMin), attack.size, current.warningTime,
                 GolemBossArea.AttackWarningColor(current.damage, attackWarningColor));
+            warnings[warnings.Count - 1].SetRootImpact(next == Pattern.Slam ? slamRootSprite : crushRootSprite);
         }
         else MarkRock();
         attackWarningVoice = GameAudio.Play(current.warningSound, transform.position, transform, true);
@@ -536,7 +549,9 @@ public class GolemBossController : MonoBehaviour
         {
             GolemBossArea area = warnings[i];
             if (area == null || area.IsCommitted) continue;
-            area.SetProgress(1f - (warningDueTimes[i] - elapsed) / Mathf.Max(0.1f, current.warningTime));
+            float remainingWarningTime = warningDueTimes[i] - elapsed;
+            area.SetProgress(1f - remainingWarningTime / Mathf.Max(0.1f, current.warningTime),
+                remainingWarningTime: Mathf.Max(0f, remainingWarningTime) / AttackSpeed);
             if (elapsed >= warningDueTimes[i])
             {
                 attackWarningVoice.Stop();

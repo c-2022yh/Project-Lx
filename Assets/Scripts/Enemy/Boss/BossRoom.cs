@@ -120,6 +120,9 @@ public class BossRoom : MonoBehaviour
     private Material leakMat;
     private bool rocksDropped;
     private bool hasFragmentCenter;
+    private BossRushArena rushArena;
+    private BossOrbReveal clearOrb;
+    private string lastRushBlock;
 
     public bool IsCleared => state == State.Cleared;
 
@@ -130,6 +133,7 @@ public class BossRoom : MonoBehaviour
 
     private void Awake()
     {
+        rushArena = GetComponent<BossRushArena>();
         doorClosedPositions = new Vector3[doors != null ? doors.Length : 0];
         for (int i = 0; i < doorClosedPositions.Length; i++)
         {
@@ -146,7 +150,7 @@ public class BossRoom : MonoBehaviour
             if (controller != null) ConfigureCombatArena(controller);
         }
 
-        if (FieldObjectState.IsDone(this))
+        if (rushArena == null && FieldObjectState.IsDone(this))
         {
             state = State.Cleared;
             if (boss != null) boss.gameObject.SetActive(false);
@@ -275,8 +279,26 @@ public class BossRoom : MonoBehaviour
         global::ProjectLx.PlayerRuntime.IPlayerHealth health = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
         if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health) || health.IsDead) return;
 
+        if (rushArena != null && !rushArena.TryBeginRoomFight(player))
+        {
+            BossRushSession session = BossRushSession.Instance;
+            string reason = session == null ? "No session"
+                : $"Phase={session.Progress.Phase}, PlayerMatches={session.Player == player}";
+            if (lastRushBlock != reason)
+            {
+                Debug.LogWarning($"[BossRush] Boss room entry blocked: {reason}.", this);
+                lastRushBlock = reason;
+            }
+            return;
+        }
+        lastRushBlock = null;
         WatchPlayer(health);
         routine = StartCoroutine(FightRoutine());
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (rushArena != null) OnTriggerEnter2D(other);
     }
 
     // ───────────── 흐름 ─────────────
@@ -284,6 +306,8 @@ public class BossRoom : MonoBehaviour
     private IEnumerator FightRoutine()
     {
         state = State.Intro;
+        if (rushArena != null)
+            Debug.Log($"[BossRush] Boss intro started. Boss={boss.name}, IntroDelay={introDelay}, CardSeconds={cardSeconds}.", this);
 
         StartCoroutine(MoveDoors(true));
         leakStrength = 0f;
@@ -358,10 +382,17 @@ public class BossRoom : MonoBehaviour
         TuneBossLook();
         state = State.Fighting;
 
+        if (golem != null) golem.BeginEncounter(playerHealth);
         GaksiFoxBossController fox = boss.GetComponent<GaksiFoxBossController>();
         if (fox != null) fox.BeginEncounter(CombatBounds());
         MaskedDuelistBossController duelist = boss.GetComponent<MaskedDuelistBossController>();
         if (duelist != null) duelist.BeginEncounter(CombatBounds());
+        if (rushArena != null)
+        {
+            Debug.Log($"[BossRush] Boss intro finished. BossActive={boss.gameObject.activeInHierarchy}, GolemEnabled={golem != null && golem.isActiveAndEnabled}, FoxEnabled={fox != null && fox.isActiveAndEnabled}, DuelistEnabled={duelist != null && duelist.isActiveAndEnabled}, TimeScale={Time.timeScale}.", this);
+            if (golem == null && fox == null && duelist == null)
+                Debug.LogError("[BossRush] BossRoom Boss reference has no supported boss controller. Assign the combat boss root's EnemyHealth.", boss);
+        }
 
         if (moonPresentation)
         {
@@ -430,7 +461,7 @@ public class BossRoom : MonoBehaviour
         Transform player = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) ? playerHealth.transform : null;
         UnwatchPlayer();
         UnhookBoss();
-        FieldObjectState.MarkDone(this);
+        if (rushArena == null) FieldObjectState.MarkDone(this);
         GameAudio.Play(clearSound, transform.position);
 
         // 보스가 사라지기 전에 자리를 기억해 둔다
@@ -468,7 +499,7 @@ public class BossRoom : MonoBehaviour
         yield return new WaitForSecondsRealtime(unlockDelay);
 
         // 보주는 처치한 뒤에야 처음 보인다
-        BossOrbReveal orb = moonPresentation ? BossOrbReveal.Play(center, player, revealOrbSprite) : null;
+        clearOrb = moonPresentation ? BossOrbReveal.Play(center, player, revealOrbSprite) : null;
 
         string shownName = string.IsNullOrEmpty(bossDisplayName) ? "보스" : bossDisplayName;
         if (showDefeatCard)
@@ -478,16 +509,18 @@ public class BossRoom : MonoBehaviour
         }
 
         // 보주가 플레이어 곁으로 날아가 스며든다
-        if (orb != null)
+        if (clearOrb != null)
         {
-            orb.FlyToPlayer();
-            while (orb != null && !orb.IsDone) yield return null;
+            clearOrb.FlyToPlayer();
+            while (clearOrb != null && !clearOrb.IsDone) yield return null;
+            clearOrb = null;
         }
 
         if (moonPresentation) BossScreenFx.Letterbox(false, 0.5f);
 
         // 쓰러진 보스의 마지막 말
-        DialogueData dialogue = clearDialogue != null ? clearDialogue : StoryDialogues.BossClear;
+        DialogueData dialogue = rushArena != null ? clearDialogue
+            : clearDialogue != null ? clearDialogue : StoryDialogues.BossClear;
         if (dialogue != null)
         {
             DialogueBox.Play(dialogue.With("{보스}", shownName));
@@ -496,6 +529,13 @@ public class BossRoom : MonoBehaviour
 
         if (useRoomCamera) SetRoomCamera(false);
         yield return MoveDoors(false);
+
+        if (rushArena != null)
+        {
+            routine = null;
+            rushArena.CompleteRoomFight();
+            yield break;
+        }
 
         // 보스 처치는 바로 저장한다(제단 위치는 그대로).
         GameSession.SaveProgressNow();
@@ -668,9 +708,23 @@ public class BossRoom : MonoBehaviour
     // 보스전 중 플레이어 사망 → 부활을 기다렸다가 방을 처음 상태로
     private void HandlePlayerDied()
     {
+        if (rushArena != null) return;
         if (state != State.Intro && state != State.Fighting) return;
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(ResetAfterRespawn());
+    }
+
+    internal void ResetRushFight()
+    {
+        BossHealthBarUI.Hide();
+        BossOverheadBar.Hide();
+        BossTitleCard.Hide();
+        if (clearOrb != null) Destroy(clearOrb.gameObject);
+        clearOrb = null;
+        UnhookBoss();
+        ClearPresentation();
+        ResetRoom();
+        routine = null;
     }
 
     private IEnumerator ResetAfterRespawn()

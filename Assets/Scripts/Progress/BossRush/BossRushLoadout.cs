@@ -13,6 +13,15 @@ public sealed class BossRushLoadout : MonoBehaviour
     internal bool Apply(RelicData relic, PlayerActor owner)
     {
         if (applying || relic == null || owner == null) return false;
+        PlayerRelicManager manager = owner.GetComponent<PlayerRelicManager>();
+        if (manager != null)
+        {
+            if (manager.IsRelicEquipped(relic)) return true;
+            if (manager.HasRelic(relic)) return manager.EquipRelic(relic);
+            return relic.IsClassRelic
+                ? manager.AcquireAndEquipClassRelic(relic)
+                : manager.AcquireAndEquipSupportRelic(relic);
+        }
         applying = true;
         player = owner;
         List<IRelicRuntime> pending = new();

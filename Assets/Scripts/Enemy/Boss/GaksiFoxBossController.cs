@@ -543,6 +543,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private IEnumerator ShakeBell()
     {
         Play(BellCast);
+        GameAudio.Play(bellSound, transform.position, transform);
         yield return new WaitForSeconds(bellWindup);
         if (!HasPlayer)
         {
@@ -592,7 +593,6 @@ public sealed class GaksiFoxBossController : MonoBehaviour
 
     private void MarkBellArea()
     {
-        GameAudio.Play(bellSound, transform.position, transform);
         aura.RingBell(facing);
         var area = GolemBossArea.CreateCircle(PlayerBodyCenter(), bellRadius, GolemBossArea.DefaultAttackWarningColor);
         area.name = "Gaksi Fox Bell Warning";
@@ -612,6 +612,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         safeZoneWarning = GaksiFoxSafeZoneFx.Create(new Vector2(centerX, floorY), radius);
 
         Play(BellCast);
+        GameAudio.Play(bellSound, transform.position, transform);
         animator.Update(0f);
         SetTemporaryAnimationSpeed(0f);
         aura.GatherBellSparks(facing, safeZoneWarningTime);
@@ -635,7 +636,6 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         safeZoneChargeVoice.Stop();
         RestoreAnimationSpeed();
         animator.Play(BellCast, 0, 0.25f / 0.7f);
-        GameAudio.Play(bellSound, transform.position, transform);
         aura.RingBell(facing);
         safeZoneWarning.PlayBarrage(arena, safeZoneExecutionPrefab,
             Mathf.Max(1, safeZoneBladeCount), safeZoneEffectScale, safeZoneEffectLifetime, safeZoneVolleySound, transform);

@@ -64,12 +64,14 @@ public class ThunderRelicEffect : RelicEffect
         => CreateThunderRuntime(p, triggerOnCritical: true);
 
     internal ThunderRelicRuntime CreateThunderRuntime(global::ProjectLx.PlayerRuntime.PlayerActor p,
-        bool triggerOnCritical, float visualHeight = 0f)
+        bool triggerOnCritical, float visualHeight = 0f, float? damageMultiplierOverride = null)
     {
         return new ThunderRelicRuntime(
             p,
             damageSpec.damageType,
-            damageSpec.damageMultiplier,
+            damageMultiplierOverride.HasValue
+                ? Mathf.Max(0f, damageMultiplierOverride.Value)
+                : damageSpec.damageMultiplier,
             damageSpec.bonusPenetration,
             damageSpec.bonusDamageAmplification,
             maxTargets,
