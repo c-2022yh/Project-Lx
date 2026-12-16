@@ -96,11 +96,94 @@ public static class SeorinPrefabBuilder
         }
         EditorUtility.SetDirty(machine);
 
+        EnsureCounterAnimation(controller);
+        EnsureDashReadyAnimation(controller);
         GameObject prefab = CreatePrefab(controller, idle);
         AssetDatabase.SaveAssets();
         Validate(prefab);
         Selection.activeObject = prefab;
         Debug.Log("Created " + PrefabPath, prefab);
+    }
+
+    [InitializeOnLoadMethod]
+    private static void UpgradeExistingSeorinAnimator()
+    {
+        EditorApplication.delayCall += () =>
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Folder + "/Seorin.controller");
+            if (controller == null) return;
+            AnimatorStateMachine machine = controller.layers[0].stateMachine;
+            bool needsCounter = !HasMotion(machine, "Counter");
+            bool needsDashReady = !HasMotion(machine, "DashReady");
+            if (needsCounter) EnsureCounterAnimation(controller);
+            if (needsDashReady) EnsureDashReadyAnimation(controller);
+            if (needsCounter || needsDashReady) AssetDatabase.SaveAssets();
+        };
+    }
+
+    private static bool HasMotion(AnimatorStateMachine machine, string stateName) =>
+        Array.Exists(machine.states, child => child.state.name == stateName && child.state.motion != null);
+
+    [MenuItem("Project Lx/Boss/Update Seorin Attack Animations")]
+    private static void UpdateAttackAnimations()
+    {
+        var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Folder + "/Seorin.controller") ??
+            throw new FileNotFoundException("Missing Seorin Animator Controller.");
+        EnsureCounterAnimation(controller);
+        EnsureDashReadyAnimation(controller);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Seorin Counter and DashReady animations are connected.", controller);
+    }
+
+    private static void EnsureCounterAnimation(AnimatorController controller)
+    {
+        var frames = new Sprite[3];
+        for (int i = 0; i < frames.Length; i++)
+        {
+            string path = Folder + "/Sprites/Attack1_" + (i + 1) + ".png";
+            frames[i] = AssetDatabase.LoadAssetAtPath<Sprite>(path) ??
+                throw new FileNotFoundException("Missing Seorin counter sprite.", path);
+        }
+
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        AnimatorState state = Array.Find(machine.states, child => child.state.name == "Counter").state;
+        if (state == null) state = machine.AddState("Counter");
+        state.motion = CreateClip("Counter", "Skill_Parry", frames, false);
+        EditorUtility.SetDirty(state);
+        EditorUtility.SetDirty(machine);
+    }
+
+    private static void EnsureDashReadyAnimation(AnimatorController controller)
+    {
+        const string stateName = "DashReady";
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        if (HasMotion(machine, stateName)) return;
+
+        string path = Folder + "/Animations/" + stateName + ".anim";
+        var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (clip == null)
+        {
+            var attack = AssetDatabase.LoadAssetAtPath<AnimationClip>(Folder + "/Animations/Attack1.anim");
+            var frames = AnimationUtility.GetObjectReferenceCurve(attack, SpriteBinding());
+            if (frames == null || frames.Length < 2)
+                throw new InvalidDataException("Seorin Attack1 is missing its opening poses.");
+
+            clip = new AnimationClip { name = stateName, frameRate = attack.frameRate };
+            AnimationUtility.SetObjectReferenceCurve(clip, SpriteBinding(), new[]
+            {
+                frames[0],
+                frames[1],
+                new ObjectReferenceKeyframe { time = 0.5f, value = frames[1].value }
+            });
+            AssetDatabase.CreateAsset(clip, path);
+        }
+
+        AnimatorState state = Array.Find(machine.states, child => child.state.name == stateName).state;
+        if (state == null) state = machine.AddState(stateName);
+        state.motion = clip;
+        EditorUtility.SetDirty(state);
+        EditorUtility.SetDirty(machine);
     }
 
     [MenuItem("Project Lx/Boss/Fix Seorin Run Scale")]

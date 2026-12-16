@@ -33,6 +33,7 @@ public class GolemBossArea : MonoBehaviour
     private SpriteRenderer fallingRock;
     private float dropHeight;
     private bool circular;
+    private bool unlitWarning;
 
     public static GolemBossArea CreateCircle(Vector2 center, float radius, Color color)
     {
@@ -105,6 +106,32 @@ public class GolemBossArea : MonoBehaviour
         return area;
     }
 
+    public void ShowUnlitBehind(SpriteRenderer foreground)
+    {
+        unlitWarning = true;
+        Material material = BossFxArt.Unlit;
+        fill.sharedMaterial = material;
+        foreach (var border in borders) border.sharedMaterial = material;
+
+        if (foreground == null) return;
+        int layer = foreground.sortingLayerID;
+        int order = foreground.sortingOrder;
+        fill.sortingLayerID = layer;
+        fill.sortingOrder = order - 2;
+        foreach (var border in borders)
+        {
+            border.sortingLayerID = layer;
+            border.sortingOrder = order - 1;
+        }
+    }
+
+    public void ShowImpactAbove(SpriteRenderer body)
+    {
+        int sortingOrder = body != null ? body.sortingOrder + 2 : 27;
+        fill.sortingOrder = sortingOrder;
+        foreach (var border in borders) border.sortingOrder = sortingOrder + 1;
+    }
+
     private void SetRectangle(SpriteRenderer renderer, Vector2 offset, Vector2 size, Sprite sprite)
     {
         if (sprite != null) renderer.sprite = sprite;
@@ -126,9 +153,12 @@ public class GolemBossArea : MonoBehaviour
     {
         if (IsCommitted || fill == null) return;
         Color color = warningColor;
-        color.a = Mathf.Lerp(circular ? 0.55f : minimumFillAlpha, circular ? 0.95f : 0.55f, Mathf.Clamp01(progress));
+        float minimumAlpha = unlitWarning ? 0.22f : circular ? 0.55f : minimumFillAlpha;
+        float maximumAlpha = unlitWarning ? 0.38f : circular ? 0.95f : 0.55f;
+        color.a = Mathf.Lerp(minimumAlpha, maximumAlpha, Mathf.Clamp01(progress));
         fill.color = color;
-        color.a = brightenBorder ? Mathf.Lerp(0.6f, 1f, Mathf.InverseLerp(0.75f, 1f, progress)) : 0.9f;
+        color.a = unlitWarning ? 1f
+            : brightenBorder ? Mathf.Lerp(0.6f, 1f, Mathf.InverseLerp(0.75f, 1f, progress)) : 0.9f;
         foreach (var border in borders) border.color = color;
         if (HasRootImpact && remainingWarningTime <= ShinmokRootBurst.RiseTime)
         {
@@ -152,8 +182,11 @@ public class GolemBossArea : MonoBehaviour
         targets = targetLayers;
         lifetime = Mathf.Max(0.02f, activeDuration);
         impactPrefab = impact;
-        fill.color = new Color(1f, 0.65f, 0.15f, 0.65f);
-        foreach (var border in borders) border.enabled = false;
+        fill.color = unlitWarning
+            ? new Color(warningColor.r, warningColor.g, warningColor.b, 0.15f)
+            : new Color(1f, 0.65f, 0.15f, 0.65f);
+        if (!unlitWarning)
+            foreach (var border in borders) border.enabled = false;
         if (HasRootImpact)
         {
             if (rootEffect == null) rootEffect = ShinmokRootBurst.Create(rootSprite, Center, Size);

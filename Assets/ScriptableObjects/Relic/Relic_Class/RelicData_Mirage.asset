@@ -80,5 +80,6 @@ MonoBehaviour:
   awakeningGlowColor: {r: 0.25, g: 0.5, b: 1, a: 1}
   awakeningAuraColor: {r: 0.08, g: 0.22, b: 1, a: 1}
   awakeningLightColor: {r: 0.4, g: 0.6, b: 1, a: 1}
+  basicAttackDamageMultiplier: 0.5
   effects:
   - {fileID: 11400000, guid: e5954e70bfcc05e489e2f4eab3ef6c08, type: 2}

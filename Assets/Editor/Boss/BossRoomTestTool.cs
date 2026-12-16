@@ -13,7 +13,6 @@ public static class BossRoomTestTool
     private const string MenuPath = "Project Lx/Boss/보스방 테스트 만들기 (선택한 적)";
     private const float HalfWidth = 8f;
     private const float DoorHeight = 5f;
-    private const float TestBossHp = 150f;
 
     [MenuItem(MenuPath)]
     private static void Create()
@@ -54,14 +53,6 @@ public static class BossRoomTestTool
         markerSo.FindProperty("bossName").stringValue = "시험용 보스";
         markerSo.FindProperty("bossTitle").stringValue = "보스방 테스트";
         markerSo.ApplyModifiedProperties();
-
-        SerializedObject bossSo = new SerializedObject(boss);
-        SerializedProperty hp = bossSo.FindProperty("maxHp");
-        if (hp != null)
-        {
-            hp.floatValue = Mathf.Max(hp.floatValue, TestBossHp);
-            bossSo.ApplyModifiedProperties();
-        }
 
         // 방
         GameObject room = new GameObject("BossRoom_Test");

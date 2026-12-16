@@ -19,6 +19,8 @@ public sealed class MoonSwordRelicEffect : RelicEffect
 
     [Header("Second Ground Attack")]
     [SerializeField] private ThunderRelicEffect thunder;
+    [SerializeField, Min(0f), Tooltip("연결된 뇌전 유물의 피해 배율을 대체합니다. 1 = 공격력의 100%.")]
+    private float fullMoonDamageMultiplier = 0.8f;
     [SerializeField, Tooltip("Vertical offset for Full Moon lightning visuals in world units.")]
     private float fullMoonLightningHeight = 0.5f;
     [SerializeField] private DarkShadowRelicEffect darkShadow;
@@ -76,7 +78,8 @@ public sealed class MoonSwordRelicEffect : RelicEffect
             try
             {
                 lightning = settings.thunder.CreateThunderRuntime(player, triggerOnCritical: false,
-                    visualHeight: settings.fullMoonLightningHeight);
+                    visualHeight: settings.fullMoonLightningHeight,
+                    damageMultiplierOverride: settings.fullMoonDamageMultiplier);
                 lightning.Equip();
                 darkMoon = false;
                 loadout.Equip();

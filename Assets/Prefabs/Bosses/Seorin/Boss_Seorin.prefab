@@ -221,15 +221,18 @@ MonoBehaviour:
   attackHeight: 1
   phaseTwoHealth: 0.5
   parryStagger: 0.8
-  jumpInterval: 2.6
+  jumpInterval: 2
   jumpDistance: 1.45
-  jumpHeight: 0.85
-  jumpDuration: 0.42
-  doubleJumpHeight: 1.6
-  doubleJumpDuration: 0.52
-  meleeRange: 2
-  dashRange: 7
+  jumpHeight: 4
+  jumpDuration: 0.7
+  doubleJumpHeight: 4
+  doubleJumpDuration: 0.7
+  meleeRange: 4
+  dashRange: 8
   dashCooldown: 4.5
+  counterCooldown: 7
+  counterWarningTime: 0.5
+  counterDamageMultiplier: 0.5
   castRange: 8
   castHeight: 0.6
   castSpeed: 10
@@ -251,16 +254,19 @@ MonoBehaviour:
     bonusPenetration: 0
     bonusDamageAmplification: 0
   castDamage:
-    damageType: 1
+    damageType: 0
     canBeParried: 1
     damageMultiplier: 1
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
     bonusDamageAmplification: 0
+  attack1Effect: {fileID: 3545481630792328146, guid: 94f295d40691486438e6c60e511b79e0, type: 3}
+  attack2Effect: {fileID: 2066522367392586507, guid: 692a85f7206e9714c93b470598cbc6a6, type: 3}
+  dashEffect: {fileID: 3743958713700768615, guid: c07b48b514f0d634fb9a658339d4f662, type: 3}
   swordSwingSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 60616b353908efb4d9b18dea9e4a2582, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -275,7 +281,7 @@ MonoBehaviour:
     fallbackSound: 5
   dashWarningSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 2c5ab6edd309b7a4fa0aa82ecdcc7e4a, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -290,7 +296,7 @@ MonoBehaviour:
     fallbackSound: 5
   dashReleaseSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 8601d7a4a98c45c46bbfaf486de44336, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -305,7 +311,7 @@ MonoBehaviour:
     fallbackSound: 5
   jumpSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 74a48f1c63a1ef04e83af8f17b293bbf, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -320,7 +326,7 @@ MonoBehaviour:
     fallbackSound: 5
   phaseTwoSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f7d4c1b8c176b7146b620020ab2be4c2, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -335,7 +341,7 @@ MonoBehaviour:
     fallbackSound: 5
   parryStaggerSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 7a76d854aaa590f479e123252cd1a1a5, type: 3}
     clips:
     - {fileID: 0}
     volume: 1

@@ -35,7 +35,7 @@ MonoBehaviour:
       fallbackSound: 5
     releaseSound:
       channel: 0
-      clip: {fileID: 0}
+      clip: {fileID: 8300000, guid: 88f68968302f2a246ae7be36f286a0be, type: 3}
       clips:
       - {fileID: 0}
       volume: 1
@@ -50,7 +50,7 @@ MonoBehaviour:
       fallbackSound: 5
     impactSound:
       channel: 0
-      clip: {fileID: 8300000, guid: 88f68968302f2a246ae7be36f286a0be, type: 3}
+      clip: {fileID: 0}
       clips:
       - {fileID: 0}
       volume: 1

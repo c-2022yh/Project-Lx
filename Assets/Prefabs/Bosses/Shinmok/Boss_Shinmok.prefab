@@ -231,6 +231,7 @@ GameObject:
   - component: {fileID: 3824812633087763521}
   - component: {fileID: 4433235954980099628}
   - component: {fileID: 5197226346699397626}
+  - component: {fileID: -5625458140481528665}
   m_Layer: 8
   m_Name: Boss_Shinmok
   m_TagString: Enemy
@@ -428,10 +429,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 24000
+  maxHp: 20000
   healthBar: {fileID: 0}
   damagePopupPrefab: {fileID: 4418119550550923920, guid: f9203d53f7bdee24b9be1417d4647687, type: 3}
-  damagePopupOffset: {x: 0, y: 6.2, z: 0}
+  damagePopupOffset: {x: 0, y: 4, z: 0}
   damagePopupSpacing: 0.6
   damagePopupResetTime: 0.15
   hitBlinkCount: 0
@@ -799,6 +800,20 @@ MonoBehaviour:
   indicatorBorder: {fileID: 0}
   attackWarningColor: {r: 1, g: 0.08, b: 0.04, a: 0.5647059}
   summonWarningColor: {r: 0.65, g: 0.2, b: 1, a: 0.5647059}
+--- !u!114 &-5625458140481528665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7407122653327619868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5649cd0e1b3415bba3e985dbd039554, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossMarker
+  bossName: "\uC2E0\uBAA9"
+  bossTitle: "\uC2E0\uBAA9"
 --- !u!1 &8541555631315374453
 GameObject:
   m_ObjectHideFlags: 0

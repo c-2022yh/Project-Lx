@@ -9,7 +9,8 @@ using UnityEngine.Events;
 [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
 public sealed class MaskedDuelistBossController : MonoBehaviour
 {
-    private enum Pattern { None, Combo, PiercingDash, Cast, DoubleJumpCombo }
+    private enum Pattern { None, Combo, PiercingDash, Cast, DoubleJumpCombo, Counter }
+    private const float CounterStanceDuration = 5f / 12f;
 
     [Header("Presentation")]
     [SerializeField] private Animator animator;
@@ -38,6 +39,9 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float meleeRange = 1.7f;
     [SerializeField, Min(0.1f)] private float dashRange = 5f;
     [SerializeField, Min(0f)] private float dashCooldown = 4.5f;
+    [SerializeField, Min(0f)] private float counterCooldown = 7f;
+    [SerializeField, Min(0.1f)] private float counterWarningTime = 0.35f;
+    [SerializeField, Min(0f)] private float counterDamageMultiplier = 0.75f;
     [SerializeField, Min(0.1f)] private float castRange = 8f;
     [SerializeField, Min(0.1f)] private float castHeight = 0.6f;
     [SerializeField, Min(0.1f)] private float castSpeed = 10f;
@@ -55,6 +59,11 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         damageType = DamageType.Magical, damageMultiplier = 1f, canBeParried = true
     };
 
+    [Header("Attack Visuals")]
+    [SerializeField] private GameObject attack1Effect;
+    [SerializeField] private GameObject attack2Effect;
+    [SerializeField] private GameObject dashEffect;
+
     [Header("Sound")]
     [SerializeField] private SoundCue swordSwingSound = new();
     [SerializeField] private SoundCue dashWarningSound = new();
@@ -63,7 +72,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     [SerializeField] private SoundCue phaseTwoSound = new();
     [SerializeField] private SoundCue parryStaggerSound = new();
 
-    private readonly float[] readyAt = new float[5];
+    private readonly float[] readyAt = new float[(int)Pattern.Counter + 1];
     private readonly RaycastHit2D[] blockingHits = new RaycastHit2D[8];
     private EnemyHealth health;
     private EnemyStats stats;
@@ -73,6 +82,8 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     private IPlayerHealth player;
     private Coroutine action;
     private GolemBossArea area;
+    private BossFxSprite counterRing;
+    private bool counterTriggered;
     private SeorinDashFx dashTrace;
     private AttackParryContext parryContext;
     private AttackParryContext waveParryContext;
@@ -184,7 +195,12 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (pattern != Pattern.None)
         {
             lastPattern = pattern;
-            readyAt[(int)pattern] = Time.time + (pattern == Pattern.PiercingDash ? dashCooldown : 2.5f);
+            readyAt[(int)pattern] = Time.time + (pattern switch
+            {
+                Pattern.PiercingDash => dashCooldown,
+                Pattern.Counter => counterCooldown,
+                _ => 2.5f
+            });
             action = StartCoroutine(RunPattern(pattern));
         }
         else if (Mathf.Abs(delta.x) > meleeRange * 0.8f)
@@ -221,6 +237,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
             Mathf.Abs(delta.y) <= castHeight * 0.5f;
         bool dash = range > meleeRange && range <= dashRange && ClearTravel(dashRange) >= range - 0.15f;
         bool combo = range <= meleeRange;
+        if (phaseTwo && combo && Ready(Pattern.Counter)) return Pattern.Counter;
         if (phaseTwo && combo && Ready(Pattern.DoubleJumpCombo) &&
             TryGetDoubleJumpLanding(out _)) return Pattern.DoubleJumpCombo;
         if (combo && Ready(Pattern.Combo)) return Pattern.Combo;
@@ -240,6 +257,9 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         float recovery = 0.55f;
         switch (pattern)
         {
+            case Pattern.Counter:
+                yield return Counter();
+                break;
             case Pattern.DoubleJumpCombo:
                 yield return Combo(crossOver: true);
                 break;
@@ -261,6 +281,76 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (pattern == Pattern.PiercingDash)
             readyAt[(int)pattern] = Time.time + dashCooldown;
         action = null;
+    }
+
+    private IEnumerator Counter()
+    {
+        counterTriggered = false;
+        Play("Idle");
+        ShowCounterRing(isWarning: true);
+        yield return new WaitForSeconds(counterWarningTime);
+        CloseCounterStance();
+        if (!HasPlayer || staggerPending) yield break;
+
+        Play("Counter", true);
+        ShowCounterRing(isWarning: false);
+
+        health.BlockIncomingDamage = TryBlockCounterDamage;
+        float endsAt = Time.time + CounterStanceDuration;
+        do
+        {
+            yield return null;
+        } while (!counterTriggered && Time.time < endsAt);
+
+        CloseCounterStance();
+    }
+
+    private void ShowCounterRing(bool isWarning)
+    {
+        Bounds shape = capsule.bounds;
+        Sprite ring = BossFxArt.Ring;
+        string layer = spriteRenderer != null ? spriteRenderer.sortingLayerName : BossFx.Layer;
+        int order = spriteRenderer != null ? spriteRenderer.sortingOrder + 1 : 25;
+        counterRing = BossFxSprite.Create("Seorin Counter Ring", ring, shape.center, layer, order);
+        counterRing.color = new Color(0.38f, 1f, 0.76f);
+
+        float scale = shape.size.y * 1.18f / ring.bounds.size.y;
+        counterRing.scaleFrom = Vector3.one * (isWarning ? scale * 1.3f : scale);
+        counterRing.scaleTo = Vector3.one * scale;
+        counterRing.life = isWarning ? counterWarningTime : CounterStanceDuration;
+        counterRing.alphaFrom = isWarning ? 0.25f : 1f;
+        counterRing.alphaTo = isWarning ? 0.55f : 0.82f;
+    }
+
+    private bool TryBlockCounterDamage(DamageInfo damage)
+    {
+        if (damage.damage <= 0f || damage.attacker == null) return false;
+
+        IPlayerHealth attacker = damage.attacker.GetPlayerServiceInParent<IPlayerHealth>();
+        if (!PlayerServices.IsAlive(attacker) || attacker.IsDead) return false;
+
+        float forward = (attacker.transform.position.x - capsule.bounds.center.x) * facing;
+        if (forward < 0f || forward > meleeRange) return false;
+        if (counterTriggered) return true;
+
+        counterTriggered = true;
+        var reflectedAttack = new AttackDamageSpec
+        {
+            damageType = DamageType.Physical,
+            damageMultiplier = counterDamageMultiplier
+        };
+        DamageInfo reflectedDamage = DamageInfo.Create(stats.Offense, reflectedAttack, gameObject);
+        attacker.TakeDamage(reflectedDamage, Vector2.right * facing);
+        return true;
+    }
+
+    private void CloseCounterStance()
+    {
+        if (health.BlockIncomingDamage == TryBlockCounterDamage) health.BlockIncomingDamage = null;
+        if (counterRing == null) return;
+        counterRing.gameObject.SetActive(false);
+        Destroy(counterRing.gameObject);
+        counterRing = null;
     }
 
     private bool TryStartMovementJump(float horizontalDistance)
@@ -302,13 +392,14 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
             if (staggerPending || !HasPlayer ||
                 Mathf.Abs(body.position.x - landing.x) > 0.08f ||
                 Mathf.Abs(body.position.y - landing.y) > 0.08f) yield break;
+
+            Vector2 delta = TargetCenter - (Vector2)capsule.bounds.center;
+            if (Mathf.Abs(delta.x) > meleeRange || Mathf.Abs(delta.y) > attackHeight ||
+                delta.x * facing >= 0f) yield break;
+
+            Face(delta.x);
         }
 
-        Vector2 delta = TargetCenter - (Vector2)capsule.bounds.center;
-        if (Mathf.Abs(delta.x) > meleeRange || Mathf.Abs(delta.y) > attackHeight ||
-            (crossOver ? delta.x * facing >= 0f : delta.x * facing < 0f)) yield break;
-
-        Face(delta.x);
         yield return Strike("Attack2", swordDamage, meleeRange, 0.31f, false);
     }
 
@@ -403,19 +494,27 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         float reach = dash ? range : ClearTravel(range);
         if (reach < 0.05f) yield break;
         if (dash) GameAudio.Play(dashWarningSound, body.position, transform);
-        yield return Warn(state, capsule.bounds.center, reach, attackHeight, windup, spec);
+        yield return Warn(dash ? "DashReady" : state, capsule.bounds.center, reach, attackHeight, windup, spec);
         GameAudio.Play(dash ? dashReleaseSound : swordSwingSound, body.position, transform);
         DamageInfo damage = CreateDamage(spec);
         if (dash)
         {
+            Play(state, true);
             Vector3 start = capsule.bounds.center;
             float initialX = body.position.x;
             MoveInstantly(reach);
             Vector3 end = start + Vector3.right * (body.position.x - initialX);
-            dashTrace = SeorinDashFx.Trace(start, end);
+            dashTrace = SeorinDashFx.Trace(start, end, dashEffect, spriteRenderer);
             if (dashTrace != null && damage.parryContext != null)
                 damage.parryContext.OnParried += ShatterDashTrace;
         }
+        else
+        {
+            GameObject effect = state == "Attack2" ? attack2Effect : attack1Effect;
+            Vector3 center = new(area.Center.x, area.Center.y, transform.position.z);
+            SeorinAttackVfx.Play(effect, center, area.Size.x, facing, spriteRenderer);
+        }
+        area.ShowImpactAbove(spriteRenderer);
         area.Commit(damage, playerLayers, 0.1f, null);
         yield return new WaitForSeconds(0.1f);
         ClearArea();
@@ -441,6 +540,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         Vector2 center = start + Vector2.right * (facing * range * 0.5f);
         area = GolemBossArea.Create(center, new Vector2(range, height),
             GolemBossArea.AttackWarningColor(spec, GolemBossArea.DefaultAttackWarningColor), null, null);
+        area.ShowUnlitBehind(spriteRenderer);
         Play(state, true);
         for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
         {
@@ -463,7 +563,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     private void ShatterDashTrace(PlayerActor playerActor)
     {
         if (dashTrace == null) return;
-        dashTrace.Shatter(playerActor.transform.position);
+        dashTrace.Shatter(playerActor.transform.position, spriteRenderer);
         dashTrace = null;
     }
 
@@ -565,6 +665,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (action != null) StopCoroutine(action);
         action = null;
         staggerPending = false;
+        CloseCounterStance();
         ClearArea();
         DestroyWave();
     }

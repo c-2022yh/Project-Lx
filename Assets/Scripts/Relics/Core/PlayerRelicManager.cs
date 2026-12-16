@@ -34,6 +34,16 @@ public class PlayerRelicManager : MonoBehaviour
     public int CurrentBodyCost => GetBodyCost();
     public int CurrentBodyCount => GetBodyCount();
 
+    public float ClassBasicAttackDamageMultiplier
+    {
+        get
+        {
+            foreach (RelicData relic in equippedRelics)
+                if (relic != null && relic.IsClassRelic) return relic.BasicAttackDamageMultiplier;
+            return 1f;
+        }
+    }
+
     public event Action OnRelicsChanged;
 
     //초기 데이터와 필요한 컴포넌트 연결

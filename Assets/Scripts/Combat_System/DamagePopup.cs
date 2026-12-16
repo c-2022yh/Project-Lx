@@ -8,6 +8,7 @@ public class DamagePopup : MonoBehaviour
 {
     [Header("Text")]
     [SerializeField] private TMP_Text damageText;
+    [SerializeField, Range(0f, 1f)] private float outlineWidth = 0.15f;
 
     [Header("Damage Colors")]
     [SerializeField] private Color physicalDamageColor = new Color(1f, 0.94f, 0.8f, 1f);
@@ -34,6 +35,8 @@ public class DamagePopup : MonoBehaviour
         if (damageText != null)
         {
             originalTextScale = damageText.transform.localScale;
+            damageText.outlineColor = Color.black;
+            damageText.outlineWidth = outlineWidth;
         }
     }
 

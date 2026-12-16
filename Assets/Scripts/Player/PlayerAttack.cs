@@ -200,7 +200,9 @@ public partial class PlayerAttack : global::ProjectLx.PlayerRuntime.PlayerModule
         AttackDamageSpec spec = followUp ? pattern.followUpDamageSpec : pattern.damageSpec;
         DamageInfo damageInfo = DamageInfo.Create(playerStats.Offense, spec, gameObject);
         if (classEnergyCast != null) damageInfo.hitContext = classEnergyCast.CreateStrike();
-        damageInfo.damage *= Mathf.Max(0f, 1f + basicAttackDamageBonus);
+        PlayerRelicManager relics = player.GetComponent<PlayerRelicManager>();
+        float classMultiplier = relics != null ? relics.ClassBasicAttackDamageMultiplier : 1f;
+        damageInfo.damage *= Mathf.Max(0f, 1f + basicAttackDamageBonus) * classMultiplier;
         SoundCue impactSound = followUp ? pattern.followUpImpactSound : pattern.impactSound;
         damageInfo.impactAudio = new AttackAudioContext(impactSound, pattern.impactMode, transform, suppressOnKill: true);
         // Keep the target in place until the second hit, then apply normal knockback.
