@@ -127,7 +127,7 @@ public class GolemWarningGlow : MonoBehaviour
             float w = Mathf.Max(1.5f, area.Size.x);
             BossStageFx.Debris(ground + Vector3.up * 0.2f, Mathf.Clamp(Mathf.RoundToInt(w * 1.5f), 4, 12), w * 0.8f + 1f, 6f);
             BossFog.LandingDust(ground, w);
-            BossStageFx.Crack(ground, ground.y, w * 1.1f, 1.2f);
+            if (!area.HasRootImpact) BossStageFx.Crack(ground, ground.y, w * 1.1f, 1.2f);
             CameraShake.Shake(CameraShake.Light);
         }
         if (rock != null && rock.gameObject.activeInHierarchy) rock.Rotate(0f, 0f, rockSpin * Time.deltaTime);

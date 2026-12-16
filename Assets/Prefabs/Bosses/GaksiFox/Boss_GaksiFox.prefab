@@ -64,7 +64,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 50000
+  maxHp: 55000
   healthBar: {fileID: 0}
   damagePopupPrefab: {fileID: 4418119550550923920, guid: f9203d53f7bdee24b9be1417d4647687, type: 3}
   damagePopupOffset: {x: 0, y: 2.35, z: 0}
@@ -92,7 +92,7 @@ MonoBehaviour:
     fallbackSound: 5
   deathSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: b757606831d7c9f42b323db9cd448a26, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -118,8 +118,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   offense:
-    physicalAttack: 15
-    magicalAttack: 15
+    physicalAttack: 20
+    magicalAttack: 20
     physicalPenetration: 0
     magicalPenetration: 0
     criticalChance: 0
@@ -241,7 +241,7 @@ MonoBehaviour:
   fanDamage:
     damageType: 0
     canBeParried: 1
-    damageMultiplier: 2.5
+    damageMultiplier: 2.2
     flatDamage: 0
     canCritical: 0
     bonusPenetration: 0
@@ -253,7 +253,7 @@ MonoBehaviour:
   chopSlashOffset: {x: 0, y: 0}
   bellSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: d04f464fc4cd8d94c8d5ec8adf5c95f3, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -303,7 +303,7 @@ MonoBehaviour:
   closeTeleportCooldown: 2.4
   fanWarningSound:
     channel: 0
-    clip: {fileID: 8300000, guid: d01b43a6f5ec47f49b0845778ac94f54, type: 3}
+    clip: {fileID: 8300000, guid: 5cbd6eab93e8ef84aa87b2c1616fb6f7, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -393,7 +393,7 @@ MonoBehaviour:
     fallbackSound: 5
   bellBurstSound:
     channel: 0
-    clip: {fileID: 8300000, guid: 45bb4f086a909eb488a85bd47efc6ad9, type: 3}
+    clip: {fileID: 8300000, guid: 947372ec162548841bcbe845e428d4eb, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -423,7 +423,7 @@ MonoBehaviour:
     fallbackSound: 5
   safeZoneChimeSound:
     channel: 0
-    clip: {fileID: 8300000, guid: 602f422e03d6a7f48b8bfcd62b595c99, type: 3}
+    clip: {fileID: 0}
     clips:
     - {fileID: 0}
     volume: 1

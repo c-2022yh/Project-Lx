@@ -8,12 +8,14 @@ public class DamagePopup : MonoBehaviour
 {
     [Header("Text")]
     [SerializeField] private TMP_Text damageText;
+    [SerializeField, Range(0f, 1f)] private float outlineWidth = 0.15f;
 
     [Header("Damage Colors")]
     [SerializeField] private Color physicalDamageColor = new Color(1f, 0.94f, 0.8f, 1f);
     [SerializeField] private Color magicalDamageColor = new Color(0.4f, 0.8f, 1f, 1f);
 
     [Header("Critical Hit")]
+    [SerializeField] private Color criticalDamageColor = Color.red;
     [Tooltip("Critical text size relative to normal damage text.")]
     [SerializeField, Min(1f)] private float criticalSizeMultiplier = 1.3f;
     [Tooltip("Extra peak scale during the critical pop animation. Set to 1 to disable.")]
@@ -33,6 +35,8 @@ public class DamagePopup : MonoBehaviour
         if (damageText != null)
         {
             originalTextScale = damageText.transform.localScale;
+            damageText.outlineColor = Color.black;
+            damageText.outlineWidth = outlineWidth;
         }
     }
 
@@ -48,9 +52,12 @@ public class DamagePopup : MonoBehaviour
 
         // Round the displayed number only; midpoint values round up for positive damage.
         damageText.text = System.Math.Round(damage, System.MidpointRounding.AwayFromZero).ToString("0");
-        damageText.color = damageType == DamageType.Magical
-            ? magicalDamageColor
-            : physicalDamageColor;
+        damageText.fontStyle |= FontStyles.Bold;
+        damageText.color = isCritical
+            ? criticalDamageColor
+            : damageType == DamageType.Magical
+                ? magicalDamageColor
+                : physicalDamageColor;
 
         Vector3 targetScale = originalTextScale * (isCritical ? criticalSizeMultiplier : 1f);
         damageText.transform.localScale = targetScale;
@@ -80,7 +87,7 @@ public class DamagePopup : MonoBehaviour
 
             damageText.color = new Color(originalColor.r, originalColor.g, originalColor.b, alpha);
 
-            // Keep the damage type color while emphasizing critical hits with scale.
+            // Emphasize critical hits with scale in addition to their color.
             if (isCritical)
             {
                 float popScale = 1f;

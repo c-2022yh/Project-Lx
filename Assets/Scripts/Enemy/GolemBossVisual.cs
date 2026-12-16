@@ -26,6 +26,11 @@ public class GolemBossVisual : MonoBehaviour
     [SerializeField] private Sprite rightArmSprite;
     [SerializeField] private Vector2 leftArmPosition = new Vector2(-1.6f, -0.1f);
     [SerializeField] private Vector2 rightArmPosition = new Vector2(1.6f, -0.1f);
+    [Tooltip("Optional shoulder anchors. Move these children to align the arm pivots with the body.")]
+    [SerializeField] private Transform leftArmAnchor;
+    [SerializeField] private Transform rightArmAnchor;
+    [SerializeField, Range(0f, 90f)] private float armPrepareRotation;
+    [SerializeField, Range(0f, 90f)] private float armStrikeRotation;
     [SerializeField, Min(0.01f)] private float armScale = 1f;
     [SerializeField, Min(0f)] private float armPrepareLift = 0.65f;
     [SerializeField, Min(0f)] private float armStrikeDrop = 0.25f;
@@ -181,6 +186,12 @@ public class GolemBossVisual : MonoBehaviour
             leftArm.transform.localPosition = leftArmPosition + Vector2.up * (singleArm && facing > 0 ? 0f : armLift);
             rightArm.transform.localPosition = rightArmPosition + Vector2.up * (singleArm && facing < 0 ? 0f : armLift);
             leftArm.transform.localScale = rightArm.transform.localScale = Vector3.one * armScale;
+            float angle = pose == GolemBossPose.Prepare ? Mathf.Lerp(0f, armPrepareRotation, progress) : 0f;
+            if (pose == GolemBossPose.Strike) angle = -armStrikeRotation;
+            if (pose == GolemBossPose.Recovery) angle = Mathf.Lerp(-armStrikeRotation, 0f, progress);
+            if (channel) angle = armPrepareRotation;
+            ApplyArmAnchor(leftArm, leftArmAnchor, singleArm && facing > 0 ? 0f : -angle);
+            ApplyArmAnchor(rightArm, rightArmAnchor, singleArm && facing < 0 ? 0f : angle);
         }
         barBack.enabled = barFill.enabled = showHealthBar;
         float ratio = health.MaxHp > 0f ? Mathf.Clamp01(health.CurrentHp / health.MaxHp) : 0f;
@@ -188,5 +199,14 @@ public class GolemBossVisual : MonoBehaviour
         barBack.transform.localScale = new Vector3(healthBarSize.x, healthBarSize.y, 1f);
         barFill.transform.localPosition = healthBarOffset + Vector2.left * healthBarSize.x * (1f - ratio) * 0.5f;
         barFill.transform.localScale = new Vector3(healthBarSize.x * ratio, healthBarSize.y * 0.7f, 1f);
+    }
+
+    private void ApplyArmAnchor(SpriteRenderer arm, Transform anchor, float angle)
+    {
+        if (anchor == null) return;
+        arm.transform.position = anchor.position;
+        arm.transform.rotation = anchor.rotation * Quaternion.Euler(0f, 0f, angle);
+        arm.sortingLayerID = body.sortingLayerID;
+        arm.sortingOrder = body.sortingOrder + 1;
     }
 }

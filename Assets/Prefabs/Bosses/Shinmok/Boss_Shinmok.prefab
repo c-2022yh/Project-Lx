@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 810000000000000001}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.6, y: 0, z: 0}
+  m_LocalPosition: {x: -0.2, y: 0.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 5
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 73558e9c51f643ad86c166a81921c35d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: aea90c82e35b43a4eb29cd1fd8fac5e7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -117,7 +117,7 @@ Transform:
   m_GameObject: {fileID: 820000000000000001}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.6, y: 0, z: 0}
+  m_LocalPosition: {x: 0.4, y: 0.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -172,7 +172,7 @@ SpriteRenderer:
   m_SortingLayer: 5
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: fe5cfe10acd248fbab42ae2307da7acd, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bd7a4a53c7f8110469c095e0636c43b2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -182,6 +182,37 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &4047893218934632166
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7757727756943399355}
+  m_Layer: 0
+  m_Name: Shinmok Right Shoulder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7757727756943399355
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4047893218934632166}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.4, y: 0.8, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7645260495768812034}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7407122653327619868
 GameObject:
   m_ObjectHideFlags: 0
@@ -200,8 +231,9 @@ GameObject:
   - component: {fileID: 3824812633087763521}
   - component: {fileID: 4433235954980099628}
   - component: {fileID: 5197226346699397626}
+  - component: {fileID: -5625458140481528665}
   m_Layer: 8
-  m_Name: Boss_Golem
+  m_Name: Boss_Shinmok
   m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -222,6 +254,8 @@ Transform:
   m_Children:
   - {fileID: 810000000000000002}
   - {fileID: 820000000000000002}
+  - {fileID: 5397368521997098883}
+  - {fileID: 7757727756943399355}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2071851450801838841
@@ -273,7 +307,7 @@ SpriteRenderer:
   m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 8467298b82cd4b368668f1470e2969b5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8116bbcbabbe38c4f968414b22a08fb2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -360,7 +394,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   offense:
-    physicalAttack: 20
+    physicalAttack: 15
     magicalAttack: 1
     physicalPenetration: 0
     magicalPenetration: 0
@@ -395,15 +429,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 30000
+  maxHp: 20000
   healthBar: {fileID: 0}
   damagePopupPrefab: {fileID: 4418119550550923920, guid: f9203d53f7bdee24b9be1417d4647687, type: 3}
-  damagePopupOffset: {x: 0, y: 6.2, z: 0}
+  damagePopupOffset: {x: 0, y: 4, z: 0}
   damagePopupSpacing: 0.6
   damagePopupResetTime: 0.15
   hitBlinkCount: 0
   hitBlinkInterval: 0.03
-  playerEnergy: {fileID: 0}
+  legacyPlayerEnergy: {fileID: 0}
   energyReward: 100
   logEnergyReward: 0
   hurtSound:
@@ -476,18 +510,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GolemBossVisual
   idleSprites:
-  - {fileID: 21300000, guid: 8467298b82cd4b368668f1470e2969b5, type: 3}
+  - {fileID: 21300000, guid: 8116bbcbabbe38c4f968414b22a08fb2, type: 3}
   summonSprites: []
   phaseChangeSprites: []
   idleFrameTime: 0.2
   spritesFaceRight: 1
-  leftArmSprite: {fileID: 21300000, guid: 73558e9c51f643ad86c166a81921c35d, type: 3}
-  rightArmSprite: {fileID: 21300000, guid: fe5cfe10acd248fbab42ae2307da7acd, type: 3}
-  leftArmPosition: {x: -1.6, y: 0}
-  rightArmPosition: {x: 1.6, y: 0}
+  leftArmSprite: {fileID: 21300000, guid: aea90c82e35b43a4eb29cd1fd8fac5e7, type: 3}
+  rightArmSprite: {fileID: 21300000, guid: bd7a4a53c7f8110469c095e0636c43b2, type: 3}
+  leftArmPosition: {x: -1.25, y: 0.75}
+  rightArmPosition: {x: 1.25, y: 0.75}
+  leftArmAnchor: {fileID: 5397368521997098883}
+  rightArmAnchor: {fileID: 7757727756943399355}
+  armPrepareRotation: 35
+  armStrikeRotation: 12
   armScale: 1
-  armPrepareLift: 0.65
-  armStrikeDrop: 0.25
+  armPrepareLift: 0
+  armStrikeDrop: 0
   showHealthBar: 1
   healthBarOffset: {x: 0, y: 2.6}
   healthBarSize: {x: 4, y: 0.16}
@@ -558,17 +596,21 @@ MonoBehaviour:
     m_Bits: 128
   slam:
     warningTime: 2
-    activeTime: 0.15
+    activeTime: 0.2
     recoveryTime: 1.4
     cooldown: 3
     size: {x: 10, y: 3.75}
     damage:
       damageType: 0
-      damageMultiplier: 2
+      canBeParried: 1
+      damageMultiplier: 1.8
       flatDamage: 0
       canCritical: 0
       bonusPenetration: 0
       bonusDamageAmplification: 0
+    onParried:
+      m_PersistentCalls:
+        m_Calls: []
     motion:
       prepare: []
       strike: []
@@ -613,11 +655,15 @@ MonoBehaviour:
     size: {x: 16, y: 3.75}
     damage:
       damageType: 0
+      canBeParried: 0
       damageMultiplier: 2.5
       flatDamage: 0
       canCritical: 0
       bonusPenetration: 0
       bonusDamageAmplification: 0
+    onParried:
+      m_PersistentCalls:
+        m_Calls: []
     motion:
       prepare: []
       strike: []
@@ -661,11 +707,15 @@ MonoBehaviour:
     size: {x: 2.2, y: 5}
     damage:
       damageType: 0
+      canBeParried: 0
       damageMultiplier: 2
       flatDamage: 0
       canCritical: 0
       bonusPenetration: 0
       bonusDamageAmplification: 0
+    onParried:
+      m_PersistentCalls:
+        m_Calls: []
     motion:
       prepare: []
       strike: []
@@ -702,14 +752,12 @@ MonoBehaviour:
       useFallback: 0
       fallbackSound: 5
   rockCount: 5
-  rockInterval: 0.45
-  rockSprite: {fileID: 0}
+  rockInterval: 0.5
+  rockSprite: {fileID: 21300000, guid: 3da78809dd0d67e43aeb4952b20ceba7, type: 3}
   rockSprites:
-  - {fileID: 21300000, guid: c452ad5a9e404b66ba508c0568bb549c, type: 3}
-  - {fileID: 21300000, guid: 497b3a91792b4bea85a289484b6e1c0e, type: 3}
-  - {fileID: 21300000, guid: ba212720e1164961a58c719b71e715a9, type: 3}
-  - {fileID: 21300000, guid: 6cc244803169487d8c821d293bfef039, type: 3}
-  - {fileID: 21300000, guid: ce8cd25f4e764bc58c11644ad32bc5e1, type: 3}
+  - {fileID: 21300000, guid: 3da78809dd0d67e43aeb4952b20ceba7, type: 3}
+  slamRootSprite: {fileID: 21300000, guid: 996d1a4ed37387f49aa9f2eee1c9356b, type: 3}
+  crushRootSprite: {fileID: 21300000, guid: 4244affa3ff6535458b9994234e4db88, type: 3}
   rockDropHeight: 13
   phaseTwoHealth: 0.5
   phaseChangeTime: 1.6
@@ -736,8 +784,6 @@ MonoBehaviour:
   summonOffsets:
   - {x: -6, y: 6}
   - {x: 6, y: 6}
-  - {x: -8, y: 15}
-  - {x: 8, y: 15}
   summonPoints: []
   summonLift: 0.08
   despawnMinionsOnEncounterEnd: 1
@@ -754,3 +800,48 @@ MonoBehaviour:
   indicatorBorder: {fileID: 0}
   attackWarningColor: {r: 1, g: 0.08, b: 0.04, a: 0.5647059}
   summonWarningColor: {r: 0.65, g: 0.2, b: 1, a: 0.5647059}
+--- !u!114 &-5625458140481528665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7407122653327619868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5649cd0e1b3415bba3e985dbd039554, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossMarker
+  bossName: "\uC2E0\uBAA9"
+  bossTitle: "\uC2E0\uBAA9"
+--- !u!1 &8541555631315374453
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5397368521997098883}
+  m_Layer: 0
+  m_Name: Shinmok Left Shoulder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5397368521997098883
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8541555631315374453}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.2, y: 0.8, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7645260495768812034}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

@@ -26,6 +26,9 @@ public class AttackPattern //공격 패턴
     [Header("Combat")]
     public AttackDamageSpec damageSpec; //고유 데미지 값  
 
+    [Tooltip("Mirror the right-facing Box Collider 2D and extend its inner edge toward the player. The box axes must align with the effect root.")]
+    public bool extendHitboxToPlayer;
+
     [Header("Follow-up Hit")]
     [Tooltip("Each target touched by this trail receives a second hit, without needing to overlap the trail again.")]
     public bool enableFollowUpHit;

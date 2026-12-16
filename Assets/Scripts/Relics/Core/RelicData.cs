@@ -41,6 +41,12 @@ public class RelicData : ScriptableObject
     [SerializeField, ColorUsage(false, true)] private Color awakeningAuraColor = new Color(0.15f, 0.45f, 1f);
     [SerializeField] private Color awakeningLightColor = new Color(0.3f, 0.55f, 1f);
 
+    [Header("Class Basic Attack")]
+    [SerializeField, Min(0f), Tooltip("Class relics only. Multiplies basic attack damage, including air attacks and follow-up hits. 1 = unchanged, 0.5 = half, 2 = double. Does not affect skills or relic procs.")]
+    private float basicAttackDamageMultiplier = 1f;
+
+    public float BasicAttackDamageMultiplier => Mathf.Max(0f, basicAttackDamageMultiplier);
+
     [Header("Effects")]
     [SerializeField] private List<RelicEffect> effects = new();
 

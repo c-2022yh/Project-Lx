@@ -18,13 +18,15 @@ MonoBehaviour:
   slotF: {fileID: 0}
   hitBurstPrefab: {fileID: 2443854284648309730, guid: 2e0d12e89b06a2948a0425c397da8483, type: 3}
   thunder: {fileID: 11400000, guid: 5a760d9be9d666c42b9ea41df7f302ba, type: 2}
+  fullMoonDamageMultiplier: 1.7
+  fullMoonLightningHeight: 1.5
   darkShadow: {fileID: 11400000, guid: 0ba304b785459824bb020ee793ac29f8, type: 2}
   darkMoonBonusDamage:
     damageType: 0
     canBeParried: 0
-    damageMultiplier: 0.25
+    damageMultiplier: 2
     flatDamage: 0
-    canCritical: 0
+    canCritical: 1
     bonusPenetration: 0
     bonusDamageAmplification: 0
   fullMoonOrbDesign: {fileID: 11400000, guid: b77c839046af69f49b6dbdab13c7325f, type: 2}
