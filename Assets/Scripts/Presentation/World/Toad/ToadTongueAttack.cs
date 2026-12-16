@@ -119,7 +119,7 @@ public class ToadTongueAttack : MonoBehaviour
         Physics2D.OverlapBox(center, new Vector2(length, width), angle, filter, hits);
         for (int i = 0; i < hits.Count; i++)
         {
-            var hp = hits[i] != null ? hits[i].GetComponentInParent<PlayerHealthComponent>() : null;
+            var hp = hits[i] != null ? StoryPlayer.HealthOf(hits[i]) : null;
             if (hp == null || hp.IsDead) continue;
             if (damage > 0f) hp.TakeDamage(damage, (Vector2)mouth.position);
             return true;

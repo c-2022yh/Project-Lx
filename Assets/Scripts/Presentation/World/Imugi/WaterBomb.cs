@@ -95,7 +95,7 @@ public class WaterBomb : MonoBehaviour
             var done = new HashSet<Object>();
             foreach (Collider2D h in Hits)
             {
-                var hp = h != null ? h.GetComponentInParent<ProjectLx.PlayerRuntime.PlayerHealthComponent>() : null;
+                var hp = StoryPlayer.Of(h);
                 if (hp == null || !done.Add(hp)) continue;
                 HazardTouch.HurtPlayer(h, damage, c, null);
             }

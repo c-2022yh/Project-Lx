@@ -50,7 +50,7 @@ public class ArenaGate : MonoBehaviour
     private State state = State.Open;
     private Vector3 restPosition;
     private Coroutine routine;
-    private global::ProjectLx.PlayerRuntime.PlayerHealthComponent playerHealth;
+    private global::ProjectLx.PlayerRuntime.IPlayerHealth playerHealth;
 
     public bool IsClosed => state != State.Open;
 
@@ -83,7 +83,7 @@ public class ArenaGate : MonoBehaviour
         if (state != State.Open) return;
         global::ProjectLx.PlayerRuntime.PlayerActor player = other.GetComponentInParent<global::ProjectLx.PlayerRuntime.PlayerActor>();
         if (player == null) return;
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent health = player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerHealthComponent>();
+        global::ProjectLx.PlayerRuntime.IPlayerHealth health = player.Health;
         if (health == null || health.IsDead) return;
 
         Watch(health);
@@ -166,7 +166,7 @@ public class ArenaGate : MonoBehaviour
 
     // ───────────── 플레이어가 죽었을 때 ─────────────
 
-    private void Watch(global::ProjectLx.PlayerRuntime.PlayerHealthComponent health)
+    private void Watch(global::ProjectLx.PlayerRuntime.IPlayerHealth health)
     {
         Unwatch();
         playerHealth = health;
@@ -187,7 +187,7 @@ public class ArenaGate : MonoBehaviour
 
     private IEnumerator ResetAfterRespawn()
     {
-        global::ProjectLx.PlayerRuntime.PlayerHealthComponent health = playerHealth;
+        global::ProjectLx.PlayerRuntime.IPlayerHealth health = playerHealth;
         while (health != null && health.IsDead) yield return null;
 
         if (pillar != null) pillar.position = restPosition;

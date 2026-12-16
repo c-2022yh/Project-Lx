@@ -106,7 +106,7 @@ public class ArrowWallTrap : MonoBehaviour
         at = default;
         if (player == null) player = FindFirstObjectByType<PlayerActor>();
         if (player == null || !player.isActiveAndEnabled) return false;
-        var hp = player.GetComponent<PlayerHealthComponent>();
+        var hp = player.Health;
         if (hp != null && hp.IsDead) return false;
 
         Collider2D c = player.GetComponent<Collider2D>();

@@ -56,6 +56,11 @@ public class DashOrb : MonoBehaviour
     public bool IsReady => readyAt <= Time.time;
     public Vector2 Center => transform.position;
 
+    /// <summary>플레이어를 잡아 끌어들이는 순간.</summary>
+    public event System.Action Caught;
+    /// <summary>튕겨 내보내는 순간.</summary>
+    public event System.Action Launched;
+
     private float readyAt = float.NegativeInfinity;
     private float usedAt = float.NegativeInfinity;
     private bool wasReady = true;
@@ -80,6 +85,7 @@ public class DashOrb : MonoBehaviour
             Debug.LogWarning($"[DashOrb] {name}: 콜라이더가 트리거가 아니어서 트리거로 바꿨어요.", this);
             col.isTrigger = true;
         }
+        if (GetComponent<OrbRingFx>() == null) gameObject.AddComponent<OrbRingFx>();
     }
 
     private void OnDisable()
@@ -112,12 +118,14 @@ public class DashOrb : MonoBehaviour
         usedAt = Time.time;
         wasReady = false;
         GameAudio.Play(enterSound, transform.position, transform);
+        Caught?.Invoke();
     }
 
     /// <summary>DashOrbRider가 발사하는 순간 부른다.</summary>
     public void NotifyLaunched()
     {
         GameAudio.Play(launchSound, transform.position, transform);
+        Launched?.Invoke();
     }
 
     private void Update()
