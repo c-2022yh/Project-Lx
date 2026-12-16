@@ -137,6 +137,21 @@ public class PlayerRelicManager : MonoBehaviour
         return CanEquipRelic(relic, acquiring: true, out reason);
     }
 
+    internal bool CanAcquireAndEquipClassRelic(RelicData relic, out string reason)
+    {
+        if (relic == null || !relic.IsClassRelic || string.IsNullOrWhiteSpace(relic.RelicId))
+        {
+            reason = "A class relic with a Relic ID is required.";
+            return false;
+        }
+        if (RunState.Current.IsOwned(relic.RelicId) || ownedRelics.Exists(owned => owned != null && owned.RelicId == relic.RelicId))
+        {
+            reason = "This relic is already owned.";
+            return false;
+        }
+        return CanEquipRelic(relic, acquiring: true, out reason);
+    }
+
     private bool CanEquipRelic(RelicData relic, bool acquiring, out string reason)
     {
         reason = null;
@@ -184,10 +199,15 @@ public class PlayerRelicManager : MonoBehaviour
     internal bool AcquireAndEquipSupportRelic(RelicData relic)
         => EquipRelic(relic, acquiringSupport: true);
 
-    private bool EquipRelic(RelicData relic, bool acquiringSupport)
+    internal bool AcquireAndEquipClassRelic(RelicData relic)
+        => EquipRelic(relic, acquiringSupport: false, acquiringClass: true);
+
+    private bool EquipRelic(RelicData relic, bool acquiringSupport, bool acquiringClass = false)
     {
         string reason;
-        bool canEquip = acquiringSupport ? CanAcquireAndEquipSupportRelic(relic, out reason) : CanEquipRelic(relic, out reason);
+        bool canEquip = acquiringClass
+            ? CanAcquireAndEquipClassRelic(relic, out reason)
+            : acquiringSupport ? CanAcquireAndEquipSupportRelic(relic, out reason) : CanEquipRelic(relic, out reason);
         if (!canEquip)
         {
             Debug.LogWarning($"[PlayerRelicManager] {reason}");
@@ -238,7 +258,7 @@ public class PlayerRelicManager : MonoBehaviour
 
             runtimesByRelic.Add(relic, newRuntimes);
             equippedRelics.Add(relic);
-            if (acquiringSupport) ownedRelics.Add(relic);
+            if (acquiringSupport || acquiringClass) ownedRelics.Add(relic);
             success = true;
         }
         finally

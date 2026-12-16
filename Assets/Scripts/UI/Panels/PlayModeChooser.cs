@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 타이틀 "게임하기" 다음에 뜨는 작은 메뉴: 스토리 / 보스러시 (12.15).
 ///   스토리   → 지금처럼 저장 슬롯 → Intro → 맵1
-///   보스러시 → 세이브 없이 보스러시 대기실 (BossRushRoute)
+///   보스러시 → 세이브 없이 신목부터 연속 도전
 /// 조작법 화면(ControlGuideView)처럼 코드로 그려서 타이틀 씬은 고치지 않는다. Esc · X는 뒤로.
 /// </summary>
 public class PlayModeChooser : MonoBehaviour
@@ -89,11 +89,11 @@ public class PlayModeChooser : MonoBehaviour
             chosen = true;
             Close(onStory);
         });
-        CreateButton(root, font, "보스러시", "대기실에서 보스를 골라 바로 싸우기", -110f, UnifiedStyle.ButtonKind.Normal, () =>
+        CreateButton(root, font, "보스러시", "신목 · 각시여우 · 서린 연속 도전", -110f, UnifiedStyle.ButtonKind.Normal, () =>
         {
+            if (!BossRushSession.StartFromTitle()) return;
             chosen = true;
-            Destroy(gameObject);
-            BossRushRoute.StartFromTitle();
+            Close(null);
         });
 
         Navigation nav = new Navigation { mode = Navigation.Mode.Automatic };

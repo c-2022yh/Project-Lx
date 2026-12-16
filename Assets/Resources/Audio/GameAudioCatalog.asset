@@ -22,36 +22,6 @@ MonoBehaviour:
   autoPlaySceneMusic: 1
   autoBindButtons: 1
   sceneMusic:
-  - sceneName: Test_Alpha
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 341a10a9ecef4df41b15e500ad2ceedf, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: Boss
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 341a10a9ecef4df41b15e500ad2ceedf, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 1
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
   - sceneName: Title
     music:
       channel: 0
@@ -82,12 +52,12 @@ MonoBehaviour:
       maxDistance: 0
       useFallback: 0
       fallbackSound: 0
-  - sceneName: Tutorial
+  - sceneName: BossRush_Shinmok
     music:
       channel: 2
-      clip: {fileID: 8300000, guid: c7d0ffc4d6fd1d049a72f6ad06241a7e, type: 3}
+      clip: {fileID: 8300000, guid: c8cf040f4396ee84693197f9643a5ade, type: 3}
       clips: []
-      volume: 1
+      volume: 0
       minimumInterval: 0
       pitchRange: {x: 0, y: 0}
       maxSimultaneous: 1
@@ -97,42 +67,12 @@ MonoBehaviour:
       maxDistance: 0
       useFallback: 0
       fallbackSound: 0
-  - sceneName: F_01
+  - sceneName: BossRush_GaksiFox
     music:
       channel: 2
-      clip: {fileID: 8300000, guid: c7d0ffc4d6fd1d049a72f6ad06241a7e, type: 3}
+      clip: {fileID: 8300000, guid: e6f6390abb898a448abcb9555a87fd28, type: 3}
       clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_02
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 80cc116bc795a5147992b342a8a98845, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_03
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 3ac6769a091d1dc4697cd02f8144486a, type: 3}
-      clips: []
-      volume: 1
+      volume: 0
       minimumInterval: 0
       pitchRange: {x: 0, y: 0}
       maxSimultaneous: 1
@@ -142,120 +82,15 @@ MonoBehaviour:
       maxDistance: 0
       useFallback: 0
       fallbackSound: 0
-  - sceneName: F_04
+  - sceneName: BossRush_Seorin
     music:
       channel: 2
-      clip: {fileID: 8300000, guid: c7d0ffc4d6fd1d049a72f6ad06241a7e, type: 3}
+      clip: {fileID: 8300000, guid: da0555fb98a9e414c9f517ed49eb7609, type: 3}
       clips: []
-      volume: 1
+      volume: 0
       minimumInterval: 0
       pitchRange: {x: 0, y: 0}
       maxSimultaneous: 1
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_05
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 3ac6769a091d1dc4697cd02f8144486a, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_06
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 68dd301be118b7242b279621514bfe95, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_07
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 68dd301be118b7242b279621514bfe95, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_08
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 2baf9cae85bcbc04d84f108f38071765, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_09
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 23236551f14570a48a7374e001279eda, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: F_10
-    music:
-      channel: 0
-      clip: {fileID: 8300000, guid: 23236551f14570a48a7374e001279eda, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
-      limitScope: 0
-      spatialBlend: 0
-      minDistance: 0
-      maxDistance: 0
-      useFallback: 0
-      fallbackSound: 0
-  - sceneName: Test_BossRoom
-    music:
-      channel: 2
-      clip: {fileID: 8300000, guid: 341a10a9ecef4df41b15e500ad2ceedf, type: 3}
-      clips: []
-      volume: 1
-      minimumInterval: 0
-      pitchRange: {x: 0, y: 0}
-      maxSimultaneous: 0
       limitScope: 0
       spatialBlend: 0
       minDistance: 0

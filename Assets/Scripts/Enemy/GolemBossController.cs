@@ -211,6 +211,12 @@ public class GolemBossController : MonoBehaviour
 
     private void OnDisable() => StopEncounter();
 
+    public void BeginEncounter(global::ProjectLx.PlayerRuntime.IPlayerHealth target)
+    {
+        player = target;
+        BeginEncounter();
+    }
+
     public void BeginEncounter()
     {
         if (!isActiveAndEnabled || health.IsDead || engaged) return;

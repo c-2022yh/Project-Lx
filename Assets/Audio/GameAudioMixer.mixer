@@ -76,7 +76,13 @@ AudioMixerController:
     name: SFX
   - guid: b5f6ff48c8efdbd4c8ed02c9cbd45eb9
     name: UI
-  m_AudioMixerGroupViews: []
+  m_AudioMixerGroupViews:
+  - guids:
+    - 29e019353a1e01f4ca04a5a84f81e046
+    - 7d824c2d156556f4a90d6ad87163917d
+    - a928a53372b2b7e41894319b4aa23fd3
+    - d3f5ceb61f2b6b547b179bd730eb8a24
+    name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
 --- !u!243 &24300002
