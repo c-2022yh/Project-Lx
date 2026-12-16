@@ -39,6 +39,8 @@ public class GolemBossController : MonoBehaviour
 
     [Header("Encounter")]
     [SerializeField] private bool autoBegin = true;
+    [SerializeField, Tooltip("Keep the main boss at its placed Y position instead of settling onto the floor. Set before entering Play Mode.")]
+    private bool lockPlacedHeight;
     [SerializeField, Min(1f)] private float activationRange = 18f;
     [SerializeField, Min(0f)] private float firstAttackDelay = 1f;
     [SerializeField, Min(0.1f)] private float patternInterval = 0.7f;
@@ -143,6 +145,8 @@ public class GolemBossController : MonoBehaviour
     private GolemBossAttack current;
     private SoundHandle summonPrepareVoice;
     private bool engaged, armed, phaseTwo, hasLastPattern;
+    private int encounterFixedUpdates;
+    private bool hasStartedPattern;
     private float encounterTime, nextSummonTime;
     private float elapsed, nextActionTime, nextSearchTime, nextRockTime, spawnX;
     private readonly float[] readyTimes = new float[3];
@@ -189,6 +193,8 @@ public class GolemBossController : MonoBehaviour
     {
         health = GetComponent<EnemyHealth>();
         body = GetComponent<Rigidbody2D>();
+        if (lockPlacedHeight && !isFragment)
+            body.constraints |= RigidbodyConstraints2D.FreezePositionY;
         bodyCollider = GetComponent<Collider2D>();
         stats = GetComponent<EnemyStats>();
         visual = GetComponent<GolemBossVisual>();
@@ -214,7 +220,17 @@ public class GolemBossController : MonoBehaviour
     public void BeginEncounter(global::ProjectLx.PlayerRuntime.IPlayerHealth target)
     {
         player = target;
+        encounterFixedUpdates = 0;
+        hasStartedPattern = false;
         BeginEncounter();
+    }
+
+    public bool HasStartedPattern => hasStartedPattern;
+
+    public string EncounterDiagnostic()
+    {
+        bool alive = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(player);
+        return $"Enabled={isActiveAndEnabled}, BossDead={health.IsDead}, Engaged={engaged}, State={state}, FixedUpdates={encounterFixedUpdates}, PlayerFound={alive}, PlayerActive={alive && player.isActiveAndEnabled}, PlayerDead={alive && player.IsDead}, FirstAttackDelay={firstAttackDelay}, WaitRemaining={nextActionTime - Time.time}, TimeScale={Time.timeScale}, Arena=({ArenaLeft}, {ArenaRight})";
     }
 
     public void BeginEncounter()
@@ -262,6 +278,7 @@ public class GolemBossController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        encounterFixedUpdates++;
         if (health.IsDead) { if (engaged) StopEncounter(); return; }
         if (state == State.Split)
         {
@@ -504,6 +521,7 @@ public class GolemBossController : MonoBehaviour
 
     private void StartPattern(Pattern next)
     {
+        hasStartedPattern = true;
         CancelWarnings();
         pattern = lastPattern = next;
         hasLastPattern = true;

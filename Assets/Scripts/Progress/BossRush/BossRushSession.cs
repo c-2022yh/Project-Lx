@@ -154,7 +154,6 @@ public sealed class BossRushSession : MonoBehaviour
                     spawn != null ? spawn.rotation : Quaternion.identity);
             Player.transform.SetParent(null);
             DontDestroyOnLoad(Player.gameObject);
-            if (Player.Respawn != null) Player.Respawn.enabled = false;
             if (Player.Health == null)
             {
                 Debug.LogError("[BossRush] Player has no health service.", Player);

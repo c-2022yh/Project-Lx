@@ -392,6 +392,7 @@ public class BossRoom : MonoBehaviour
             Debug.Log($"[BossRush] Boss intro finished. BossActive={boss.gameObject.activeInHierarchy}, GolemEnabled={golem != null && golem.isActiveAndEnabled}, FoxEnabled={fox != null && fox.isActiveAndEnabled}, DuelistEnabled={duelist != null && duelist.isActiveAndEnabled}, TimeScale={Time.timeScale}.", this);
             if (golem == null && fox == null && duelist == null)
                 Debug.LogError("[BossRush] BossRoom Boss reference has no supported boss controller. Assign the combat boss root's EnemyHealth.", boss);
+            if (golem != null) StartCoroutine(CheckRushPatternStart(golem));
         }
 
         if (moonPresentation)
@@ -426,6 +427,13 @@ public class BossRoom : MonoBehaviour
         while (fox != null && fox.IsPlayingDeath) yield return null;
         while (duelist != null && duelist.IsPlayingDeath) yield return null;
         yield return ClearRoutine();
+    }
+
+    private IEnumerator CheckRushPatternStart(GolemBossController controller)
+    {
+        yield return new WaitForSecondsRealtime(5f);
+        if (controller != null && state == State.Fighting && !controller.HasStartedPattern)
+            Debug.LogWarning($"[BossRush] Shinmok has not started a pattern: {controller.EncounterDiagnostic()}", controller);
     }
 
     // 2페이즈: 큰 충격파 + 바닥 물결 + 방이 붉게 + HP바 주황
