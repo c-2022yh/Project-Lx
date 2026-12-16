@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a118927ff083aa41b5c6f2d0559c90c, type: 3}
+  m_Name: GaramChaseLook
+  m_EditorClassIdentifier: Assembly-CSharp::GaramChaseLook
+  walkFrames:
+  - {fileID: 21300000, guid: 4d922e4badc3418189f66f6d81518b18, type: 3}
+  - {fileID: 21300000, guid: 80d7a64aab2e418787f484bd17c21b0d, type: 3}
+  - {fileID: 21300000, guid: aab1edf3f6934101aabb51a5d3c0e097, type: 3}
+  - {fileID: 21300000, guid: e47a10a7616746a0a38a98459872e281, type: 3}
+  - {fileID: 21300000, guid: dc910e9e82004a6db119666779eb82d4, type: 3}
+  strideLength: 0.45
+  strikeFrames:
+  - {fileID: 21300000, guid: a232feba1b064092bc86d4b3385c4162, type: 3}
+  - {fileID: 21300000, guid: e13d2e1c62b8422a9df5a07f93d8917a, type: 3}
+  - {fileID: 21300000, guid: ed98b14bd50f4befaaa9984f292c1a21, type: 3}
+  strikeFrameTime: 0.06
+  strikeTint: {r: 1, g: 0.55, b: 0.5, a: 1}
+  facesRight: 0

@@ -281,7 +281,11 @@ public class GaramChaseSection : MonoBehaviour
     }
 }
 
-/// <summary>그레이박스 가람: 검은 상자와 붉은 눈. 플레이어가 지나간 길을 따라온다.</summary>
+/// <summary>
+/// 추격 가람. 플레이어가 지나간 길을 따라온다.
+/// Resources/Story/GaramChaseLook 이 있으면 가람 그림(걷기, 잡을 때 공격)으로 보이고,
+/// 없으면 그레이박스(검은 상자와 붉은 눈)로 보인다.
+/// </summary>
 public class GaramGreybox : MonoBehaviour
 {
     private const float SampleInterval = 0.05f;
@@ -305,6 +309,12 @@ public class GaramGreybox : MonoBehaviour
     private Vector2 lastSample;
     private bool moving;
 
+    // 그림 모드 (look이 있을 때)
+    private GaramChaseLook look;
+    private float strideTravel;
+    private int walkIndex;
+    private float strikeElapsed = -1f;
+
     public bool Ready => moving && waitTimer <= 0f;
     public Vector2 Position => transform.position;
 
@@ -319,6 +329,17 @@ public class GaramGreybox : MonoBehaviour
 
     public static GaramGreybox Create(Vector2 pos, float z, int layer, int order)
     {
+        GaramChaseLook look = GaramChaseLook.Load();
+        if (look != null && look.IsValid)
+        {
+            GameObject a = new GameObject("Garam_Chaser");
+            a.transform.position = new Vector3(pos.x, pos.y, z);
+            GaramGreybox ga = a.AddComponent<GaramGreybox>();
+            ga.look = look;
+            ga.body = NewArt("Body", a.transform, look.walkFrames[0], layer, order);
+            return ga;
+        }
+
         GameObject go = new GameObject("Garam_Greybox");
         go.transform.position = new Vector3(pos.x, pos.y, z);
         GaramGreybox g = go.AddComponent<GaramGreybox>();
@@ -355,6 +376,23 @@ public class GaramGreybox : MonoBehaviour
         sampleTimer = 0f;
         waitTimer = delay;
         moving = true;
+
+        if (look != null)
+        {
+            // 플레이어 기준점에서 발밑까지 내려 그린다 (가람은 플레이어 기준점이 지나간 길을 따라온다).
+            body.transform.localPosition = new Vector3(0f, FeetOffset(t), 0f);
+            strikeElapsed = -1f;
+            strideTravel = 0f;
+            walkIndex = 0;
+            body.sprite = look.walkFrames[0];
+        }
+    }
+
+    private static float FeetOffset(Transform t)
+    {
+        foreach (Collider2D c in t.GetComponentsInChildren<Collider2D>())
+            if (c.enabled && !c.isTrigger) return c.bounds.min.y - t.position.y;
+        return 0f;
     }
 
     public void Hold() => moving = false;
@@ -365,8 +403,12 @@ public class GaramGreybox : MonoBehaviour
         trail.Clear();
     }
 
-    /// <summary>베는 순간: 붉게 번쩍이며 키가 커진다.</summary>
-    public void Strike() => strike = 1f;
+    /// <summary>베는 순간: 그림이면 공격 그림을 한 번 보여 주고, 상자면 붉게 번쩍이며 키가 커진다.</summary>
+    public void Strike()
+    {
+        strike = 1f;
+        if (look != null && look.strikeFrames != null && look.strikeFrames.Length > 0) strikeElapsed = 0f;
+    }
 
     /// <summary>그을음처럼 옆으로 퍼지며 사라진다.</summary>
     public void Vanish(float time)
@@ -440,13 +482,47 @@ public class GaramGreybox : MonoBehaviour
         if (step > 0f) pos = Vector2.MoveTowards(pos, goal, step);
 
         float dx = goal.x - pos.x;
-        if (Mathf.Abs(dx) > 0.05f) eyes.localScale = new Vector3(Mathf.Sign(dx), 1f, 1f);
+        if (Mathf.Abs(dx) > 0.05f)
+        {
+            if (eyes != null) eyes.localScale = new Vector3(Mathf.Sign(dx), 1f, 1f);
+            if (look != null) body.flipX = look.facesRight ? dx < 0f : dx > 0f;
+        }
+        if (look != null && strikeElapsed < 0f) StepWalk(Vector2.Distance(transform.position, pos));
         transform.position = new Vector3(pos.x, pos.y, transform.position.z);
+    }
+
+    // 움직인 거리만큼 걷기 그림을 넘긴다. 서 있으면 첫 장.
+    private void StepWalk(float travelled)
+    {
+        Sprite[] f = look.walkFrames;
+        if (travelled <= 0.0001f) return;
+        strideTravel += travelled;
+        while (strideTravel >= look.strideLength)
+        {
+            strideTravel -= look.strideLength;
+            walkIndex = (walkIndex + 1) % f.Length;
+        }
+        body.sprite = f[walkIndex];
     }
 
     private void ApplyLook()
     {
         if (body == null) return;
+        if (look != null)
+        {
+            // 공격 그림: 히트스탑(시간 멈춤) 중에도 흐르도록 실제 시간으로 넘기고 마지막 장에서 멈춘다.
+            if (strikeElapsed >= 0f)
+            {
+                Sprite[] s = look.strikeFrames;
+                strikeElapsed += Time.unscaledDeltaTime;
+                int i = Mathf.Min(s.Length - 1, (int)(strikeElapsed / look.strikeFrameTime));
+                if (s[i] != null) body.sprite = s[i];
+            }
+            Color tint = Color.Lerp(Color.white, look.strikeTint, strike);
+            tint.a *= alpha;
+            body.color = tint;
+            return;
+        }
         Color c = Color.Lerp(BodyColor, StrikeColor, strike);
         c.a *= alpha;
         body.color = c;
@@ -474,12 +550,7 @@ public class GaramGreybox : MonoBehaviour
             tex.Apply();
             white = Sprite.Create(tex, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 4f);
         }
-        if (unlit == null)
-        {
-            // 어두운 맵에서도 보이도록 빛을 안 받는 재질을 쓴다. 못 찾으면 기본 재질 그대로.
-            Shader s = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-            if (s != null) unlit = new Material(s);
-        }
+        EnsureUnlit();
 
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -492,5 +563,26 @@ public class GaramGreybox : MonoBehaviour
         sr.sortingLayerID = layer;
         sr.sortingOrder = order;
         return sr;
+    }
+
+    private static SpriteRenderer NewArt(string name, Transform parent, Sprite sprite, int layer, int order)
+    {
+        EnsureUnlit();
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        if (unlit != null) sr.sharedMaterial = unlit;
+        sr.sortingLayerID = layer;
+        sr.sortingOrder = order;
+        return sr;
+    }
+
+    private static void EnsureUnlit()
+    {
+        if (unlit != null) return;
+        // 어두운 맵에서도 보이도록 빛을 안 받는 재질을 쓴다. 못 찾으면 기본 재질 그대로.
+        Shader s = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        if (s != null) unlit = new Material(s);
     }
 }

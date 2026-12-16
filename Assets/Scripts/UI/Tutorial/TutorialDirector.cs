@@ -15,10 +15,9 @@ using UnityEditor;
 /// - 씬에도 프리팹에도 붙이지 않는다. 스스로 생겨 DontDestroyOnLoad로 산다.
 ///   RelicRuntimeBridge와 같은 방식이고, 남의 프리팹을 건드리지 않기 위해서다.
 ///
-/// 안내가 뜨는 경우:
-///   1) 플레이어가 있는 첫 씬: 이동 → 점프 → 지도 → (장착한 스킬이 있으면) 스킬
-///   2) 게임 알림: 제단 근처, 유물 상자 근처, 새 유물 획득, 기력 가득
-///   3) TutorialTrigger 영역에 들어갔을 때 (맵에 놓는 건 맵 담당)
+/// 지금은 상호작용 키 안내만 띄운다 (IsInteraction). 나머지 요청은 받아도 버린다.
+///   - 제단 근처, 유물 상자 근처
+///   - 상호작용 안내를 담은 TutorialTrigger 영역에 들어갔을 때
 ///
 /// 플레이어 쪽 코드는 고치지 않았다. 공개 이벤트와 PlayerInput 액션만 읽는다.
 /// </summary>
@@ -251,7 +250,7 @@ public class TutorialDirector : MonoBehaviour
 
     private void EnqueueNow(TutorialStep step)
     {
-        if (IsDisabledInEditor) return;
+        if (IsDisabledInEditor || !IsInteraction(step)) return;
         if (string.IsNullOrEmpty(step.Id) || HasSeen(step.Id)) return;
         if (current != null && current.Id == step.Id) return;
         queue.RemoveAll(q => q.Id == step.Id);
@@ -271,7 +270,7 @@ public class TutorialDirector : MonoBehaviour
 
     private void Enqueue(TutorialStep step)
     {
-        if (IsDisabledInEditor) return;
+        if (IsDisabledInEditor || !IsInteraction(step)) return;
         if (string.IsNullOrEmpty(step.Id) || HasSeen(step.Id)) return;
         if (current != null && current.Id == step.Id) return;
 
@@ -281,6 +280,16 @@ public class TutorialDirector : MonoBehaviour
         }
 
         queue.Add(step);
+    }
+
+    /// <summary>
+    /// 화면에는 상호작용 키(↑) 안내만 띄운다 (제단 · 상자 · 관찰). 이동·점프·공격·지도 안내는 안 띄운다.
+    /// 조작법 전체는 일시정지의 "조작법" 화면에서 본다.
+    /// </summary>
+    private static bool IsInteraction(TutorialStep step)
+    {
+        string[] actions = step.KeyActions ?? step.CompleteActions;
+        return actions != null && System.Array.IndexOf(actions, "Interact") >= 0;
     }
 
     private void Update()

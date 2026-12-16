@@ -131,6 +131,83 @@ public static class MapRoomExporter
             $"방 {rooms.Count}개를 뽑았어요.\n{OutputFolder}\n{AtlasPath}", "확인");
     }
 
+    /// <summary>지금 게임에서 쓰는 스토리 맵. 늘어나면 여기에 적는다.</summary>
+    private static readonly string[] StoryScenes =
+    {
+        "Assets/Scenes/Test/Test_F01_Story.unity",
+        "Assets/Scenes/Test/WorldTest/WT_New_02.unity",
+        "Assets/Scenes/Test/WorldTest/WT_03.unity",
+        "Assets/Scenes/Test/WorldTest/WT_04.unity",
+        "Assets/Scenes/Test/WorldTest/WT_05.unity",
+        "Assets/Scenes/Test/WorldTest/WT_06.unity",
+        "Assets/Scenes/Test/WorldTest/WT_New_09.unity",
+        "Assets/Scenes/Test/Test_Map10_Imugi.unity",
+    };
+
+    /// <summary>
+    /// 스토리 맵만 뽑아서 지도 에셋에 더한다 (Game 씬 방 그림은 그대로 둔다).
+    /// 열려 있는 씬은 지금 상태 그대로 읽고, 안 열린 씬은 미리보기로 열었다 닫는다. 씬을 저장하지 않는다.
+    /// </summary>
+    [MenuItem("Project Lx/UI/지도 방 그림 뽑기 (스토리 맵)")]
+    public static void ExportStory()
+    {
+        if (Application.isPlaying)
+        {
+            Debug.LogWarning("[MapRoomExporter] Play를 끄고 다시 눌러 주세요.");
+            return;
+        }
+
+        List<SceneRoom> rooms = new List<SceneRoom>();
+        foreach (string path in StoryScenes)
+        {
+            Scene scene = SceneManager.GetSceneByPath(path);
+            bool preview = !scene.isLoaded;
+            if (preview) scene = EditorSceneManager.OpenPreviewScene(path);
+            try
+            {
+                SceneRoom room = Capture(scene, Path.GetFileNameWithoutExtension(path));
+                if (room != null) rooms.Add(room);
+                else Debug.LogWarning("[MapRoomExporter] 타일맵을 못 찾음: " + path);
+            }
+            finally
+            {
+                if (preview) EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        Layout(rooms);
+        StackAbove(rooms, "WT_05", "WT_New_09", "Test_Map10_Imugi");
+        Save(rooms);
+        Debug.Log($"[MapRoomExporter] 스토리 맵 지도 {rooms.Count}개를 뽑았어요. {OutputFolder}");
+    }
+
+    /// <summary>
+    /// 포털 위치만 따라가면 뒤쪽 맵이 앞쪽 맵에 겹쳐서, names를 under 방 위에 왼쪽부터 한 줄로 놓는다.
+    /// </summary>
+    private static void StackAbove(List<SceneRoom> rooms, string under, params string[] names)
+    {
+        SceneRoom floor = rooms.Find(r => r.Name == under);
+        if (floor == null) return;
+
+        Vector2 next = floor.AtlasMin + new Vector2(20f, floor.WorldSize.y + 20f);
+        foreach (string name in names)
+        {
+            SceneRoom room = rooms.Find(r => r.Name == name);
+            if (room == null) continue;
+            room.AtlasMin = next;
+            next.x += room.WorldSize.x + DoorGap;
+        }
+    }
+
+    /// <summary>씬 안의 켜져 있는 부품. 미리보기 씬도 읽을 수 있게 루트부터 훑는다.</summary>
+    private static List<T> InScene<T>(Scene scene) where T : Component
+    {
+        List<T> found = new List<T>();
+        foreach (GameObject root in scene.GetRootGameObjects())
+            found.AddRange(root.GetComponentsInChildren<T>(false));
+        return found;
+    }
+
     // ── 씬 하나 → 방 하나 ─────────────────────
 
     private static SceneRoom Capture(Scene scene, string name)
@@ -138,8 +215,7 @@ public static class MapRoomExporter
         // 1. 막힌 칸
         HashSet<Vector2Int> solid = new HashSet<Vector2Int>();
         List<Tilemap> all = new List<Tilemap>();
-        foreach (Tilemap t in Object.FindObjectsByType<Tilemap>())
-            if (t.gameObject.scene == scene && t.gameObject.activeInHierarchy) all.Add(t);
+        all.AddRange(InScene<Tilemap>(scene));
 
         foreach (Tilemap t in all)
             if (IsSolid(t)) AddCells(t, solid);
@@ -164,9 +240,9 @@ public static class MapRoomExporter
 
         // 2. 시작점: 스폰·포털·제단·플레이어
         List<Vector2> seeds = new List<Vector2>();
-        foreach (MonoBehaviour mb in Object.FindObjectsByType<MonoBehaviour>())
+        foreach (MonoBehaviour mb in InScene<MonoBehaviour>(scene))
         {
-            if (mb == null || mb.gameObject.scene != scene) continue;
+            if (mb == null) continue;
             string type = mb.GetType().Name;
             Vector2 pos = mb.transform.position;
 
@@ -646,7 +722,22 @@ public static class MapRoomExporter
             AssetDatabase.CreateAsset(atlas, AtlasPath);
         }
 
-        atlas.SetRooms(entries);
+        // 이번에 안 뽑은 방은 남긴다. 새 덩어리 번호는 남긴 것과 겹치지 않게 뒤로 민다.
+        HashSet<string> fresh = new HashSet<string>();
+        foreach (MapRoomAtlas.Room e in entries) fresh.Add(e.sceneName);
+
+        List<MapRoomAtlas.Room> kept = new List<MapRoomAtlas.Room>();
+        int lastGroup = 0;
+        foreach (MapRoomAtlas.Room old in atlas.Rooms)
+        {
+            if (old == null || fresh.Contains(old.sceneName)) continue;
+            kept.Add(old);
+            lastGroup = Mathf.Max(lastGroup, old.group);
+        }
+        foreach (MapRoomAtlas.Room e in entries) e.group += lastGroup;
+        kept.AddRange(entries);
+
+        atlas.SetRooms(kept);
         EditorUtility.SetDirty(atlas);
         AssetDatabase.SaveAssets();
     }
