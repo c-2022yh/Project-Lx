@@ -20,8 +20,15 @@ public class OrbMeeting : MonoBehaviour, IInteractable
     public SpriteRenderer glow;
 
     [Header("주는 것")]
-    [Tooltip("보주를 얻은 뒤 받는 유물 (깃털구름 = 더블 점프)")]
+    [Tooltip("클래스 유물 고르기를 쓰지 않을 때만 주는 유물 (예전: 깃털구름 = 더블 점프)")]
     public RelicData relic;
+
+    [Header("클래스 유물 고르기 (12.16: 깃털구름 대신)")]
+    [Tooltip("보주가 건네는 자리에서 이 중 하나를 고른다. 비어 있으면 위 relic을 준다.")]
+    public RelicData[] classChoices = new RelicData[0];
+    [Tooltip("giftLines 중 몇 줄을 말한 뒤 고르기 창을 띄울지 (\"나가려면 이게 필요할거야\" 다음)")]
+    public int choiceAfterLine = 2;
+    public string choiceTitle = "클래스 유물 선택";
 
     [Header("대사")]
     public DialogueData.Line[] meetLines = new DialogueData.Line[0];
@@ -95,14 +102,25 @@ public class OrbMeeting : MonoBehaviour, IInteractable
         yield return StoryStage.WaitReal(0.4f);
 
         // 유물
-        yield return StoryStage.Talk(giftLines);
         PlayerRelicManager relics = p.GetComponent<PlayerRelicManager>();
-        if (relic != null && relics != null && !relics.HasRelic(relic) && relics.AcquireRelic(relic))
+        if (HasClassChoices())
         {
-            relics.EquipRelic(relic);
-            yield return null;
-            yield return null;
-            while (AcquirePopup.IsOpen) yield return null;   // 획득 알림창 닫을 때까지
+            // 보주가 건네는 대사까지 말하고 → 클래스 유물 3종 중 하나 고르기 → 남은 대사
+            int split = Mathf.Clamp(choiceAfterLine, 0, giftLines.Length);
+            yield return StoryStage.Talk(Slice(giftLines, 0, split));
+            yield return ChooseClass(p, relics);
+            yield return StoryStage.Talk(Slice(giftLines, split, giftLines.Length - split));
+        }
+        else
+        {
+            yield return StoryStage.Talk(giftLines);
+            if (relic != null && relics != null && !relics.HasRelic(relic) && relics.AcquireRelic(relic))
+            {
+                relics.EquipRelic(relic);
+                yield return null;
+                yield return null;
+                while (AcquirePopup.IsOpen) yield return null;   // 획득 알림창 닫을 때까지
+            }
         }
 
         stage.Bars(false);
@@ -111,6 +129,53 @@ public class OrbMeeting : MonoBehaviour, IInteractable
         RunState.Current?.SetFlag(Flag);
         Finish();
         // 더블 점프 안내는 기둥 구간의 안내 영역(TutorialTrigger: DoubleJump)이 필요한 순간에 띄운다
+    }
+
+    private bool HasClassChoices()
+    {
+        if (classChoices == null) return false;
+        foreach (RelicData r in classChoices) if (r != null && r.IsClassRelic) return true;
+        return false;
+    }
+
+    // 보스러시의 고르기 창(BossRushRewardPanel)을 그대로 쓴다. 고르면 스토리 유물 목록에 넣고 바로 낀다.
+    // 이미 클래스 유물을 끼고 있으면(이어하기 등) 창을 띄우지 않는다.
+    private IEnumerator ChooseClass(PlayerActor p, PlayerRelicManager relics)
+    {
+        if (relics == null) yield break;
+        foreach (RelicData e in relics.EquippedRelics) if (e != null && e.IsClassRelic) yield break;
+
+        var pool = new System.Collections.Generic.List<RelicData>();
+        foreach (RelicData r in classChoices)
+            if (r != null && r.IsClassRelic && !pool.Contains(r)) pool.Add(r);
+
+        bool chosen = false;
+        bool shown = BossRushRewardPanel.Show(pool, p, choiceTitle, r =>
+        {
+            if (!relics.HasRelic(r)) relics.AcquireRelic(r);
+            if (!relics.EquipRelic(r)) return false;
+            chosen = true;
+            return true;
+        });
+        if (!shown)
+        {
+            Debug.LogWarning("[OrbMeeting] 클래스 유물 고르기 창을 열지 못했어요.", this);
+            yield break;
+        }
+        while (BossRushRewardPanel.IsOpen) yield return null;
+        yield return null;
+        while (AcquirePopup.IsOpen) yield return null;
+        if (chosen) RunState.Current?.SetFlag(ClassChosenFlag);
+    }
+
+    public const string ClassChosenFlag = "story.classChosen";
+
+    private static DialogueData.Line[] Slice(DialogueData.Line[] src, int start, int count)
+    {
+        if (src == null || count <= 0) return new DialogueData.Line[0];
+        var dst = new DialogueData.Line[count];
+        System.Array.Copy(src, start, dst, 0, count);
+        return dst;
     }
 
     // 위치·크기·밝기를 같이 옮긴다 (보주 + 빛)
