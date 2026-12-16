@@ -236,7 +236,7 @@ public static class Map03FeastBuilder
         // 광장: 선전 벽화(관찰) + 제단 1 + 광장 위 등불 줄 (꾸밈)
         var mural = Sprite(gim, "광장 선전 벽화 (관찰)", Obj + "Obj_Feast_PropagandaMural_A.png", new Vector2(128f, -206f), 4.2f, "Default", 3);
         Clue(mural, "wt03.mural", "광장 선전 벽화", "붉은 옷의 여우 아씨에게 고을 사람들이 절하는 그림",
-             "\"아씨께서 그을음을 거두어 주시니, 잔치는 끝나지 않으리.\"", "어디선가 본 그림이다. (임시 글: 민서가 바꿀 것)", new Vector2(6f, 5f));
+             "\"아씨께서 그을음을 거두어 주시니, 잔치는 끝나지 않으리.\"", "어디선가 본 그림이다.", new Vector2(6f, 5f));
         var shrine = Prefab(gim, "Assets/Prefabs/Field_Object/Shrine.prefab", new Vector2(142f, -206f + 2.4f));
         if (shrine != null) shrine.name = "제단 1 (세이브 · 정화)";
         Rope(deco, "등불 줄 · 광장", 133f, 157f, -206f, 4.4f, Obj + "Obj_Feast_LanternString_A.png", 1);
@@ -272,7 +272,7 @@ public static class Map03FeastBuilder
         if (soot != null) { soot.name = "그을음 막힌 길 (불로 태우기)"; soot.transform.localScale = new Vector3(0.3f, 1.2f, 1f); }
         var scroll = Sprite(gim, "언데드 신랑 혼례 그림 (관찰)", Obj + "Obj_Feast_WeddingScroll_A.png", new Vector2(236.5f, -200f), 3.2f, "Default", 3);
         Clue(scroll, "wt03.wedding", "혼례 그림", "창백한 신랑과 붉은 신부의 혼례",
-             "", "신랑의 얼굴만 유난히 희다. (임시 글: 민서가 바꿀 것)", new Vector2(4f, 4f));
+             "", "신랑의 얼굴만 유난히 희다.", new Vector2(4f, 4f));
         Sprite(deco, "처마 등불 · 지붕 B", Obj + "Obj_Feast_Lantern_A.png", new Vector2(246f, -187f), 3.2f, "Default", 2);
 
         // 행랑채(민서 구간): 문 + 여우 그림자 등불 + 숨은 판자 + 변장 여우

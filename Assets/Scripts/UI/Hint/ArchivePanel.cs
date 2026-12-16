@@ -193,6 +193,10 @@ public class ArchivePanel : MonoBehaviour
     private void Open(Entry e, Texture pic, Rect uv, Action closed)
     {
         onClosed = closed;
+        e.title = StoryText.Clean(e.title);
+        e.summary = StoryText.Clean(e.summary);
+        e.quote = StoryText.Clean(e.quote);
+        e.body = StoryText.Clean(e.body);
         title.text = e.title;
         summary.text = e.summary;
         summary.gameObject.SetActive(!string.IsNullOrEmpty(e.summary));

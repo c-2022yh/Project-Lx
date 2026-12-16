@@ -76,6 +76,14 @@ public class RelicRuntimeBridge : MonoBehaviour
     {
         yield return null;
 
+        // 보스러시의 유물은 세션과 유지되는 플레이어가 관리한다.
+        // 스토리 진행도를 복원하면 이전 유물이 재지급되고 획득 알림도 발생한다.
+        if (BossRushSession.Instance != null || BossRushRoute.IsActive)
+        {
+            Detach();
+            yield break;
+        }
+
         PlayerRelicManager found = FindAnyObjectByType<PlayerRelicManager>();
 
         if (found == null)
@@ -162,6 +170,7 @@ public class RelicRuntimeBridge : MonoBehaviour
     private void SyncToRunState()
     {
         if (isRestoring || manager == null) return;
+        if (BossRushSession.Instance != null || BossRushRoute.IsActive) return;
 
         // 씬을 나갈 때 PlayerRelicManager.OnDestroy()가 UnequipAllRelics()를 부르면서
         // "장착 0개" 알림을 쏜다. 그걸 그대로 기록하면 진행도가 비워져,

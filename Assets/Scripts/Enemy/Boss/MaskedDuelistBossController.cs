@@ -88,6 +88,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     private CapsuleCollider2D capsule;
     private SeorinAuraFx aura;
     private IPlayerHealth player;
+    private Collider2D playerCollider;
     private Coroutine action;
     private GolemBossArea area;
     private BossFxSprite counterRing;
@@ -101,6 +102,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     private bool engaged;
     private bool phaseTwo;
     private bool staggerPending;
+    private bool pursueAcrossArena;
     private int facing = 1;
     private string visualState;
     private float nextSearch;
@@ -137,13 +139,22 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         health.DeathPresentationRequested -= HandleDeath;
         CancelAction();
         engaged = false;
+        pursueAcrossArena = false;
         IsPlayingDeath = false;
         player = null;
+        playerCollider = null;
         nextSearch = 0f;
         visualState = null;
     }
 
     public void BeginEncounter(Bounds combatBounds) => Begin(combatBounds);
+
+    public void BeginEncounter(Bounds combatBounds, IPlayerHealth target, bool pursueAcrossArena = false)
+    {
+        this.pursueAcrossArena = pursueAcrossArena;
+        SetPlayer(target);
+        Begin(combatBounds);
+    }
 
     private void Begin(Bounds? combatBounds)
     {
@@ -172,7 +183,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
 
         if (!HasPlayer && Time.time >= nextSearch)
         {
-            player = PlayerServices.Find<IPlayerHealth>();
+            SetPlayer(PlayerServices.Find<IPlayerHealth>());
             nextSearch = Time.time + 0.4f;
         }
 
@@ -197,6 +208,15 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
 
         Vector2 delta = TargetCenter - (Vector2)capsule.bounds.center;
         Face(delta.x);
+        // 넓은 스토리 아레나에서는 제자리 이동 점프보다 사거리 진입을 우선한다.
+        float attackRange = Mathf.Max(meleeRange, dashRange);
+        if (swordWavePrefab != null) attackRange = Mathf.Max(attackRange, castRange);
+        if (pursueAcrossArena && Mathf.Abs(delta.x) > attackRange)
+        {
+            if (!ChasePlayer(delta.x) && Time.time >= nextJumpAt)
+                TryStartMovementJump(delta.x);
+            return;
+        }
         if (Time.time >= nextJumpAt && TryStartMovementJump(delta.x)) return;
 
         Pattern pattern = SelectPattern(delta);
@@ -213,36 +233,59 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         }
         else if (Mathf.Abs(delta.x) > meleeRange * 0.8f)
         {
-            float requested = Mathf.Min(moveSpeed * Time.fixedDeltaTime, Mathf.Abs(delta.x) - meleeRange * 0.8f);
-            float travel = ClearTravel(requested);
-            if (travel > 0.001f)
-            {
-                Play("Run");
-                body.MovePosition(body.position + Vector2.right * (facing * travel));
-            }
-            else Play("Idle");
+            ChasePlayer(delta.x);
         }
         else Play("Idle");
     }
 
     private bool HasPlayer => PlayerServices.IsAlive(player) && player.isActiveAndEnabled && !player.IsDead;
 
-    private Vector2 TargetCenter
+    private bool ChasePlayer(float deltaX)
     {
-        get
+        Face(deltaX);
+        float requested = Mathf.Min(moveSpeed * Time.fixedDeltaTime,
+            Mathf.Max(0f, Mathf.Abs(deltaX) - meleeRange * 0.8f));
+        float travel = ClearTravel(requested);
+        if (travel <= 0.001f)
         {
-            Collider2D shape = player.GetComponent<Collider2D>();
-            return shape != null ? (Vector2)shape.bounds.center : (Vector2)player.transform.position;
+            Play("Idle");
+            return false;
         }
+        Play("Run");
+        body.MovePosition(body.position + Vector2.right * (facing * travel));
+        return true;
+    }
+
+    private void SetPlayer(IPlayerHealth target)
+    {
+        player = target;
+        playerCollider = null;
+        if (!PlayerServices.IsAlive(player)) return;
+        playerCollider = player.GetComponent<CapsuleCollider2D>();
+        if (playerCollider == null) playerCollider = player.GetComponent<Collider2D>();
+    }
+
+    private Bounds TargetBounds => playerCollider != null && playerCollider.enabled
+        && playerCollider.gameObject.activeInHierarchy
+        ? playerCollider.bounds : new Bounds(player.transform.position, Vector3.zero);
+
+    private Vector2 TargetCenter => TargetBounds.center;
+
+    private bool CanHitPlayerAtHeight(float height)
+    {
+        Bounds target = TargetBounds;
+        float centerY = capsule.bounds.center.y;
+        float halfHeight = height * 0.5f;
+        return target.max.y >= centerY - halfHeight && target.min.y <= centerY + halfHeight;
     }
 
     private Pattern SelectPattern(Vector2 delta)
     {
-        if (Mathf.Abs(delta.y) > attackHeight) return Pattern.None;
+        if (!CanHitPlayerAtHeight(attackHeight)) return Pattern.None;
 
         float range = Mathf.Abs(delta.x);
         bool cast = swordWavePrefab != null && range > meleeRange && range <= castRange &&
-            Mathf.Abs(delta.y) <= castHeight * 0.5f;
+            CanHitPlayerAtHeight(castHeight);
         bool dash = range > meleeRange && range <= dashRange && ClearTravel(dashRange) >= range - 0.15f;
         bool combo = range <= meleeRange;
         if (phaseTwo && combo && Ready(Pattern.Counter)) return Pattern.Counter;
@@ -416,7 +459,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
                 Mathf.Abs(body.position.y - landing.y) > 0.08f) yield break;
 
             Vector2 delta = TargetCenter - (Vector2)capsule.bounds.center;
-            if (Mathf.Abs(delta.x) > meleeRange || Mathf.Abs(delta.y) > attackHeight ||
+            if (Mathf.Abs(delta.x) > meleeRange || !CanHitPlayerAtHeight(attackHeight) ||
                 delta.x * facing >= 0f) yield break;
 
             Face(delta.x);
@@ -432,7 +475,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         Vector2 center = shape.center;
         Vector2 target = TargetCenter;
         float forward = (target.x - center.x) * facing;
-        if (forward <= 0f || forward > meleeRange || Mathf.Abs(target.y - center.y) > attackHeight)
+        if (forward <= 0f || forward > meleeRange || !CanHitPlayerAtHeight(attackHeight))
             return false;
 
         return TryGetJumpLanding(target.x + facing * meleeRange * 0.65f, out landing);
@@ -596,27 +639,40 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         if (spriteRenderer != null) spriteRenderer.flipX = facing < 0;
     }
 
-    private float ClearTravel(float travel)
+    private float ClearTravel(float travel) => ClearTravel(travel, facing);
+
+    private float ClearTravel(float travel, int direction)
     {
         Bounds bounds = capsule.bounds;
         if (arena is Bounds room)
         {
-            float roomTravel = facing > 0 ? room.max.x - bounds.max.x : bounds.min.x - room.min.x;
+            float roomTravel = direction > 0 ? room.max.x - bounds.max.x : bounds.min.x - room.min.x;
             travel = Mathf.Min(travel, roomTravel);
         }
         if (travel <= 0f) return 0f;
 
         ContactFilter2D filter = new() { useTriggers = false };
         filter.SetLayerMask(solidLayers);
-        int count = capsule.Cast(Vector2.right * facing, filter, blockingHits, travel + 0.02f);
+        int count = capsule.Cast(Vector2.right * direction, filter, blockingHits, travel + 0.02f);
         for (int i = 0; i < count; i++)
         {
-            if (Vector2.Dot(blockingHits[i].normal, Vector2.right * facing) < -0.1f)
+            if (Vector2.Dot(blockingHits[i].normal, Vector2.right * direction) < -0.1f)
                 travel = Mathf.Min(travel, blockingHits[i].distance - 0.02f);
         }
 
         return Mathf.Max(0f, travel);
     }
+
+#if UNITY_EDITOR
+    public string EncounterDiagnostic()
+    {
+        if (capsule == null) return "Not initialized (Edit Mode)";
+        return $"Engaged={engaged}, HasPlayer={HasPlayer}, Target={(HasPlayer ? TargetCenter.ToString() : "none")}, "
+            + $"Boss={capsule.bounds.center}, Facing={facing}, Action={action != null}, "
+            + $"ArenaPursuit={pursueAcrossArena}, Arena={arena}, "
+            + $"LeftTravel={ClearTravel(1f, -1)}, RightTravel={ClearTravel(1f, 1)}";
+    }
+#endif
 
     private void MoveInstantly(float range) => body.position += Vector2.right * (facing * ClearTravel(range));
 

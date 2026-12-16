@@ -226,13 +226,13 @@ public class DialogueBox : MonoBehaviour
     private void ShowLine()
     {
         DialogueData.Line line = current.Data.lines[lineIndex] ?? new DialogueData.Line();
-        string text = line.text ?? "";
+        string text = StoryText.Clean(line.text);
         lineStartedAt = Time.unscaledTime;
         lineDone = false;
 
         if (current.Data.style == DialogueData.Style.Narration)
         {
-            if (lineIndex > 0) narrationPrev.text = current.Data.lines[lineIndex - 1]?.text ?? "";
+            if (lineIndex > 0) narrationPrev.text = StoryText.Clean(current.Data.lines[lineIndex - 1]?.text);
             narrationText.text = text;
             narrationText.alpha = 0f;
             return;

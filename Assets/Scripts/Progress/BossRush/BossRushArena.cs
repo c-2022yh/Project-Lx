@@ -30,6 +30,16 @@ public sealed class BossRushArena : MonoBehaviour
         SetPreparationLocked(true);
         if (exitGate != null) exitGate.SetActive(true);
     }
+
+    private void Start()
+    {
+        // 스토리에 복사한 보스방은 클래스 선택용 준비 문으로 막지 않는다.
+        if (BossRushSession.Instance == null && room != null)
+        {
+            SetPreparationLocked(false);
+            if (room.IsCleared && exitGate != null) exitGate.SetActive(false);
+        }
+    }
     private void OnTriggerEnter2D(Collider2D other) => TryStart(other);
     private void OnTriggerStay2D(Collider2D other) => TryStart(other);
 

@@ -35,6 +35,6 @@ public class AreaTitleZone : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(0.4f);
         while (DialogueBox.IsBusy || ArchivePanel.IsOpen || SceneFader.IsCovering) yield return null;
-        yield return IntroCutscene.AreaTitle(this, title, subtitle);
+        yield return IntroCutscene.AreaTitle(this, StoryText.Clean(title), StoryText.Clean(subtitle));
     }
 }

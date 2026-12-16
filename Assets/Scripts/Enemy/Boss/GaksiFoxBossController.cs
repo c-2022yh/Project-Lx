@@ -174,6 +174,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private float nextPlayerSearch;
 
     public bool IsPlayingDeath { get; private set; }
+    public Vector2 StandaloneArenaSize => standaloneArenaSize;
 
     private bool HasPlayer => PlayerServices.IsAlive(player) && player.isActiveAndEnabled && !player.IsDead;
 
@@ -224,7 +225,8 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         Play(Idle);
         aura.Play();
 
-        if (autoBegin)
+        GaksiFoxStoryDetection detection = GetComponent<GaksiFoxStoryDetection>();
+        if (autoBegin && (detection == null || !detection.ControlsEncounter))
             BeginEncounter(new Bounds(transform.position,
                 new Vector3(standaloneArenaSize.x, standaloneArenaSize.y, 0f)));
     }
@@ -253,6 +255,25 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         nextFanIsChop = false;
         lastTeleportWasBehind = false;
         retreatAttackPending = false;
+    }
+
+    public void BeginEncounter(Bounds combatBounds, IPlayerHealth target)
+    {
+        BeginEncounter(combatBounds);
+        if (engaged) player = target;
+    }
+
+    public void StopEncounter()
+    {
+        if (!isActiveAndEnabled || health == null || health.IsDead) return;
+        engaged = false;
+        CancelAction();
+        player = null;
+        nextPlayerSearch = 0f;
+        spriteRenderer.enabled = true;
+        aura.Play();
+        Play(Idle);
+        body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
     }
 
     private void LateUpdate()

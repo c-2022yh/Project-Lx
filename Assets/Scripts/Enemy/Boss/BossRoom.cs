@@ -52,12 +52,16 @@ public class BossRoom : MonoBehaviour
     [SerializeField, Min(0f)] private float unlockDelay = 1.4f;
 
     [Header("Story")]
+    [Tooltip("스토리에서 처치 시 남길 진행 기록. 다른 보스방과 겹치지 않게 지정한다. 예: boss.shinmok")]
+    [SerializeField] private string clearFlag = "";
     [Tooltip("보스를 잡은 뒤 뜨는 대화. 비우면 Resources/StoryDialogues의 Boss Clear를 쓴다. 다 읽어야 문이 열린다.\n대사에 {보스}라고 쓰면 보스 이름이 된다.")]
     [SerializeField] private DialogueData clearDialogue;
+    [Tooltip("Clear Dialogue가 비었을 때 스토리 기본 처치 대사를 재생한다. 대사 없이 엔딩으로 이어지는 최종전은 끈다. 보스러시에는 적용하지 않는다.")]
+    [SerializeField] private bool useDefaultClearDialogue = true;
     [Tooltip("대화 전에 \"격파\" 카드를 띄운다.")]
     [SerializeField] private bool showDefeatCard = true;
     [Tooltip("다 끝나면 엔딩 화면(플레이해 주셔서 감사합니다)을 띄우고 타이틀로 돌아간다.")]
-    [SerializeField] private bool showEnding = true;
+    [SerializeField] private bool showEnding = false;
 
     [Header("Audio")]
     [SerializeField] private SoundCue introSound = new SoundCue();
@@ -123,8 +127,11 @@ public class BossRoom : MonoBehaviour
     private BossRushArena rushArena;
     private BossOrbReveal clearOrb;
     private string lastRushBlock;
+    private StoryStage endingStage;
 
     public bool IsCleared => state == State.Cleared;
+    private bool IsRushFight => rushArena != null && rushArena.isActiveAndEnabled
+        && BossRushSession.Instance != null;
 
     private void Reset()
     {
@@ -150,18 +157,21 @@ public class BossRoom : MonoBehaviour
             if (controller != null) ConfigureCombatArena(controller);
         }
 
-        if (rushArena == null && FieldObjectState.IsDone(this))
-        {
-            state = State.Cleared;
-            if (boss != null) boss.gameObject.SetActive(false);
-            return;
-        }
-
         if (hideBossUntilIntro && boss != null) boss.gameObject.SetActive(false);
     }
 
     private void Start()
     {
+        // 모든 Awake가 끝난 뒤 세션을 확인한다. 컴포넌트 초기화 순서에 의존하지 않는다.
+        if (!IsRushFight && rushArena != null) rushArena.SetPreparationLocked(false);
+        if (!IsRushFight && (FieldObjectState.IsDone(this)
+            || (!string.IsNullOrEmpty(clearFlag) && RunState.Current.HasFlag(clearFlag))))
+        {
+            state = State.Cleared;
+            if (boss != null) boss.gameObject.SetActive(false);
+            rushArena?.CompleteRoomFight();
+            return;
+        }
         if (ambience) ambienceFx = BossAmbience.Create(RoomBounds());
     }
 
@@ -265,6 +275,7 @@ public class BossRoom : MonoBehaviour
 
     private void OnDisable()
     {
+        if (endingStage != null) endingStage.Unlock();
         UnwatchPlayer();
         UnhookBoss();
     }
@@ -279,7 +290,7 @@ public class BossRoom : MonoBehaviour
         global::ProjectLx.PlayerRuntime.IPlayerHealth health = player.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
         if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health) || health.IsDead) return;
 
-        if (rushArena != null && !rushArena.TryBeginRoomFight(player))
+        if (IsRushFight && !rushArena.TryBeginRoomFight(player))
         {
             BossRushSession session = BossRushSession.Instance;
             string reason = session == null ? "No session"
@@ -298,7 +309,7 @@ public class BossRoom : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D other)
     {
-        if (rushArena != null) OnTriggerEnter2D(other);
+        OnTriggerEnter2D(other);
     }
 
     // ───────────── 흐름 ─────────────
@@ -306,7 +317,7 @@ public class BossRoom : MonoBehaviour
     private IEnumerator FightRoutine()
     {
         state = State.Intro;
-        if (rushArena != null)
+        if (IsRushFight)
             Debug.Log($"[BossRush] Boss intro started. Boss={boss.name}, IntroDelay={introDelay}, CardSeconds={cardSeconds}.", this);
 
         StartCoroutine(MoveDoors(true));
@@ -386,8 +397,10 @@ public class BossRoom : MonoBehaviour
         GaksiFoxBossController fox = boss.GetComponent<GaksiFoxBossController>();
         if (fox != null) fox.BeginEncounter(CombatBounds());
         MaskedDuelistBossController duelist = boss.GetComponent<MaskedDuelistBossController>();
-        if (duelist != null) duelist.BeginEncounter(CombatBounds());
-        if (rushArena != null)
+        if (duelist != null)
+            duelist.BeginEncounter(IsRushFight ? CombatBounds() : RoomBounds(), playerHealth,
+                pursueAcrossArena: !IsRushFight);
+        if (IsRushFight)
         {
             Debug.Log($"[BossRush] Boss intro finished. BossActive={boss.gameObject.activeInHierarchy}, GolemEnabled={golem != null && golem.isActiveAndEnabled}, FoxEnabled={fox != null && fox.isActiveAndEnabled}, DuelistEnabled={duelist != null && duelist.isActiveAndEnabled}, TimeScale={Time.timeScale}.", this);
             if (golem == null && fox == null && duelist == null)
@@ -469,7 +482,11 @@ public class BossRoom : MonoBehaviour
         Transform player = global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) ? playerHealth.transform : null;
         UnwatchPlayer();
         UnhookBoss();
-        if (rushArena == null) FieldObjectState.MarkDone(this);
+        if (!IsRushFight)
+        {
+            FieldObjectState.MarkDone(this);
+            if (!string.IsNullOrEmpty(clearFlag)) RunState.Current.SetFlag(clearFlag);
+        }
         GameAudio.Play(clearSound, transform.position);
 
         // 보스가 사라지기 전에 자리를 기억해 둔다
@@ -526,24 +543,33 @@ public class BossRoom : MonoBehaviour
 
         if (moonPresentation) BossScreenFx.Letterbox(false, 0.5f);
 
-        // 쓰러진 보스의 마지막 말
-        DialogueData dialogue = rushArena != null ? clearDialogue
-            : clearDialogue != null ? clearDialogue : StoryDialogues.BossClear;
-        if (dialogue != null)
+        // 세션이 없는 씬 직접 실행에서도 엔딩 앞에는 처치 대사를 재생하지 않는다.
+        BossRushSession rushSession = IsRushFight ? BossRushSession.Instance : null;
+        bool rushFinale = rushSession != null
+            && rushSession.Progress.StageIndex + 1 == rushSession.Progress.StageCount;
+        bool leadsToEnding = IsRushFight ? rushFinale : showEnding;
+        if (!leadsToEnding)
         {
-            DialogueBox.Play(dialogue.With("{보스}", shownName));
-            while (DialogueBox.IsBusy) yield return null;
+            DialogueData dialogue = clearDialogue;
+            if (dialogue == null && !IsRushFight && useDefaultClearDialogue)
+                dialogue = StoryDialogues.BossClear;
+            if (dialogue != null)
+            {
+                DialogueBox.Play(dialogue.With("{보스}", shownName));
+                while (DialogueBox.IsBusy) yield return null;
+            }
         }
 
         if (useRoomCamera) SetRoomCamera(false);
         yield return MoveDoors(false);
 
-        if (rushArena != null)
+        if (IsRushFight)
         {
             routine = null;
             rushArena.CompleteRoomFight();
             yield break;
         }
+        rushArena?.CompleteRoomFight();
 
         // 보스 처치는 바로 저장한다(제단 위치는 그대로).
         GameSession.SaveProgressNow();
@@ -551,6 +577,16 @@ public class BossRoom : MonoBehaviour
         // 11.01: 엔딩 (감사 문구 → 타이틀)
         if (showEnding)
         {
+            global::ProjectLx.PlayerRuntime.PlayerActor actor = player != null
+                ? player.GetComponent<global::ProjectLx.PlayerRuntime.PlayerActor>() : null;
+            if (actor != null)
+            {
+                if (actor.Attack != null) actor.Attack.CancelCurrentAttack();
+                if (actor.Skill != null) actor.Skill.CancelCurrentSkill();
+                if (actor.Awakening != null) actor.Awakening.EndAwakening();
+                endingStage = StoryStage.On(gameObject);
+                endingStage.Lock(actor);
+            }
             yield return new WaitForSecondsRealtime(1.2f);
             BossEnding.Play();
         }
@@ -716,7 +752,7 @@ public class BossRoom : MonoBehaviour
     // 보스전 중 플레이어 사망 → 부활을 기다렸다가 방을 처음 상태로
     private void HandlePlayerDied()
     {
-        if (rushArena != null) return;
+        if (IsRushFight) return;
         if (state != State.Intro && state != State.Fighting) return;
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(ResetAfterRespawn());
@@ -743,6 +779,8 @@ public class BossRoom : MonoBehaviour
         UnhookBoss();
         ClearPresentation();
 
+        // 부활을 기다리는 동안 공격·소환체·분열 조각을 정리한다.
+        if (boss != null) boss.gameObject.SetActive(false);
         while (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(playerHealth) && playerHealth.IsDead) yield return null;
 
         ResetRoom();
