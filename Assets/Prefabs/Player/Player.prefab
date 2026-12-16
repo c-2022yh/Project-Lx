@@ -320,10 +320,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRelicManager
   player: {fileID: 4329258634847844620}
-  startingOwnedRelics:
-  - {fileID: 11400000, guid: e3465e37588deb6428e40887092988b7, type: 2}
-  - {fileID: 11400000, guid: 1a542b8064a8cc14fb2ea1ab16adbc52, type: 2}
-  - {fileID: 11400000, guid: f62d0047d9059a34693486f94a9169e5, type: 2}
+  startingOwnedRelics: []
   startingRelics: []
 --- !u!114 &327711697826805450
 MonoBehaviour:
