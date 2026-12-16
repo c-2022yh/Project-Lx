@@ -63,7 +63,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 30000
+  maxHp: 33000
   healthBar: {fileID: 0}
   damagePopupPrefab: {fileID: 4418119550550923920, guid: f9203d53f7bdee24b9be1417d4647687, type: 3}
   damagePopupOffset: {x: 0, y: 2, z: 0}
@@ -91,7 +91,7 @@ MonoBehaviour:
     fallbackSound: 5
   deathSound:
     channel: 0
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 9c0c9d20f1817ac46809570c38444a03, type: 3}
     clips:
     - {fileID: 0}
     volume: 1
@@ -117,7 +117,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   offense:
-    physicalAttack: 20
+    physicalAttack: 12
     magicalAttack: 1
     physicalPenetration: 0
     magicalPenetration: 0
@@ -217,7 +217,7 @@ MonoBehaviour:
   solidLayers:
     serializedVersion: 2
     m_Bits: 65600
-  moveSpeed: 6
+  moveSpeed: 7
   attackHeight: 1
   phaseTwoHealth: 0.5
   parryStagger: 0.8
@@ -227,12 +227,9 @@ MonoBehaviour:
   jumpDuration: 0.7
   doubleJumpHeight: 4
   doubleJumpDuration: 0.7
-  meleeRange: 4
+  meleeRange: 3.6
   dashRange: 8
   dashCooldown: 4.5
-  counterCooldown: 7
-  counterWarningTime: 0.5
-  counterDamageMultiplier: 0.5
   castRange: 8
   castHeight: 0.6
   castSpeed: 10
@@ -261,9 +258,18 @@ MonoBehaviour:
     canCritical: 0
     bonusPenetration: 0
     bonusDamageAmplification: 0
+  counterCooldown: 7
+  counterWarningTime: 0.5
+  counterActiveTime: 1
+  counterDamageMultiplier: 0.5
+  counterWarningRingScale: 1.2
+  counterActiveRingScale: 1.5
+  counterRingOffset: {x: 0, y: 0}
+  counterWarningRingColor: {r: 0.32, g: 1, b: 0.43, a: 1}
+  counterActiveRingColor: {r: 1, g: 0.86, b: 0.18, a: 1}
   attack1Effect: {fileID: 3545481630792328146, guid: 94f295d40691486438e6c60e511b79e0, type: 3}
   attack2Effect: {fileID: 2066522367392586507, guid: 692a85f7206e9714c93b470598cbc6a6, type: 3}
-  dashEffect: {fileID: 3743958713700768615, guid: c07b48b514f0d634fb9a658339d4f662, type: 3}
+  dashEffect: {fileID: 710340001, guid: d8975f1f73208124195882e1b43c8354, type: 3}
   swordSwingSound:
     channel: 0
     clip: {fileID: 8300000, guid: 60616b353908efb4d9b18dea9e4a2582, type: 3}
@@ -342,6 +348,21 @@ MonoBehaviour:
   parryStaggerSound:
     channel: 0
     clip: {fileID: 8300000, guid: 7a76d854aaa590f479e123252cd1a1a5, type: 3}
+    clips:
+    - {fileID: 0}
+    volume: 1
+    minimumInterval: 0.05
+    pitchRange: {x: 1, y: 1}
+    maxSimultaneous: 4
+    limitScope: 0
+    spatialBlend: 0
+    minDistance: 1
+    maxDistance: 15
+    useFallback: 0
+    fallbackSound: 5
+  counterSuccessSound:
+    channel: 0
+    clip: {fileID: 8300000, guid: a85b276f97544564faa8b451845cb61a, type: 3}
     clips:
     - {fileID: 0}
     volume: 1

@@ -10,7 +10,6 @@ using UnityEngine.Events;
 public sealed class MaskedDuelistBossController : MonoBehaviour
 {
     private enum Pattern { None, Combo, PiercingDash, Cast, DoubleJumpCombo, Counter }
-    private const float CounterStanceDuration = 5f / 12f;
 
     [Header("Presentation")]
     [SerializeField] private Animator animator;
@@ -39,9 +38,6 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float meleeRange = 1.7f;
     [SerializeField, Min(0.1f)] private float dashRange = 5f;
     [SerializeField, Min(0f)] private float dashCooldown = 4.5f;
-    [SerializeField, Min(0f)] private float counterCooldown = 7f;
-    [SerializeField, Min(0.1f)] private float counterWarningTime = 0.35f;
-    [SerializeField, Min(0f)] private float counterDamageMultiplier = 0.75f;
     [SerializeField, Min(0.1f)] private float castRange = 8f;
     [SerializeField, Min(0.1f)] private float castHeight = 0.6f;
     [SerializeField, Min(0.1f)] private float castSpeed = 10f;
@@ -59,6 +55,17 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         damageType = DamageType.Magical, damageMultiplier = 1f, canBeParried = true
     };
 
+    [Header("Counter")]
+    [SerializeField, Min(0f)] private float counterCooldown = 7f;
+    [SerializeField, Min(0.1f)] private float counterWarningTime = 0.35f;
+    [SerializeField, Min(0.1f)] private float counterActiveTime = 0.65f;
+    [SerializeField, Min(0f)] private float counterDamageMultiplier = 0.75f;
+    [SerializeField, Min(0.1f)] private float counterWarningRingScale = 1.18f;
+    [SerializeField, Min(0.1f)] private float counterActiveRingScale = 1.18f;
+    [SerializeField] private Vector2 counterRingOffset;
+    [SerializeField] private Color counterWarningRingColor = new(0.32f, 1f, 0.43f);
+    [SerializeField] private Color counterActiveRingColor = new(1f, 0.86f, 0.18f);
+
     [Header("Attack Visuals")]
     [SerializeField] private GameObject attack1Effect;
     [SerializeField] private GameObject attack2Effect;
@@ -71,6 +78,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     [SerializeField] private SoundCue jumpSound = new();
     [SerializeField] private SoundCue phaseTwoSound = new();
     [SerializeField] private SoundCue parryStaggerSound = new();
+    [SerializeField] private SoundCue counterSuccessSound = new();
 
     private readonly float[] readyAt = new float[(int)Pattern.Counter + 1];
     private readonly RaycastHit2D[] blockingHits = new RaycastHit2D[8];
@@ -296,7 +304,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         ShowCounterRing(isWarning: false);
 
         health.BlockIncomingDamage = TryBlockCounterDamage;
-        float endsAt = Time.time + CounterStanceDuration;
+        float endsAt = Time.time + counterActiveTime;
         do
         {
             yield return null;
@@ -311,15 +319,22 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         Sprite ring = BossFxArt.Ring;
         string layer = spriteRenderer != null ? spriteRenderer.sortingLayerName : BossFx.Layer;
         int order = spriteRenderer != null ? spriteRenderer.sortingOrder + 1 : 25;
-        counterRing = BossFxSprite.Create("Seorin Counter Ring", ring, shape.center, layer, order);
-        counterRing.color = new Color(0.38f, 1f, 0.76f);
+        Vector3 offset = new(counterRingOffset.x * facing, counterRingOffset.y);
+        counterRing = BossFxSprite.Create("Seorin Counter Ring", ring, shape.center + offset, layer, order);
+        counterRing.color = isWarning ? counterWarningRingColor : counterActiveRingColor;
 
-        float scale = shape.size.y * 1.18f / ring.bounds.size.y;
+        float ringScale = isWarning ? counterWarningRingScale : counterActiveRingScale;
+        float scale = shape.size.y * ringScale / ring.bounds.size.y;
         counterRing.scaleFrom = Vector3.one * (isWarning ? scale * 1.3f : scale);
         counterRing.scaleTo = Vector3.one * scale;
-        counterRing.life = isWarning ? counterWarningTime : CounterStanceDuration;
+        counterRing.life = isWarning ? counterWarningTime : counterActiveTime;
         counterRing.alphaFrom = isWarning ? 0.25f : 1f;
         counterRing.alphaTo = isWarning ? 0.55f : 0.82f;
+        counterRing.transform.localScale = counterRing.scaleFrom;
+        Color initialColor = counterRing.color;
+        initialColor.a *= counterRing.alphaFrom;
+        counterRing.sr.color = initialColor;
+        counterRing.sr.enabled = true;
     }
 
     private bool TryBlockCounterDamage(DamageInfo damage)
@@ -329,8 +344,6 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         IPlayerHealth attacker = damage.attacker.GetPlayerServiceInParent<IPlayerHealth>();
         if (!PlayerServices.IsAlive(attacker) || attacker.IsDead) return false;
 
-        float forward = (attacker.transform.position.x - capsule.bounds.center.x) * facing;
-        if (forward < 0f || forward > meleeRange) return false;
         if (counterTriggered) return true;
 
         counterTriggered = true;
@@ -340,13 +353,22 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
             damageMultiplier = counterDamageMultiplier
         };
         DamageInfo reflectedDamage = DamageInfo.Create(stats.Offense, reflectedAttack, gameObject);
-        attacker.TakeDamage(reflectedDamage, Vector2.right * facing);
+        reflectedDamage.bypassPlayerInvulnerability = true;
+        Vector2 hitDirection = (Vector2)attacker.transform.position - body.position;
+        attacker.TakeDamage(reflectedDamage, hitDirection.normalized);
+        GameAudio.Play(counterSuccessSound, body.position, transform);
+        HideCounterRing();
         return true;
     }
 
     private void CloseCounterStance()
     {
         if (health.BlockIncomingDamage == TryBlockCounterDamage) health.BlockIncomingDamage = null;
+        HideCounterRing();
+    }
+
+    private void HideCounterRing()
+    {
         if (counterRing == null) return;
         counterRing.gameObject.SetActive(false);
         Destroy(counterRing.gameObject);

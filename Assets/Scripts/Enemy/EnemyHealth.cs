@@ -75,6 +75,7 @@ public class EnemyHealth : MonoBehaviour
     public event Action Damaged;
     public event Action<Action> DeathPresentationRequested;
     internal Func<DamageInfo, bool> BlockIncomingDamage { get; set; }
+    internal bool LastDamageWasBlocked { get; private set; }
 
     // Spawn configuration only: call before activating an instantiated enemy.
     public void ConfigureSpawnHealth(float spawnHp, float spawnReward)
@@ -156,8 +157,13 @@ public class EnemyHealth : MonoBehaviour
     //적이 피해를 입음
     public void TakeDamage(DamageInfo damageInfo,Vector2 hitDirection)
     {
+        LastDamageWasBlocked = false;
         if (isDead || IsDamageSuppressed) return;
-        if (BlockIncomingDamage?.Invoke(damageInfo) == true) return;
+        if (BlockIncomingDamage?.Invoke(damageInfo) == true)
+        {
+            LastDamageWasBlocked = true;
+            return;
+        }
 
         //피해 타입에 맞는 방어스탯 계산
         float defense = 

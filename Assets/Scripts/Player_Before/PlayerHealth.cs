@@ -47,7 +47,7 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
     {
         if (IsDead) return;
 
-        if (hitReaction != null && !hitReaction.CanTakeDamage()) return;
+        if (!damageInfo.bypassPlayerInvulnerability && hitReaction != null && !hitReaction.CanTakeDamage()) return;
 
         Player player = GetComponent<Player>();
         if (player != null && player.Parry.TryParry(player, damageInfo)) return;
@@ -69,7 +69,7 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
         Vector2 damageSourcePosition = damageInfo.attacker != null
             ? (Vector2)damageInfo.attacker.transform.position
             : (Vector2)transform.position - hitDirection;
-        ApplyDamage(damage, damageSourcePosition, damageInfo.impactAudio);
+        ApplyDamage(damage, damageSourcePosition, damageInfo.impactAudio, damageInfo.bypassPlayerInvulnerability);
     }
 
     //데미지 입음
@@ -79,12 +79,12 @@ public partial class PlayerHealth : global::ProjectLx.PlayerRuntime.PlayerHealth
     }
 
     // Confirm impact audio before damage/death callbacks can change the player state.
-    private void ApplyDamage(float damage, Vector2 damageSourcePosition, AttackAudioContext impactAudio)
+    private void ApplyDamage(float damage, Vector2 damageSourcePosition, AttackAudioContext impactAudio, bool bypassInvulnerability = false)
     {
         if (damage <= 0f) return;
         if (IsDead) return;
 
-        if (hitReaction != null && !hitReaction.CanTakeDamage()) return;
+        if (!bypassInvulnerability && hitReaction != null && !hitReaction.CanTakeDamage()) return;
 
         float appliedDamage = Mathf.Min(damage, currentHealth);
         currentHealth -= damage;

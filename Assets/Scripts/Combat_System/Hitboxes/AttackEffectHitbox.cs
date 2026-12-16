@@ -162,6 +162,7 @@ public class AttackEffectHitbox : MonoBehaviour
         EnemyHealth enemyHealth = target is Enemy enemy ? enemy.Health : target as EnemyHealth;
         float previousHp = enemyHealth != null ? enemyHealth.CurrentHp : 0f;
         target.TakeDamage(damage, new Vector2(direction, 0f));
+        if (enemyHealth != null && enemyHealth.LastDamageWasBlocked) return;
         if (enemyHealth == null || !enemyHealth.SuppressHitReaction || enemyHealth.IsDead)
         {
             if (enemyHealth != null && enemyHealth.CurrentHp < previousHp)

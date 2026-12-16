@@ -10,6 +10,7 @@ public struct DamageInfo
     public float penetration;       //관통력, 방어력 무시 정도
 
     public bool suppressKnockback;
+    public bool bypassPlayerInvulnerability;
 
     // Null means unparryable. Share this identity across all hitboxes of one attack.
     public AttackParryContext parryContext;
@@ -43,6 +44,7 @@ public struct DamageInfo
 
         this.attacker = attacker;
         this.suppressKnockback = false;
+        this.bypassPlayerInvulnerability = false;
         this.parryContext = null;
         this.hitContext = null;
         this.impactAudio = null;
