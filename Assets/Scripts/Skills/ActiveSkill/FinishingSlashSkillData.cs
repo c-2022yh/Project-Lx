@@ -73,11 +73,11 @@ public sealed class FinishingSlashSkillData : SlashSkillData
 
     public override string GetEnergyCostLabel() => "전량";
 
-    public override bool CanUse(PlayerActor p)
+    public override bool CanPayCost(PlayerActor p)
     {
         return p != null && p.Energy != null && p.Energy.HasOrb
             && p.Energy.CurrentEnergy > 0f && p.Energy.CurrentEnergy >= minimumEnergy
-            && (!requireFullEnergy || p.Energy.IsFull) && base.CanUse(p);
+            && (!requireFullEnergy || p.Energy.IsFull) && base.CanPayCost(p);
     }
 
     protected override IEnumerator WaitForWindup(PlayerActor p)

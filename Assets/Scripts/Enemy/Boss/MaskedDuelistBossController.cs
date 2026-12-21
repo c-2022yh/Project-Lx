@@ -17,6 +17,11 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
     [SerializeField] private UnityEvent onPhaseTwo = new();
     [SerializeField, Min(0.01f)] private float deathDuration = 0.8f;
 
+    [Header("Boss Outline")]
+    [SerializeField] private Color outlineColor = new(1f, 0.24f, 0.56f);
+    [SerializeField, Range(2f, 32f)] private float outlineWidth = 18f;
+    [SerializeField, Range(0f, 1f)] private float outlineStrength = 0.85f;
+
     [Header("Encounter")]
     [SerializeField] private bool autoBegin;
     [SerializeField] private LayerMask playerLayers;
@@ -124,14 +129,26 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         stats = GetComponent<EnemyStats>();
         body = GetComponent<Rigidbody2D>();
         capsule = GetComponent<CapsuleCollider2D>();
+        if (spriteRenderer == null && animator != null)
+            spriteRenderer = animator.GetComponentInChildren<SpriteRenderer>(true);
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
         if (spriteRenderer != null) aura = new SeorinAuraFx(spriteRenderer);
     }
 
     private void OnEnable()
     {
         health.DeathPresentationRequested += HandleDeath;
-        aura?.SetOutline(phaseTwo: false);
+        phaseTwo = false;
+        UpdateOutline();
         if (autoBegin) Begin(null);
+    }
+
+    private void LateUpdate() => UpdateOutline();
+
+    private void UpdateOutline()
+    {
+        aura?.SetOutline(outlineColor, outlineWidth, outlineStrength, phaseTwo, !health.IsDead);
     }
 
     private void OnDisable()
@@ -698,7 +715,7 @@ public sealed class MaskedDuelistBossController : MonoBehaviour
         CancelAction();
         engaged = false;
         IsPlayingDeath = true;
-        aura?.SetOutline(phaseTwo: false, visible: false);
+        UpdateOutline();
         action = StartCoroutine(Death(finishDeath));
     }
 

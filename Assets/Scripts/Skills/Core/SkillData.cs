@@ -51,7 +51,7 @@ public abstract class SkillData : ScriptableObject
     public virtual string GetEnergyCostLabel() => energyCost.ToString("0.#");
     public virtual float GetCooldownAfterCast(global::ProjectLx.PlayerRuntime.PlayerActor p) => cooldownTime;
 
-    public bool CanPayCost(global::ProjectLx.PlayerRuntime.PlayerActor p)
+    public virtual bool CanPayCost(global::ProjectLx.PlayerRuntime.PlayerActor p)
     {
         if (p == null) return false;
         if (!p.ClassSkills.CanUse(this)) return false;

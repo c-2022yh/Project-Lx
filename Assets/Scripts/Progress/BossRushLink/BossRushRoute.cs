@@ -106,6 +106,14 @@ public static class BossRushRoute
     /// <summary>타이틀에서 "보스러시"를 골랐을 때. 세이브 슬롯 없이 대기실로 간다.</summary>
     public static void StartFromTitle()
     {
+        if (SceneFader.IsTransitioning || GameSession.HasSlot) return;
+        if (!Application.CanStreamedLevelBeLoaded(LobbySceneName))
+        {
+            Debug.LogError($"[BossRushRoute] Add scene '{LobbySceneName}' to the active Build Profile.");
+            return;
+        }
+
+        RunState.EnterBossRush();
         IsActive = true;
         IsRun = false;
         RunIndex = 0;

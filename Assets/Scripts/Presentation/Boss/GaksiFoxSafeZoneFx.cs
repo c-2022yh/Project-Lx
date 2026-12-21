@@ -9,6 +9,9 @@ internal sealed class GaksiFoxSafeZoneFx : MonoBehaviour
 
     private static readonly int Dome = Shader.PropertyToID("_Dome");
     private static readonly int Progress = Shader.PropertyToID("_Progress");
+    private static readonly int FillColor = Shader.PropertyToID("_FillColor");
+    private static readonly int RimColor = Shader.PropertyToID("_RimColor");
+    private static readonly int RimWidth = Shader.PropertyToID("_RimWidth");
     private static Material material;
     private Vector2 center;
     private float radius;
@@ -16,16 +19,20 @@ internal sealed class GaksiFoxSafeZoneFx : MonoBehaviour
     private MaterialPropertyBlock barrierProperties;
     public bool BarrageActive { get; private set; }
 
-    public static GaksiFoxSafeZoneFx Create(Vector2 floorCenter, float radius)
+    public static GaksiFoxSafeZoneFx Create(Vector2 floorCenter, float radius, Color fillColor, Color rimColor,
+        float rimWidth)
     {
         var root = new GameObject("Gaksi Fox Safety Dome");
         var effect = root.AddComponent<GaksiFoxSafeZoneFx>();
         effect.center = floorCenter;
         effect.radius = radius;
-        effect.barrier = effect.CreateRenderer("Blue Dome", BossFxArt.White,
+        effect.barrier = effect.CreateRenderer("Dome", BossFxArt.White,
             floorCenter + Vector2.up * radius * 0.5f, new Vector2(radius * 2f, radius), 30);
         effect.barrierProperties = new MaterialPropertyBlock();
         effect.barrierProperties.SetVector(Dome, new Vector4(floorCenter.x, floorCenter.y, radius, 0f));
+        effect.barrierProperties.SetVector(FillColor, fillColor);
+        effect.barrierProperties.SetVector(RimColor, rimColor);
+        effect.barrierProperties.SetFloat(RimWidth, rimWidth);
         effect.SetProgress(0f);
         return effect;
     }

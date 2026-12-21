@@ -282,6 +282,8 @@ MonoBehaviour:
   safeZoneHealthThreshold: 0.7
   safeZoneWarningTime: 1.5
   safeZoneDomeRadius: 2.1
+  safeZoneFillColor: {r: 0.49411765, g: 0, b: 1, a: 1}
+  safeZoneRimColor: {r: 0.78431374, g: 0.21176471, b: 1, a: 1}
   safeZoneBladeCount: 72
   safeZoneExecutionPrefab: {fileID: 7634161072270355694, guid: 3e701016deb715a4ba365e4fd0c5ce00, type: 3}
   safeZoneEffectScale: 2

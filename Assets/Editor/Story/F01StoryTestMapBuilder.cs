@@ -28,7 +28,6 @@ public static class F01StoryTestMapBuilder
     private const string ScenePath = SceneFolder + "/Test_F01_Story.unity";
     private const string ShrinePath = "Assets/Prefabs/Field_Object/Shrine.prefab";
     private const string MovingPlatformPath = "Assets/Prefabs/Field_Object/MovingPlatform.prefab";
-    private const string GaramChasePath = "Assets/Prefabs/Story/GaramChase.prefab";
 
     private static Tilemap ground, platform;
     private static TileBase groundTile, platformTile;
@@ -77,7 +76,7 @@ public static class F01StoryTestMapBuilder
         FitCameraBounds();
         MoodKitBuilder.Place();   // 분위기(라이팅) 묶음
         StoryWorldDresser.Dress(); // 임시 그림 (땅·배경·단서·소품)
-        Act1BeatsBuilder.Place();  // 보주 만남 · 가람 첫 만남 연출
+        Act1BeatsBuilder.Place();  // 보주 만남 연출 (WT01 가람 연출 제외)
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -232,24 +231,6 @@ public static class F01StoryTestMapBuilder
         GameObject oldShrine = GameObject.Find("Shrine");
         if (oldShrine != null) oldShrine.transform.position = W(178f, 44.25f);
 
-        // 가람 추격: 절벽 위에서 시작, 쉼터 앞에서 끝. 얼음길 틈으로 떨어져도 끝난다.
-        GameObject chase = Instantiate(GaramChasePath, W(-4f, 31f));
-        if (chase != null)
-        {
-            chase.transform.SetParent(root, true);
-            Transform end = chase.transform.Find("EndPoint");
-            if (end != null) end.position = W(173f, 42f);
-            Transform respawn = chase.transform.Find("RespawnPoint");
-            if (respawn != null) respawn.position = W(-1f, 32.5f);
-        }
-        GameObject zone = new GameObject("가람 추격 끝 (갱도로 떨어짐)");
-        zone.transform.SetParent(root, false);
-        zone.transform.position = W(156f, 40f);
-        BoxCollider2D zc = zone.AddComponent<BoxCollider2D>();
-        zc.isTrigger = true;
-        zc.size = new Vector2(30f, 6f);
-        zone.AddComponent<GaramChaseEndZone>();
-
         // 동굴
         Marker("연꽃 봉오리", StoryMarker.Kind.Story, -147, -31, 2.2f, 2.2f, "깨어나는 자리");
         Marker("보주", StoryMarker.Kind.Story, -136, -31, 1, 1, "보주 만남 연출 → 깃털구름 유물 (더블점프)");
@@ -267,7 +248,6 @@ public static class F01StoryTestMapBuilder
         Marker("출구 터널", StoryMarker.Kind.Story, -34, 26, 1, 6, "빛이 드는 출구");
 
         // F_01
-        Marker("가람 첫 만남", StoryMarker.Kind.Npc, -8, 31, 1.2f, 2.4f, "첫 만남 연출 → 바로 추격 ('그 보주를 내놓아라')");
         Marker("갈림길 위 길", StoryMarker.Kind.Story, 20, 25, 1, 1, "작은 발판 사이 더블점프 (빠름)");
         Marker("그을음 웅덩이 (숲)", StoryMarker.Kind.Story, 40, 14, 5, 1, "정화하면 길이 열림 (기믹 예정)");
         Marker("금줄", StoryMarker.Kind.Clue, 66, 25, 0.4f, 6, "가람이 못 넘고 돌아감 (반전 1 떡밥)");

@@ -148,6 +148,7 @@ public class AcquirePopup : MonoBehaviour
     // 유물 지켜보기
     private PlayerRelicManager relicManager;
     private readonly HashSet<RelicData> knownRelics = new HashSet<RelicData>();
+    private readonly HashSet<string> knownRelicIds = new HashSet<string>();
     private float attachedAt;
     private float nextFindAt;
 
@@ -351,20 +352,30 @@ public class AcquirePopup : MonoBehaviour
 
         // 붙는 순간 가진 것(시작 유물)은 알림 없이 기준으로 삼는다.
         knownRelics.Clear();
-        foreach (RelicData relic in relicManager.OwnedRelics) knownRelics.Add(relic);
+        knownRelicIds.Clear();
+        foreach (RelicData relic in relicManager.OwnedRelics) RememberRelic(relic);
         attachedAt = Time.unscaledTime;
+    }
+
+    private bool RememberRelic(RelicData relic)
+    {
+        if (relic == null) return false;
+        return string.IsNullOrEmpty(relic.RelicId)
+            ? knownRelics.Add(relic)
+            : knownRelicIds.Add(relic.RelicId);
     }
 
     private void OnRelicsChanged()
     {
         if (relicManager == null) return;
 
-        // 붙자마자 들어오는 건 시작 유물이다. 기준에만 넣는다.
-        bool silent = Time.unscaledTime - attachedAt < 0.5f;
+        // 시작 유물과 저장 복원은 새 획득이 아니므로 보유 기준만 갱신한다.
+        bool silent = Time.unscaledTime - attachedAt < 0.5f
+            || RelicRuntimeBridge.IsRestoringInventory(relicManager);
 
         foreach (RelicData relic in relicManager.OwnedRelics)
         {
-            if (relic == null || !knownRelics.Add(relic)) continue;
+            if (!RememberRelic(relic)) continue;
             if (silent) continue;
             ShowRelic(relic);
             // 이 유물에 스토리 대화가 있으면 알림창을 닫은 다음 뜬다.

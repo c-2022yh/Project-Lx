@@ -54,6 +54,7 @@ public sealed class BossRushSession : MonoBehaviour
             Debug.LogError($"[BossRush] Add scene '{FirstSceneName}' to the active Build Profile.");
             return false;
         }
+        RunState.EnterBossRush();
         Time.timeScale = 1f;
         SceneFader.LoadScene(FirstSceneName);
         return true;
@@ -93,6 +94,7 @@ public sealed class BossRushSession : MonoBehaviour
             Destroy(this);
             return;
         }
+        RunState.EnterBossRush();
         Instance = this;
         Progress = new BossRushProgress(stages.Length, Mathf.Max(0, retryCount), unlimitedRetries);
         DontDestroyOnLoad(gameObject);

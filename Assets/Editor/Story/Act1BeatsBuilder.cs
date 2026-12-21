@@ -60,7 +60,8 @@ public static class Act1BeatsBuilder
         StoryArtImportRule.ReimportAll();
         Transform root = new GameObject(RootName).transform;
         PlaceOrbMeeting(root);
-        PlaceGaramMeeting(root);
+        if (root.gameObject.scene.name != GaramChaseSection.RemovedStoryScene)
+            PlaceGaramMeeting(root);
         PlaceJumpHint(root);
         PlaceAreaTitles(root);
         HideMarkerFill("[보주]");

@@ -20,7 +20,8 @@ public static class StoryBossInspectorAudit
         "Assets/Scenes/Test/WorldTest/Test_Map10_Imugi.unity",
         "Assets/Scenes/BossRush/BossRush_Seorin.unity",
         "Assets/Scenes/BossRush/BossRush_GaksiFox.unity",
-        "Assets/Scenes/BossRush/BossRush_Shinmok.unity"
+        "Assets/Scenes/BossRush/BossRush_Shinmok.unity",
+        "Assets/Scenes/Test/WorldTest/Test_F01_Story.unity"
     };
     private static readonly Type[] ComponentTypes =
     {
@@ -28,7 +29,8 @@ public static class StoryBossInspectorAudit
         typeof(MaskedDuelistBossController), typeof(BossRoom),
         typeof(BossRushArena), typeof(ArenaGate), typeof(BossRushMap), typeof(BossRushSession),
         typeof(ProjectLx.PlayerRuntime.PlayerActor), typeof(GaksiFoxStoryDetection), typeof(StoryBossDefeatSave),
-        typeof(RelicChest), typeof(BossRushRelicChest), typeof(AcquireTrigger), typeof(TestStartRelics)
+        typeof(RelicChest), typeof(BossRushRelicChest), typeof(AcquireTrigger), typeof(TestStartRelics),
+        typeof(GaramFirstMeeting), typeof(GaramChaseSection), typeof(GaramChaseEndZone)
     };
     private static readonly string[] Fields =
     {
@@ -124,6 +126,8 @@ public static class StoryBossInspectorAudit
                     }
                     report.AppendLine(type.Name + " count=" + count);
                 }
+                if (path == "Assets/Scenes/BossRush/BossRush_Seorin.unity")
+                    InspectSpriteMaterials(scene, report);
             }
             catch (Exception error)
             {
@@ -138,6 +142,31 @@ public static class StoryBossInspectorAudit
         File.WriteAllText(ReportPath, report.ToString(), new UTF8Encoding(false));
         if (File.Exists(RequestPath)) File.Delete(RequestPath);
         Debug.Log("[StoryBossInspectorAudit] " + Path.GetFullPath(ReportPath));
+    }
+
+    private static void InspectSpriteMaterials(Scene scene, StringBuilder report)
+    {
+        report.AppendLine("SPRITE MATERIALS");
+        var inspectedShaders = new System.Collections.Generic.HashSet<Shader>();
+        foreach (GameObject root in scene.GetRootGameObjects())
+        foreach (SpriteRenderer renderer in root.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            foreach (Material material in renderer.sharedMaterials)
+            {
+                Shader shader = material != null ? material.shader : null;
+                bool error = shader != null && ShaderUtil.ShaderHasError(shader);
+                report.AppendLine("SPRITE " + HierarchyPath(renderer.transform)
+                    + " | active=" + renderer.gameObject.activeInHierarchy + ", enabled=" + renderer.enabled
+                    + " | sprite=" + (renderer.sprite != null ? AssetDatabase.GetAssetPath(renderer.sprite) : "none")
+                    + " | material=" + (material != null ? material.name + " @ " + AssetDatabase.GetAssetPath(material) : "null")
+                    + " | shader=" + (shader != null ? shader.name : "null")
+                    + " | supported=" + (shader != null && shader.isSupported) + ", error=" + error);
+                if (shader == null || !error || !inspectedShaders.Add(shader)) continue;
+                foreach (var message in ShaderUtil.GetShaderMessages(shader))
+                    report.AppendLine("SHADER " + message.severity + " " + message.message
+                        + " @ " + message.file + ":" + message.line);
+            }
+        }
     }
 
     private static string ValueOf(SerializedProperty property)

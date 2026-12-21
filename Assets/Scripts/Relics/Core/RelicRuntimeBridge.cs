@@ -33,6 +33,9 @@ public class RelicRuntimeBridge : MonoBehaviour
     private bool isRestoring;
     private bool isQuitting;
 
+    internal static bool IsRestoringInventory(PlayerRelicManager target)
+        => instance != null && instance.manager == target && instance.isRestoring;
+
     private void Awake()
     {
         // 혹시 누가 씬이나 프리팹에 직접 붙였더라도 하나만 남긴다.
@@ -118,7 +121,18 @@ public class RelicRuntimeBridge : MonoBehaviour
         if (manager == null) return;
 
         isRestoring = true;
+        try
+        {
+            RestoreInventory();
+        }
+        finally
+        {
+            isRestoring = false;
+        }
+    }
 
+    private void RestoreInventory()
+    {
         // 11.01: 장착하지 않고 갖고만 있는 유물도 되살린다 (먹으면 바로 장착되지 않고 보유만 되는 경우가 있어서,
         // 예전엔 씬 이동·세이브 불러오기 때 이런 유물이 사라졌다)
         foreach (RelicData owned in RelicDatabase.Resolve(RunState.Current.OwnedRelicIds))
@@ -126,8 +140,7 @@ public class RelicRuntimeBridge : MonoBehaviour
 
         IReadOnlyList<string> savedIds = RunState.Current.EquippedRelicIds;
         // 첫 씬이라 기록이 없으면, 지금 장착된 것(startingRelics 등)을 진행도의 시작점으로 삼는다.
-        if (savedIds.Count == 0) { isRestoring = false; return; }
-
+        if (savedIds.Count == 0) return;
 
         List<RelicData> target = RelicDatabase.Resolve(savedIds);
 
@@ -150,8 +163,6 @@ public class RelicRuntimeBridge : MonoBehaviour
 
             manager.EquipRelic(relic);
         }
-
-        isRestoring = false;
     }
 
     /// <summary>
