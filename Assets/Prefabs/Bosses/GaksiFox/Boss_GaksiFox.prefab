@@ -64,7 +64,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f744d1166891d6943bd60c8634499e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHp: 55000
+  maxHp: 60000
   healthBar: {fileID: 0}
   damagePopupPrefab: {fileID: 4418119550550923920, guid: f9203d53f7bdee24b9be1417d4647687, type: 3}
   damagePopupOffset: {x: 0, y: 2.35, z: 0}
@@ -280,6 +280,9 @@ MonoBehaviour:
   safeZoneHealthThreshold: 0.7
   safeZoneWarningTime: 1.5
   safeZoneDomeRadius: 2.1
+  safeZoneFillColor: {r: 0.4924215, g: 0, b: 1, a: 1}
+  safeZoneRimColor: {r: 0.7840787, g: 0.21226418, b: 1, a: 1}
+  safeZoneRimWidth: 0.3
   safeZoneBladeCount: 72
   safeZoneExecutionPrefab: {fileID: 7634161072270355694, guid: 3e701016deb715a4ba365e4fd0c5ce00, type: 3}
   safeZoneEffectScale: 2

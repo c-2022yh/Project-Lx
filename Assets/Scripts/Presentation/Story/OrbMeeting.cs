@@ -7,8 +7,8 @@ using ProjectLx.PlayerRuntime;
 ///   1. 제단 위 흐린 보주가 둥실 떠 있고, 가까이 가면 더 빨리 깜빡인다.
 ///   2. ↑(살피기) → 조작 잠김 · 위아래 검은 띠 → 보주가 떠올라 다가오고 빛이 번쩍
 ///   3. 대사 (보주 · 나) → 보주가 몸에 스며들며 진짜 보주를 얻는다
-///   4. "이것도 챙겨!" → 깃털구름 유물 (공중 점프 +1 = 더블 점프). 획득 알림창이 뜬다.
-/// 한 번 보면 "story.orbMeeting" 기록이 남고, 이미 보주가 있으면 연출 없이 사라진다.
+///   4. "이것도 챙겨!" → 클래스 유물 선택 또는 설정된 유물 획득.
+/// 유물 인계까지 마치면 "story.orbMeeting" 기록이 남는다.
 /// 무대 도구(StoryStage)·떠 있는 키(KeyPrompt)는 따로 붙은 부품이다.
 /// </summary>
 public class OrbMeeting : MonoBehaviour, IInteractable
@@ -28,7 +28,7 @@ public class OrbMeeting : MonoBehaviour, IInteractable
     public RelicData[] classChoices = new RelicData[0];
     [Tooltip("giftLines 중 몇 줄을 말한 뒤 고르기 창을 띄울지 (\"나가려면 이게 필요할거야\" 다음)")]
     public int choiceAfterLine = 2;
-    public string choiceTitle = "클래스 유물 선택";
+    [SerializeField] private RelicSelectionPanelUI relicSelectionPanel;
 
     [Header("대사")]
     public DialogueData.Line[] meetLines = new DialogueData.Line[0];
@@ -36,6 +36,7 @@ public class OrbMeeting : MonoBehaviour, IInteractable
 
     private PlayerActor nearby;
     private bool playing, done;
+    private bool classChoicePending;
     private Vector3 home;
     private Color glowColor;
 
@@ -48,7 +49,10 @@ public class OrbMeeting : MonoBehaviour, IInteractable
 
         PlayerActor p = FindAnyObjectByType<PlayerActor>();
         PlayerEnergyComponent energy = p != null ? p.GetComponent<PlayerEnergyComponent>() : null;
-        if ((RunState.Current != null && RunState.Current.HasFlag(Flag)) || (energy != null && energy.HasOrb))
+        bool alreadyMet = RunState.Current != null && RunState.Current.HasFlag(Flag);
+        if (!alreadyMet && energy != null && energy.HasOrb && HasClassChoices())
+            classChoicePending = true;
+        else if (alreadyMet || (energy != null && energy.HasOrb))
             Finish();
     }
 
@@ -83,6 +87,50 @@ public class OrbMeeting : MonoBehaviour, IInteractable
         stage.Bars(true);
         yield return StoryStage.WaitReal(0.45f);
 
+        if (!classChoicePending)
+            yield return MeetOrb(p, stage);
+
+        PlayerRelicManager relics = p.GetComponent<PlayerRelicManager>();
+        if (HasClassChoices())
+        {
+            int split = Mathf.Clamp(choiceAfterLine, 0, giftLines.Length);
+            if (!classChoicePending)
+                yield return StoryStage.Talk(Slice(giftLines, 0, split));
+
+            classChoicePending = true;
+            yield return ChooseClass(relics);
+            if (!classChoicePending)
+                yield return StoryStage.Talk(Slice(giftLines, split, giftLines.Length - split));
+        }
+        else
+        {
+            yield return StoryStage.Talk(giftLines);
+            if (relic != null && relics != null && !relics.HasRelic(relic) && relics.AcquireRelic(relic))
+            {
+                relics.EquipRelic(relic);
+                yield return null;
+                yield return null;
+                while (AcquirePopup.IsOpen) yield return null;
+            }
+        }
+
+        stage.Bars(false);
+        yield return StoryStage.WaitReal(0.2f);
+        stage.Unlock();
+        if (classChoicePending)
+        {
+            playing = false;
+            SetPrompt(true);
+            if (nearby == p) p.SetInteractable(this);
+            yield break;
+        }
+
+        RunState.Current?.SetFlag(Flag);
+        Finish();
+    }
+
+    private IEnumerator MeetOrb(PlayerActor p, StoryStage stage)
+    {
         // 보주가 떠올라 다가온다
         Vector3 from = orb.transform.position;
         Vector3 to = p.transform.position + new Vector3(p.isFacingRight ? 1.1f : -1.1f, 1.6f, 0f);
@@ -100,35 +148,6 @@ public class OrbMeeting : MonoBehaviour, IInteractable
         if (energy != null && !energy.HasOrb) energy.AcquireOrb();
         yield return stage.Flash(new Color(0.85f, 0.85f, 1f, 0.5f), 0.25f);
         yield return StoryStage.WaitReal(0.4f);
-
-        // 유물
-        PlayerRelicManager relics = p.GetComponent<PlayerRelicManager>();
-        if (HasClassChoices())
-        {
-            // 보주가 건네는 대사까지 말하고 → 클래스 유물 3종 중 하나 고르기 → 남은 대사
-            int split = Mathf.Clamp(choiceAfterLine, 0, giftLines.Length);
-            yield return StoryStage.Talk(Slice(giftLines, 0, split));
-            yield return ChooseClass(p, relics);
-            yield return StoryStage.Talk(Slice(giftLines, split, giftLines.Length - split));
-        }
-        else
-        {
-            yield return StoryStage.Talk(giftLines);
-            if (relic != null && relics != null && !relics.HasRelic(relic) && relics.AcquireRelic(relic))
-            {
-                relics.EquipRelic(relic);
-                yield return null;
-                yield return null;
-                while (AcquirePopup.IsOpen) yield return null;   // 획득 알림창 닫을 때까지
-            }
-        }
-
-        stage.Bars(false);
-        yield return StoryStage.WaitReal(0.2f);
-        stage.Unlock();
-        RunState.Current?.SetFlag(Flag);
-        Finish();
-        // 더블 점프 안내는 기둥 구간의 안내 영역(TutorialTrigger: DoubleJump)이 필요한 순간에 띄운다
     }
 
     private bool HasClassChoices()
@@ -138,34 +157,41 @@ public class OrbMeeting : MonoBehaviour, IInteractable
         return false;
     }
 
-    // 보스러시의 고르기 창(BossRushRewardPanel)을 그대로 쓴다. 고르면 스토리 유물 목록에 넣고 바로 낀다.
-    // 이미 클래스 유물을 끼고 있으면(이어하기 등) 창을 띄우지 않는다.
-    private IEnumerator ChooseClass(PlayerActor p, PlayerRelicManager relics)
+    private IEnumerator ChooseClass(PlayerRelicManager relics)
     {
-        if (relics == null) yield break;
-        foreach (RelicData e in relics.EquippedRelics) if (e != null && e.IsClassRelic) yield break;
-
-        var pool = new System.Collections.Generic.List<RelicData>();
-        foreach (RelicData r in classChoices)
-            if (r != null && r.IsClassRelic && !pool.Contains(r)) pool.Add(r);
-
-        bool chosen = false;
-        bool shown = BossRushRewardPanel.Show(pool, p, choiceTitle, r =>
+        if (relics == null)
         {
-            if (!relics.HasRelic(r)) relics.AcquireRelic(r);
-            if (!relics.EquipRelic(r)) return false;
-            chosen = true;
-            return true;
-        });
-        if (!shown)
-        {
-            Debug.LogWarning("[OrbMeeting] 클래스 유물 고르기 창을 열지 못했어요.", this);
+            Debug.LogWarning("[OrbMeeting] 플레이어의 PlayerRelicManager를 찾지 못했어요.", this);
             yield break;
         }
-        while (BossRushRewardPanel.IsOpen) yield return null;
+
+        foreach (RelicData equipped in relics.EquippedRelics)
+        {
+            if (equipped == null || !equipped.IsClassRelic) continue;
+            CompleteClassChoice();
+            yield break;
+        }
+
+        if (relicSelectionPanel == null)
+            relicSelectionPanel = FindFirstObjectByType<RelicSelectionPanelUI>(FindObjectsInactive.Include);
+        if (relicSelectionPanel == null)
+        {
+            Debug.LogWarning("[OrbMeeting] RelicSelectionPanelUI를 씬의 Canvas에 연결해 주세요.", this);
+            yield break;
+        }
+
+        if (!relicSelectionPanel.OpenClassSelection(classChoices, relics, CompleteClassChoice))
+            yield break;
+
+        while (RelicSelectionPanelUI.IsOpen) yield return null;
         yield return null;
         while (AcquirePopup.IsOpen) yield return null;
-        if (chosen) RunState.Current?.SetFlag(ClassChosenFlag);
+    }
+
+    private void CompleteClassChoice()
+    {
+        classChoicePending = false;
+        RunState.Current?.SetFlag(ClassChosenFlag);
     }
 
     public const string ClassChosenFlag = "story.classChosen";

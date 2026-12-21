@@ -177,6 +177,7 @@ public class GameSession : MonoBehaviour
     {
         if (IsTitle(scene.name))
         {
+            if (mode == LoadSceneMode.Single) RunState.LeaveBossRush();
             // 플레이어는 DontDestroyOnLoad라 타이틀까지 따라온다. 다음 게임을 깨끗하게 시작하려고 지운다.
             global::ProjectLx.PlayerRuntime.PlayerActor leftover = FindFirstObjectByType<global::ProjectLx.PlayerRuntime.PlayerActor>();
             if (leftover != null) Destroy(leftover.gameObject);

@@ -7,6 +7,41 @@ using UnityEngine;
 /// </summary>
 public static class BossDamageTestTool
 {
+    private const string OneHpMenuPath = "Project_Lx/테스트/현재 보스 HP를 1로";
+
+    [MenuItem(OneHpMenuPath)]
+    private static void SetBossHealthToOne()
+    {
+        var healthField = typeof(EnemyHealth).GetField("currentHp",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        if (healthField == null)
+        {
+            Debug.LogError("[보스 시험] EnemyHealth.currentHp 필드를 찾을 수 없습니다.");
+            return;
+        }
+
+        int count = 0;
+        foreach (EnemyHealth enemy in Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+        {
+            if (enemy.IsDead || !enemy.isActiveAndEnabled) continue;
+            bool isBoss = enemy.GetComponent<BossMarker>() != null
+                || enemy.GetComponent<GolemBossController>() != null
+                || enemy.GetComponent<GaksiFoxBossController>() != null
+                || enemy.GetComponent<MaskedDuelistBossController>() != null;
+            if (!isBoss) continue;
+
+            healthField.SetValue(enemy, Mathf.Min(1f, enemy.CurrentHp));
+            Debug.Log($"[보스 시험] {enemy.name} HP={enemy.CurrentHp}. 공격해서 처치하면 정상 클리어 흐름이 실행됩니다.", enemy);
+            count++;
+        }
+
+        if (count == 0)
+            Debug.LogWarning("[보스 시험] 활성 보스가 없습니다. 보스 등장 후 실행하세요.");
+    }
+
+    [MenuItem(OneHpMenuPath, true)]
+    private static bool ValidateOneHp() => EditorApplication.isPlaying && !EditorApplication.isCompiling;
+
     private const string MenuPath = "Project Lx/Debug/보스에게 큰 피해 (체력 35%)";
 
     [MenuItem(MenuPath)]

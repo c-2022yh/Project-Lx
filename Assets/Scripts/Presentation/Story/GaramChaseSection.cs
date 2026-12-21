@@ -21,6 +21,7 @@ using ProjectLx.PlayerRuntime;
 [RequireComponent(typeof(BoxCollider2D))]
 public class GaramChaseSection : MonoBehaviour
 {
+    public const string RemovedStoryScene = "Test_F01_Story";
     [Header("구간")]
     [Tooltip("플레이어가 이 지점(x)을 지나면 추격이 끝난다. 비우면 끝나지 않는다.")]
     [SerializeField] private Transform endPoint;
@@ -85,6 +86,12 @@ public class GaramChaseSection : MonoBehaviour
     private void Awake()
     {
         GetComponent<BoxCollider2D>().isTrigger = true;
+        if (gameObject.scene.name == RemovedStoryScene)
+        {
+            finished = true;
+            enabled = false;
+            return;
+        }
         if (!string.IsNullOrEmpty(onceFlag) && RunState.Current != null && RunState.Current.HasFlag(FlagPrefix + onceFlag))
             finished = true;
     }

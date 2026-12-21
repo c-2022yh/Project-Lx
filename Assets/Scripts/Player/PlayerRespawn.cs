@@ -74,6 +74,7 @@ public partial class PlayerRespawn : global::ProjectLx.PlayerRuntime.PlayerModul
     //플레이어 사망 처리
     private void HandlePlayerDeath()
     {
+        if (BossRushSession.Instance != null && BossRushSession.Instance.Player == player) return;
         //각성 도입부 코루틴이 사망 후 다시 실행되지 않도록 기존 종료 처리 사용
         if (player != null && player.Awakening != null)
             player.Awakening.EndAwakening();

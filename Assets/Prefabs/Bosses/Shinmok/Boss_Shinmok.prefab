@@ -378,8 +378,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.4}
-  m_Size: {x: 3, y: 3}
+  m_Offset: {x: 0.000000056689828, y: 0.4755488}
+  m_Size: {x: 3.0000005, y: 2.848908}
   m_Direction: 1
 --- !u!114 &6396179721414544444
 MonoBehaviour:
@@ -584,6 +584,7 @@ MonoBehaviour:
     useFallback: 0
     fallbackSound: 5
   autoBegin: 1
+  lockPlacedHeight: 0
   activationRange: 18
   firstAttackDelay: 1
   patternInterval: 0.7

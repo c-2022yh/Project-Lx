@@ -6,6 +6,9 @@ Shader "ProjectLx/Gaksi Fox Safety Dome"
         [HideInInspector] _RendererColor ("Renderer Color", Color) = (1, 1, 1, 1)
         [PerRendererData] _Dome ("World Dome", Vector) = (0, 0, 1, 0)
         [PerRendererData] _Progress ("Progress", Range(0, 1)) = 0
+        [PerRendererData] _FillColor ("Fill Color", Vector) = (0.08, 0.34, 0.92, 1)
+        [PerRendererData] _RimColor ("Rim Color", Vector) = (0.61, 0.90, 1.0, 1)
+        [PerRendererData] _RimWidth ("Rim Width", Float) = 0.22
     }
     SubShader
     {
@@ -24,6 +27,9 @@ Shader "ProjectLx/Gaksi Fox Safety Dome"
 
             float4 _Dome;
             float _Progress;
+            half4 _FillColor;
+            half4 _RimColor;
+            float _RimWidth;
 
             struct Attributes
             {
@@ -62,11 +68,13 @@ Shader "ProjectLx/Gaksi Fox Safety Dome"
                 float domeDistance = max(length(p) - _Dome.z, -p.y);
 
                 clip(-domeDistance);
-                float rim = 1.0 - smoothstep(0.015, 0.10, -domeDistance);
+                float rimWidth = max(0.001, min(_RimWidth, _Dome.z * 0.45));
+                float rim = 1.0 - smoothstep(rimWidth * 0.45, rimWidth, -domeDistance);
                 float ripple = pow(0.5 + 0.5 * sin(atan2(p.y, p.x) * 12.0 - _Time.y * 7.0), 5.0);
                 float charge = smoothstep(0.72, 1.0, _Progress);
-                half3 domeColor = lerp(half3(0.08, 0.34, 0.92), half3(0.61, 0.90, 1.0), rim);
-                return half4(domeColor, 0.09 + 0.43 * charge + rim * (0.42 + 0.18 * ripple));
+                half3 domeColor = lerp(_FillColor.rgb, _RimColor.rgb, rim);
+                float alpha = lerp(0.09 + 0.43 * charge, 0.76 + 0.18 * ripple, rim);
+                return half4(domeColor, alpha);
             }
             ENDHLSL
         }

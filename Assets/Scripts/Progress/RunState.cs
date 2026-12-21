@@ -8,13 +8,19 @@ using UnityEngine;
 /// </summary>
 public static class RunState
 {
-    private static IRunState current;
+    private static IRunState storyState;
+    private static IRunState bossRushState;
 
     public static IRunState Current
     {
-        get => current ??= new InMemoryRunState();
-        set => current = value;
+        get => bossRushState ?? (storyState ??= new InMemoryRunState());
+        set => storyState = value;
     }
+
+    // Preserve this state through scene changes until the run returns to the title.
+    internal static void EnterBossRush() => bossRushState ??= new InMemoryRunState();
+
+    internal static void LeaveBossRush() => bossRushState = null;
 
     /// <summary>새 게임을 시작할 때. 진행도를 비운다.</summary>
     public static void StartNewRun()
@@ -31,7 +37,8 @@ public static class RunState
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnPlay()
     {
-        current = null;
+        storyState = null;
+        bossRushState = null;
     }
 #endif
 }

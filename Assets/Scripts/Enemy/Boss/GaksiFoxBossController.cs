@@ -94,6 +94,9 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     [SerializeField, Range(0.05f, 0.95f)] private float safeZoneHealthThreshold = 0.5f;
     [SerializeField, Min(0.05f)] private float safeZoneWarningTime = 1.5f;
     [SerializeField, Min(0.1f)] private float safeZoneDomeRadius = 2.1f;
+    [SerializeField, ColorUsage(false)] private Color safeZoneFillColor = new Color(0.08f, 0.34f, 0.92f);
+    [SerializeField, ColorUsage(false)] private Color safeZoneRimColor = new Color(0.61f, 0.90f, 1f);
+    [SerializeField, Min(0.02f)] private float safeZoneRimWidth = 0.22f;
     [SerializeField, Range(1, 120)] private int safeZoneBladeCount = 48;
     [SerializeField] private GameObject safeZoneExecutionPrefab;
     [SerializeField, Min(0.1f)] private float safeZoneEffectScale = 1.35f;
@@ -174,6 +177,7 @@ public sealed class GaksiFoxBossController : MonoBehaviour
     private float nextPlayerSearch;
 
     public bool IsPlayingDeath { get; private set; }
+    public Vector2 StandaloneArenaSize => standaloneArenaSize;
 
     private bool HasPlayer => PlayerServices.IsAlive(player) && player.isActiveAndEnabled && !player.IsDead;
 
@@ -224,7 +228,8 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         Play(Idle);
         aura.Play();
 
-        if (autoBegin)
+        GaksiFoxStoryDetection detection = GetComponent<GaksiFoxStoryDetection>();
+        if (autoBegin && (detection == null || !detection.ControlsEncounter))
             BeginEncounter(new Bounds(transform.position,
                 new Vector3(standaloneArenaSize.x, standaloneArenaSize.y, 0f)));
     }
@@ -253,6 +258,25 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         nextFanIsChop = false;
         lastTeleportWasBehind = false;
         retreatAttackPending = false;
+    }
+
+    public void BeginEncounter(Bounds combatBounds, IPlayerHealth target)
+    {
+        BeginEncounter(combatBounds);
+        if (engaged) player = target;
+    }
+
+    public void StopEncounter()
+    {
+        if (!isActiveAndEnabled || health == null || health.IsDead) return;
+        engaged = false;
+        CancelAction();
+        player = null;
+        nextPlayerSearch = 0f;
+        spriteRenderer.enabled = true;
+        aura.Play();
+        Play(Idle);
+        body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
     }
 
     private void LateUpdate()
@@ -609,7 +633,8 @@ public sealed class GaksiFoxBossController : MonoBehaviour
         var groundOrigin = new Vector2(centerX, bodyCollider.bounds.center.y);
         var ground = Physics2D.Raycast(groundOrigin, Vector2.down, arena.size.y, LayerMask.GetMask("Ground"));
         float floorY = ground.collider != null ? ground.point.y : arena.min.y;
-        safeZoneWarning = GaksiFoxSafeZoneFx.Create(new Vector2(centerX, floorY), radius);
+        safeZoneWarning = GaksiFoxSafeZoneFx.Create(new Vector2(centerX, floorY), radius,
+            safeZoneFillColor, safeZoneRimColor, safeZoneRimWidth);
 
         Play(BellCast);
         GameAudio.Play(bellSound, transform.position, transform);

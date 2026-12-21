@@ -21,9 +21,14 @@ public class SkillSlotUI : MonoBehaviour
     private SkillData currentSkill;
     private bool isOnCooldown;
     private bool isActive;
+    private Material originalIconMaterial;
+    private Material grayscaleIconMaterial;
+    private Color originalIconColor;
+    private bool iconVisualCached;
 
     public void Bind(Sprite icon, float cooldown)
     {
+        SetEnergyUnavailable(false);
         UpdateIcon(icon);
         isActive = true;
         SetCooldown(0f, cooldown);
@@ -47,6 +52,7 @@ public class SkillSlotUI : MonoBehaviour
 
     public void Clear()
     {
+        SetEnergyUnavailable(false);
         currentSkill = null;
         isActive = false;
         SetCooldown(0f, 0f);
@@ -84,6 +90,7 @@ public class SkillSlotUI : MonoBehaviour
             if (skill != null) UpdateIcon(skill.GetIcon(player));
             SetCooldown(skill != null ? player.Skill.GetCooldownRemaining(skill) : 0f,
                 skill != null ? player.Skill.GetCooldownDuration(skill) : 0f);
+            SetEnergyUnavailable(skill != null && !skill.CanPayCost(player));
         }
         else
         {
@@ -101,6 +108,37 @@ public class SkillSlotUI : MonoBehaviour
     {
         if (keyText != null) keyText.text = bindings != null
             ? bindings.GetKeyLabel(slotType) : PlayerActions.GetDefaultKey(slotType);
+    }
+
+    private void SetEnergyUnavailable(bool unavailable)
+    {
+        if (iconImage == null) return;
+        if (!iconVisualCached)
+        {
+            originalIconMaterial = iconImage.material;
+            originalIconColor = iconImage.color;
+            iconVisualCached = true;
+        }
+        if (unavailable && grayscaleIconMaterial == null)
+        {
+            Shader shader = Resources.Load<Shader>("UI/SkillIconGrayscale");
+            if (shader != null && shader.isSupported)
+                grayscaleIconMaterial = new Material(shader)
+                {
+                    name = "Skill Icon Unavailable", hideFlags = HideFlags.DontSave
+                };
+        }
+        Material material = unavailable && grayscaleIconMaterial != null ? grayscaleIconMaterial : originalIconMaterial;
+        if (iconImage.material != material) iconImage.material = material;
+        Color tint = unavailable ? originalIconColor * new Color(0.65f, 0.65f, 0.65f, 1f) : originalIconColor;
+        if (iconImage.color != tint) iconImage.color = tint;
+    }
+
+    private void OnDisable() => SetEnergyUnavailable(false);
+
+    private void OnDestroy()
+    {
+        if (grayscaleIconMaterial != null) Destroy(grayscaleIconMaterial);
     }
 }
 

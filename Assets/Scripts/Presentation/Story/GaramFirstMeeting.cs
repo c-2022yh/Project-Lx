@@ -42,6 +42,12 @@ public class GaramFirstMeeting : MonoBehaviour
     private void Awake()
     {
         GetComponent<BoxCollider2D>().isTrigger = true;
+        if (gameObject.scene.name == GaramChaseSection.RemovedStoryScene)
+        {
+            done = true;
+            enabled = false;
+            return;
+        }
         done = RunState.Current != null && RunState.Current.HasFlag(Flag);
         if (!done && chase != null) chase.HeldForIntro = true;
     }

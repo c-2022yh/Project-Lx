@@ -270,7 +270,7 @@ public static class Map04InnerHouseBuilder
         Transform deco = Group(root, "꾸밈"), gim = Group(root, "기믹"), mobs = Group(root, "몬스터"), orbs = Group(root, "튕김 구슬"), yard = Group(root, "마당 (빈 보스 방)");
 
         // ── 1. 중문 ──
-        Title(gim, "지역 이름 · 안채", new Vector2(4f, 4f), "wt04.inner", "안채", "혼례가 이미 시작되었다 (임시 글: 민서가 바꿀 것)");
+        Title(gim, "지역 이름 · 안채", new Vector2(4f, 4f), "wt04.inner", "안채", "혼례가 이미 시작되었다");
         var shrine1 = Prefab(gim, "Assets/Prefabs/Field_Object/Shrine.prefab", new Vector2(7f, 0f + 2.4f));
         if (shrine1 != null) shrine1.name = "제단 1 (세이브 · 정화)";
         Sprite(deco, "중문 문틀", Obj + "Obj_Inner_MiddleGate_A.png", new Vector2(14f, 0f), 8f, "BackGround", 50);
@@ -324,7 +324,7 @@ public static class Map04InnerHouseBuilder
         if (shrine2 != null) shrine2.name = "제단 2 (보스 앞 세이브 · 정화)";
         var letter = Sprite(gim, "혼서지 (관찰 · 보면 마당 문이 열림)", Obj + "Obj_Inner_WeddingLetter_A.png", new Vector2(283f, 14f), 2.4f, "Default", 3);
         var clue = Clue(letter, "wt04.weddingLetter", "혼서지", "신랑 집에서 신부 집으로 보낸 혼인 편지",
-                        "", "(임시 글: 민서가 바꿀 것)", new Vector2(4f, 4f));
+                        "", "", new Vector2(4f, 4f));
         YardGate(gim, clue);
 
         // ── 6. 마당 (빈 보스 방) ──
@@ -355,7 +355,7 @@ public static class Map04InnerHouseBuilder
         intro.lines = new[]
         {
             new DialogueData.Line { speaker = "보주", text = "이 결혼식의 신부가 우리가 찾는 이 고을의 주인이야." },
-            new DialogueData.Line { speaker = "나", text = "...어디서 본 적 있는 것 같아." },
+            new DialogueData.Line { speaker = "나", text = "…어디서 본 적 있는 것 같아." },
         };
     }
 
