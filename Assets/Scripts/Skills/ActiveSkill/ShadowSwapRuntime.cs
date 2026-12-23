@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>Installed anchors belong to a player, never to a shared skill asset.</summary>
 [DisallowMultipleComponent]
@@ -18,6 +19,7 @@ public sealed class ShadowSwapRuntime : MonoBehaviour
 
     private void OnEnable()
     {
+        SceneManager.sceneLoaded += HandleSceneLoaded;
         health = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerHealth>();
         if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied += ClearAnchors;
         skills = this.GetPlayerService<global::ProjectLx.PlayerRuntime.IPlayerSkill>();
@@ -65,6 +67,33 @@ public sealed class ShadowSwapRuntime : MonoBehaviour
         removedSkills.Clear();
     }
 
+    internal static void CancelPlacementFor(global::ProjectLx.PlayerRuntime.PlayerActor player)
+    {
+        if (player != null && player.TryGetComponent<ShadowSwapRuntime>(out var runtime))
+            runtime.CancelPlacement();
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode == LoadSceneMode.Single)
+            CancelPlacement();
+    }
+
+    private void CancelPlacement()
+    {
+        if (anchors.Count == 0) return;
+
+        // Teleport removes its anchor, so its full cooldown is never reset here.
+        var placedSkills = new List<ShadowSwapSkillData>(anchors.Keys);
+        ClearAnchors();
+        if (!global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) return;
+        foreach (var skill in placedSkills)
+        {
+            int slot = skills.GetEquippedSlot(skill);
+            if (slot >= 0) skills.ResetCooldown(slot);
+        }
+    }
+
     private void ClearAnchors()
     {
         foreach (var anchor in anchors.Values)
@@ -74,6 +103,7 @@ public sealed class ShadowSwapRuntime : MonoBehaviour
 
     private void OnDisable()
     {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
         if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(health)) health.OnDied -= ClearAnchors;
         if (global::ProjectLx.PlayerRuntime.PlayerServices.IsAlive(skills)) skills.OnSkillsChanged -= ClearUnequippedAnchors;
         ClearAnchors();

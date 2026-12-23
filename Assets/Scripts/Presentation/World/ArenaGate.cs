@@ -86,14 +86,16 @@ public class ArenaGate : MonoBehaviour
         global::ProjectLx.PlayerRuntime.IPlayerHealth health = player.Health;
         if (health == null || health.IsDead) return;
 
+        ShadowSwapRuntime.CancelPlacementFor(player);
         Watch(health);
-        routine = StartCoroutine(CloseRoutine());
+        routine = StartCoroutine(CloseRoutine(player));
     }
 
-    private IEnumerator CloseRoutine()
+    private IEnumerator CloseRoutine(global::ProjectLx.PlayerRuntime.PlayerActor player)
     {
         state = State.Closing;
         yield return Slam();
+        ShadowSwapRuntime.CancelPlacementFor(player);
         state = State.Closed;
 
         bool cleared;

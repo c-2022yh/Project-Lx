@@ -304,7 +304,7 @@ public class BossRoom : MonoBehaviour
         }
         lastRushBlock = null;
         WatchPlayer(health);
-        routine = StartCoroutine(FightRoutine());
+        routine = StartCoroutine(FightRoutine(player));
     }
 
     private void OnTriggerStay2D(Collider2D other)
@@ -314,13 +314,13 @@ public class BossRoom : MonoBehaviour
 
     // ───────────── 흐름 ─────────────
 
-    private IEnumerator FightRoutine()
+    private IEnumerator FightRoutine(global::ProjectLx.PlayerRuntime.PlayerActor player)
     {
         state = State.Intro;
         if (IsRushFight)
             Debug.Log($"[BossRush] Boss intro started. Boss={boss.name}, IntroDelay={introDelay}, CardSeconds={cardSeconds}.", this);
 
-        StartCoroutine(MoveDoors(true));
+        StartCoroutine(MoveDoors(true, player));
         leakStrength = 0f;
         if (leakLeft != null) leakLeft.enabled = false;
         if (leakRight != null) leakRight.enabled = false;
@@ -815,12 +815,13 @@ public class BossRoom : MonoBehaviour
 
     // ───────────── 문 ─────────────
 
-    private IEnumerator MoveDoors(bool close)
+    private IEnumerator MoveDoors(bool close, global::ProjectLx.PlayerRuntime.PlayerActor player = null)
     {
         if (doorClosedPositions.Length == 0) yield break;
         bool hasDoor = false;
         foreach (Transform door in doors) if (door != null) { hasDoor = true; break; }
         if (!hasDoor) yield break;
+        if (close) ShadowSwapRuntime.CancelPlacementFor(player);
         if (!close) GameAudio.Play(doorOpenSound, transform.position);
 
         Vector3 up = Vector3.up * doorDropHeight;
@@ -858,6 +859,8 @@ public class BossRoom : MonoBehaviour
 
         if (close)
         {
+            // The player can place another shadow while the doors are moving.
+            ShadowSwapRuntime.CancelPlacementFor(player);
             CameraShake.Shake(CameraShake.Medium);
             GameAudio.Play(doorCloseSound, transform.position);
             if (fog || stonePillarDoors)

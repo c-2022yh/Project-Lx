@@ -71,6 +71,7 @@ public sealed class BossRushArena : MonoBehaviour
         }
         if (fox != null) fox.BeginEncounter(bounds);
         fighting = true;
+        ShadowSwapRuntime.CancelPlacementFor(session.Player);
         SetDoors(true);
     }
 
